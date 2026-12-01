@@ -6,6 +6,7 @@ import ProductForm from './features/products/ProductForm.jsx'
 import InventoryTable from './features/inventory/InventoryTable.jsx'
 import CategoryManager from './features/categories/CategoryManager.jsx'
 import CollectionManager from './features/collections/CollectionManager.jsx'
+import DesignList from './features/designs/DesignList.jsx'
 
 import OrderList from './features/orders/OrderList.jsx'
 import OrderDetail from './features/orders/OrderDetail.jsx'
@@ -29,11 +30,12 @@ export const router = createBrowserRouter([{
     { path: 'inventory', handle: { title: 'Inventory' }, element: <InventoryTable /> },
     { path: 'categories', handle: { title: 'Categories' }, element: <CategoryManager /> },
     { path: 'collections', handle: { title: 'Collections' }, element: <CollectionManager /> },
+    { path: 'designs', handle: { title: 'Designs' }, element: <DesignList /> },
     { path: 'orders', handle: { title: 'Orders' }, element: <OrderList /> },
     { path: 'orders/:id', handle: { title: 'Order details', parent: { label: 'Orders', path: '/orders' } }, element: <OrderDetail /> },
     { path: 'custom-requests', handle: { title: 'Custom requests' }, element: <CustomRequestList /> },
     { path: 'custom-requests/:id', handle: { title: 'Request details', parent: { label: 'Custom requests', path: '/custom-requests' } }, element: <CustomRequestDetail /> },
-    { path: 'content', handle: { title: 'Content' }, element: <ContentManager /> },
+    { path: 'content', handle: { title: 'Storefront content' }, element: <ContentManager /> },
     { path: 'coupons', handle: { title: 'Coupons' }, element: <CouponList /> },
     { path: 'settings', handle: { title: 'Settings' }, element: <Settings /> },
     { path: '*', handle: { title: 'Page not found' }, element: <NotFound /> }

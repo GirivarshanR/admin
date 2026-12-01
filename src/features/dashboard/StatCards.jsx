@@ -1,4 +1,4 @@
-import { ArrowUpRight, ClipboardList, IndianRupee, Package, Palette } from 'lucide-react'
+import { ArrowUpRight, ClipboardList, Clock, IndianRupee, Package, Palette } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { money } from '../../utils/money.js'
 
@@ -7,6 +7,7 @@ export default function StatCards({ counts, day }) {
   const cards = [
     ['Today’s orders', counts.todayOrders, '/orders' + dateFilter, ClipboardList],
     ['Today’s sales', money(counts.todaySales), '/orders' + dateFilter + '&sales=1', IndianRupee],
+    ['Pending orders', counts.pendingOrders, '/orders?status=PLACED', Clock],
     ['Orders to fulfil', counts.toFulfil, '/orders?status=fulfil', Package],
     ['Open custom requests', counts.openRequests, '/custom-requests?status=open', Palette]
   ]

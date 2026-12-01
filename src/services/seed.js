@@ -1,6 +1,7 @@
 import products from '../data/products.json' with { type: 'json' }
 import categories from '../data/categories.json' with { type: 'json' }
 import collections from '../data/collections.json' with { type: 'json' }
+import designs from '../data/designs.json' with { type: 'json' }
 import orders from '../data/orders.json' with { type: 'json' }
 import requests from '../data/custom-requests.json' with { type: 'json' }
 import banners from '../data/banners.json' with { type: 'json' }
@@ -17,7 +18,7 @@ export function createSeed() {
   const now = new Date().toISOString()
   return structuredClone({
     products: products.map(product => ({ ...product, createdAt: product.createdAt || now, updatedAt: product.updatedAt || now })),
-    categories, collections,
+    categories, collections, designs,
     orders: orders.map(order => ({
       ...order,
       timeline: (order.status === 'CANCELLED' ? ['PLACED', 'CANCELLED'] : ORDER_FLOW.slice(0, ORDER_FLOW.indexOf(order.status) + 1))

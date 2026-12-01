@@ -8,11 +8,11 @@ import ImagePreview from '../../components/ImagePreview.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import { useMutation, useQuery, useUrlFilters } from '../../components/useScreen.js'
-import { categories, products, settings } from '../../services/index.js'
+import { categories, designs, products, settings } from '../../services/index.js'
 import { isLow, SIZES, totalStock } from '../../utils/validate.js'
 import { money } from '../../utils/money.js'
 
-const load = () => Promise.all([products.list(), categories.list(), settings.get()])
+const load = () => Promise.all([products.list(), categories.list(), settings.get(), designs.list()])
 
 export default function ProductList() {
   const query = useQuery(load)
@@ -33,12 +33,15 @@ export default function ProductList() {
   return <>
     <PageAction><Link className="button primary" to="/products/new"><Plus size={16} /> New product</Link></PageAction>
     <div className="section-intro"><p>Manage products, availability, and publishing.</p></div>
-    <ScreenState query={query}>{([all, groups, configuration]) => {
+    <ScreenState query={query}>{([all, groups, configuration, artwork]) => {
       const category = filters.get('category')
+      const requestedDesign = filters.get('design')
+      const design = artwork.some(item => item.id === requestedDesign) ? requestedDesign : ''
       const status = filters.get('status')
       const stock = filters.get('stock')
       const names = Object.fromEntries(groups.map(group => [group.slug, group.name]))
       const rows = all.filter(product => (!category || product.category === category) && (!status || product.status === status)
+        && (!design || product.designId === design)
         && (!stock || (stock === 'out' ? totalStock(product) === 0 : stock === 'low'
           ? SIZES.some(size => isLow(product.stock[size], configuration.lowStockLimit)) : totalStock(product) > 0)))
       const columns = [
@@ -62,6 +65,7 @@ export default function ProductList() {
         search={filters.get('q')} onSearch={value => { setSelected([]); filters.put('q', value) }} searchBy={row => row.name + ' ' + row.sku}
         filters={[
           { label: 'Category', options: [{value: '', label: 'All categories'}, ...groups.map(group => ({value: group.slug, label: group.name}))], value: category, onChange: value => { setSelected([]); filters.put('category', value) } },
+          { label: 'Print design', options: [{value: '', label: 'All print designs'}, ...artwork.map(item => ({value: item.id, label: item.name}))], value: design, onChange: value => { setSelected([]); filters.put('design', value) } },
           { label: 'Status', options: [{value: '', label: 'All statuses'}, {value: 'published', label: 'Published'}, {value: 'draft', label: 'Draft'}], value: status, onChange: value => { setSelected([]); filters.put('status', value) } },
           { label: 'Stock', options: [{value: '', label: 'All stock'}, {value: 'in', label: 'In stock'}, {value: 'low', label: 'Low stock'}, {value: 'out', label: 'Out of stock'}], value: stock, onChange: value => { setSelected([]); filters.put('stock', value) } }
         ]}

@@ -25,8 +25,8 @@ export default function ContentManager() {
   const [active, label, key] = tabs.find(([slug]) => slug === filters.get('tab')) ?? tabs[0]
 
   return <ScreenState query={query}>{([bannerData, contentData]) => <>
-    <div className="section-intro"><p>Manage storefront banners, navigation, and policy content.</p></div>
-    <nav className="content-tabs" aria-label="Content sections">
+    <div className="section-intro"><p>Edit banners, the top bar, navigation, policy pages, and FAQ. Changes are saved in this browser’s admin demo data.</p></div>
+    <nav className="content-tabs" aria-label="Storefront content sections">
       {tabs.map(([slug, text]) => <button key={slug} className="content-tab" aria-current={active === slug ? 'page' : undefined}
         type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'banners' ? '' : slug) }}>{text}</button>)}
     </nav>

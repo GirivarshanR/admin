@@ -43,7 +43,10 @@ export default function GroupManager({ type }) {
             return <>
               <div className="flex items-center gap-3 min-w-0">
                 <ImagePreview src={row.imageUrl} />
-                <div className="min-w-0"><p className="font-bold break-words">{row.name}</p><small className="muted">{row.slug} · {count} {count === 1 ? 'product' : 'products'}</small></div>
+                <div className="min-w-0">
+                  <p className="font-bold break-words">{row.name}</p>
+                  <small className="muted">{row.slug} · {count} {count === 1 ? 'product' : 'products'}</small>
+                </div>
               </div>
               <div className="flex gap-1">
                 <button className="icon-button subtle" type="button" aria-label={'Edit ' + row.name} disabled={mutation.busy} onClick={() => setEditing(row)}><Pencil size={15} /></button>
@@ -97,6 +100,18 @@ function GroupForm({ item, service, label, collectionsMode, products, onClose, o
               value={draft.slug} disabled={isExisting} onChange={event => { setAutoSlug(!event.target.value); set('slug', event.target.value) }} /></FormField>
           </div>
           {collectionsMode && <FormField label="Description"><textarea value={draft.description} onChange={event => set('description', event.target.value)} /></FormField>}
+          {!collectionsMode && <div className="form-grid">
+            <FormField label="Default price (Rs)" error={mutation.errors.defaultPrice}
+              hint="Used as the starting price for new products in this category. Leave blank to enter prices manually.">
+              <input type="number" min=".01" step=".01" value={draft.defaultPrice ?? ''}
+                onChange={event => set('defaultPrice', event.target.value)} />
+            </FormField>
+            <FormField label="SKU prefix" error={mutation.errors.skuPrefix}
+              hint="For example, OVS generates OVS-001 for the first new product. Leave blank to enter SKUs manually.">
+              <input value={draft.skuPrefix ?? ''} maxLength={12} autoCapitalize="characters" spellCheck={false}
+                onChange={event => set('skuPrefix', event.target.value.toUpperCase())} />
+            </FormField>
+          </div>}
           <ImageField value={{ url: draft.imageUrl, fileName: draft.imageFileName ?? '' }} error={mutation.errors.imageUrl}
             onChange={({url, fileName}) => setDraft(previous => ({ ...previous, imageUrl: url, imageFileName: fileName }))} />
           {collectionsMode && <ProductPicker products={products} value={draft.productIds} onChange={value => set('productIds', value)}

@@ -16,16 +16,32 @@ export const database = createStore(persist(set => ({
   commit: data => set({ data })
 }), {
   name: databaseKey,
-  version: 2,
+  version: 7,
   migrate: (saved, version) => {
-    if (version !== 1 || !saved?.data) return { data: createSeed() }
+    if (![1, 2, 3, 4, 5, 6].includes(version) || !saved?.data) return { data: createSeed() }
     const data = saved.data
-    for (const key of ['categories', 'collections', 'banners']) {
-      data[key] = data[key].map(row => ({ imageFileName: '', ...row }))
+    const seedData = createSeed()
+    if (version === 1) {
+      for (const key of ['categories', 'collections', 'banners']) {
+        data[key] = data[key].map(row => ({ imageFileName: '', ...row }))
+      }
+      data['inventory-log'] = data['inventory-log'].map((row, index) => ({
+        id: 'adjustment-migrated-' + index, ...row
+      }))
     }
-    data['inventory-log'] = data['inventory-log'].map((row, index) => ({
-      id: 'adjustment-migrated-' + index, ...row
-    }))
+    data.designs ??= []
+    const savedDesignIds = new Set(data.designs.map(design => design.id))
+    data.designs.push(...seedData.designs.filter(design => !savedDesignIds.has(design.id)))
+    if (version < 5) {
+      const seedCategories = new Map(seedData.categories.map(category => [category.slug, category]))
+      data.categories = data.categories.map(category => {
+        const seed = seedCategories.get(category.slug)
+        return { defaultPrice: seed?.defaultPrice ?? null, skuPrefix: seed?.skuPrefix ?? '', ...category }
+      })
+    }
+    if (version < 6) {
+      data.products = data.products.map(product => ({ ...product, designId: product.designId ?? null }))
+    }
     return { data }
   },
   storage,

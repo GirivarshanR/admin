@@ -2,12 +2,15 @@ import { collectionService, findRecord, writeData } from './database.js'
 import { ADJUSTMENT_REASONS } from './seed.js'
 import { checkFields, clean, imageUrlAllowed, makeId, numeric, SIZES, whole } from '../utils/validate.js'
 import { slugify, uniqueValue } from '../utils/slug.js'
+import { nextProductSku } from '../utils/sku.js'
 
 function productRecord(data, input, current) {
   const name = clean(input.name)
   const slug = clean(input.slug)
-  const sku = clean(input.sku).toUpperCase()
   const category = clean(input.category)
+  const designId = clean(input.designId) || null
+  const group = data.categories.find(item => item.slug === category)
+  const sku = clean(input.sku).toUpperCase() || (!current ? nextProductSku(group?.skuPrefix, data.products) : '')
   const images = (input.images ?? []).map(image => ({
     url: clean(typeof image === 'string' ? image : image.url),
     fileName: clean(image.fileName)
@@ -18,7 +21,8 @@ function productRecord(data, input, current) {
   else if (data.products.some(item => item.id !== current?.id && item.slug === slug)) fields.slug = 'This slug is already in use.'
   if (!sku) fields.sku = 'Enter a SKU.'
   else if (data.products.some(item => item.id !== current?.id && item.sku.toUpperCase() === sku)) fields.sku = 'This SKU is already in use.'
-  if (!data.categories.some(item => item.slug === category)) fields.category = 'Choose a category.'
+  if (!group) fields.category = 'Choose a category.'
+  if (designId && !data.designs.some(item => item.id === designId)) fields.designId = 'Choose an existing print design.'
   if (!numeric(input.price) || Number(input.price) <= 0) fields.price = 'Price must be above zero.'
   if (!numeric(input.mrp) || Number(input.mrp) <= 0) fields.mrp = 'Enter an MRP above zero.'
   else if (!fields.price && Number(input.price) > Number(input.mrp)) fields.price = 'Price cannot exceed MRP.'
@@ -31,7 +35,7 @@ function productRecord(data, input, current) {
   const now = new Date().toISOString()
   return {
     id: current?.id ?? makeId('p'), name, slug, sku, description: clean(input.description),
-    category, color: clean(input.color), price: Number(input.price), mrp: Number(input.mrp),
+    category, designId, color: clean(input.color), price: Number(input.price), mrp: Number(input.mrp),
     stock: Object.fromEntries(SIZES.map(size => [size, Number(input.stock[size])])),
     tags: [...new Set((input.tags ?? []).map(clean).filter(Boolean))], images,
     imageUrl: images[0]?.url ?? '', status: input.status, createdAt: current?.createdAt ?? now, updatedAt: now
@@ -94,6 +98,19 @@ function groupingRecord(type, data, input, current) {
   else if (data[type].some(item => item.slug !== current?.slug && item.slug === slug)) fields.slug = 'This slug is already in use.'
   if (!imageUrlAllowed(imageUrl)) fields.imageUrl = 'Enter a valid image URL.'
   const row = { slug, name, imageUrl, order: current?.order ?? Math.max(-1, ...data[type].map(item => item.order)) + 1, imageFileName: clean(input.imageFileName) }
+  if (type === 'categories') {
+    const defaultPrice = clean(input.defaultPrice)
+    const skuPrefix = clean(input.skuPrefix).toUpperCase()
+    if (defaultPrice && (!numeric(defaultPrice) || Number(defaultPrice) <= 0)) {
+      fields.defaultPrice = 'Enter a default price above zero or leave it blank.'
+    }
+    if (skuPrefix && !/^[A-Z0-9]{1,12}$/.test(skuPrefix)) fields.skuPrefix = 'Use up to 12 letters or numbers.'
+    else if (skuPrefix && data.categories.some(item => item.slug !== current?.slug && item.skuPrefix === skuPrefix)) {
+      fields.skuPrefix = 'This SKU prefix is already in use.'
+    }
+    row.defaultPrice = defaultPrice ? Number(defaultPrice) : null
+    row.skuPrefix = skuPrefix
+  }
   if (type === 'collections') {
     row.description = clean(input.description)
     row.productIds = [...new Set(input.productIds ?? [])]

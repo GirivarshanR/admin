@@ -1,0 +1,23 @@
+[
+  {
+    "id": "demo-wing-print",
+    "name": "Demo Wing Print",
+    "description": "Sample artwork for testing a print shared across products.",
+    "imageUrl": "/designs/CR1.png",
+    "imageFileName": ""
+  },
+  {
+    "id": "demo-botanical-print",
+    "name": "Demo Botanical Print",
+    "description": "Sample artwork for testing assignment and replacement.",
+    "imageUrl": "/designs/CR2.png",
+    "imageFileName": ""
+  },
+  {
+    "id": "demo-number-08",
+    "name": "Demo Number 08",
+    "description": "Sample artwork for testing an unused print design.",
+    "imageUrl": "/designs/CR3.png",
+    "imageFileName": ""
+  }
+]

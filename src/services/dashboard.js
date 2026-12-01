@@ -11,6 +11,7 @@ export function getDashboard(day = localDate()) {
       counts: {
         todayOrders: today.length,
         todaySales: today.filter(order => order.status !== 'CANCELLED').reduce((sum, order) => sum + order.total, 0),
+        pendingOrders: data.orders.filter(order => order.status === 'PLACED').length,
         toFulfil: data.orders.filter(order => canCancel(order.status)).length,
         openRequests: data['custom-requests'].filter(request => !isRequestFinal(request.status)).length
       },

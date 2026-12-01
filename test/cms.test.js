@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   adjustStock, banners, cancelOrder, categories, collections, content, couponStatus, coupons,
-  customRequests, exportAll, inventoryLog, orders, products, reorder, resetDemoData, settings, updateOrderStatus
+  customRequests, designs, exportAll, inventoryLog, orders, products, reorder, resetDemoData, settings, updateOrderStatus
 } from '../src/services/index.js'
 import { getDashboard } from '../src/services/dashboard.js'
 
@@ -46,8 +46,37 @@ test('inventory rejects invalid adjustments and preserves changes when an editor
   assert.equal((await inventoryLog.list()).at(-1).reason, 'Restock')
 })
 
+test('category starting prices are validated and can be changed or cleared', async () => {
+  assert.equal((await categories.get('oversized')).defaultPrice, 699)
+  await assert.rejects(categories.update('oversized', { defaultPrice: 0 }), /default price above zero/)
+  await categories.update('oversized', { defaultPrice: '749.50' })
+  assert.equal((await categories.get('oversized')).defaultPrice, 749.5)
+  await categories.update('oversized', { defaultPrice: '' })
+  assert.equal((await categories.get('oversized')).defaultPrice, null)
+})
+
+test('category SKU prefixes generate unique SKUs and preserve manual SKUs', async () => {
+  await assert.rejects(categories.update('oversized', { skuPrefix: ' reg ' }), /already in use/)
+  await assert.rejects(categories.update('oversized', { skuPrefix: 'OVS-NEW' }), /letters or numbers/)
+  const category = await categories.update('oversized', { skuPrefix: ' tee ' })
+  assert.equal(category.skuPrefix, 'TEE')
+  const template = await products.get('p2')
+  const create = (number, sku = '') => products.create({
+    ...template, name: 'SKU test ' + number, slug: 'sku-test-' + number, sku
+  })
+  assert.equal((await create(1, 'tee-009')).sku, 'TEE-009')
+  const results = await Promise.all([create(2), create(3)])
+  assert.deepEqual(results.map(product => product.sku).sort(), ['TEE-010', 'TEE-011'])
+  assert.equal((await products.get(template.id)).sku, template.sku)
+  await categories.update('oversized', { skuPrefix: '' })
+  await assert.rejects(create(4), /Enter a SKU/)
+})
+
 test('order transitions are sequential, and concurrent cancellation restores each size once', async () => {
   await resetDemoData()
+  const initialCounts = (await getDashboard()).counts
+  assert.equal(initialCounts.pendingOrders, 1)
+  assert.equal(initialCounts.toFulfil, 2)
   const packed = await orders.get('ORD1005')
   assert.deepEqual(packed.timeline.map(entry => entry.status), ['PLACED', 'PACKED'])
   await assert.rejects(updateOrderStatus(packed.orderId, 'DELIVERED'), /cannot move/)
@@ -71,6 +100,9 @@ test('order transitions are sequential, and concurrent cancellation restores eac
   await assert.rejects(updateOrderStatus(packed.orderId, 'SHIPPED', { courier: 'Courier', tracking: 'ABC' }), /cannot move/)
 
   await updateOrderStatus('ORD1003', 'PACKED')
+  const packedCounts = (await getDashboard()).counts
+  assert.equal(packedCounts.pendingOrders, 0)
+  assert.equal(packedCounts.toFulfil, 1)
   const shipped = await updateOrderStatus('ORD1003', 'SHIPPED', { courier: 'Courier', tracking: 'ABC' })
   assert.equal(shipped.timeline.at(-1).detail, 'Courier · ABC')
   assert.equal((await updateOrderStatus('ORD1003', 'DELIVERED')).status, 'DELIVERED')
@@ -112,10 +144,63 @@ test('marketing, dashboard, and settings follow seed and validation rules', asyn
   assert.ok(day.lowStock.every(row => row.units >= 1 && row.units <= 3))
   await settings.update({ lowStockLimit: 20 })
   const exported = JSON.parse(JSON.stringify(await exportAll()))
-  assert.equal(Object.keys(exported).length, 10)
+  assert.equal(Object.keys(exported).length, 11)
   assert.equal(exported['settings.json'].lowStockLimit, 20)
   await resetDemoData()
   assert.equal((await settings.get()).lowStockLimit, 3)
   assert.equal((await orders.get('ORD1005')).status, 'PACKED')
   assert.equal((await products.get('p12')).stock.M, 4)
+})
+
+test('designs require an image, export with demo data, and reset to the sample designs', async () => {
+  const demoDesigns = await designs.list()
+  assert.equal(demoDesigns.length, 3)
+  await Promise.all([
+    assert.rejects(designs.create({ name: ' ' }), /design name/),
+    assert.rejects(designs.create({ name: 'Missing artwork' }), /image URL or choose/),
+    assert.rejects(designs.create({ name: 'Invalid URL', imageUrl: 'blob:temporary' }), /valid image URL/)
+  ])
+  const [linked, uploaded] = await Promise.all([
+    designs.create({ name: ' Wing print ', imageUrl: '/designs/CR1.png' }),
+    designs.create({ name: 'File preview', imageFileName: 'artwork.png' })
+  ])
+  assert.equal(linked.name, 'Wing print')
+  assert.equal(uploaded.imageUrl, '')
+  assert.equal(uploaded.imageFileName, 'artwork.png')
+  const exportedDesigns = (await exportAll())['designs.json']
+  assert.equal(exportedDesigns.length, demoDesigns.length + 2)
+  assert.deepEqual(exportedDesigns.find(row => row.id === linked.id), linked)
+  assert.deepEqual(exportedDesigns.find(row => row.id === uploaded.id), uploaded)
+  await resetDemoData()
+  assert.deepEqual(await designs.list(), demoDesigns)
+})
+
+test('one print design can be shared by products without duplicating the artwork', async () => {
+  const design = await designs.create({ name: 'Wing artwork', imageUrl: '/designs/CR1.png' })
+  const legacy = await products.get('p1')
+  assert.equal(legacy.designId, null)
+  const created = await products.create({
+    ...legacy, name: 'Wing print tee', slug: 'wing-print-tee', sku: 'PRINT-001', designId: design.id
+  })
+  await products.update(legacy.id, { designId: design.id })
+  assert.equal(created.designId, design.id)
+  await assert.rejects(products.update(created.id, { designId: 'missing' }),
+    { fields: { designId: 'Choose an existing print design.' } })
+  await assert.rejects(designs.remove(design.id), /linked products/)
+  const copy = await products.duplicate(created.id)
+  assert.equal(copy.designId, design.id)
+
+  await products.update(legacy.id, { designId: null })
+  const exported = await exportAll()
+  assert.equal(exported['products.json'].find(row => row.id === legacy.id).designId, null)
+  assert.equal(exported['products.json'].find(row => row.id === created.id).designId, design.id)
+  assert.deepEqual(exported['designs.json'].find(row => row.id === design.id), design)
+  await products.remove(created.id)
+  await assert.rejects(designs.remove(design.id), /linked products/)
+  await products.remove(copy.id)
+  await designs.remove(design.id)
+  await resetDemoData()
+  const shared = (await products.list()).filter(row => row.designId === 'demo-wing-print')
+  assert.deepEqual(shared.map(row => row.id), ['p5', 'p28'])
+  assert.equal((await products.get(legacy.id)).designId, null)
 })
