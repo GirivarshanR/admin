@@ -56,6 +56,7 @@ function Editor({ product, groups, all, artwork }) {
   const [priceOverridden, setPriceOverridden] = useState(false)
   const [skuOverridden, setSkuOverridden] = useState(false)
   const [cancel, setCancel] = useState(false)
+  const mrp = !product.id && draft.mrp === '' ? draft.price : draft.mrp
   const mutation = useMutation()
   const errors = mutation.errors
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial.current)
@@ -80,7 +81,7 @@ function Editor({ product, groups, all, artwork }) {
   }
 
   const input = (key, label, options = {}) => <FormField label={label} required={options.required} error={errors[key]} hint={options.hint}>
-    <input value={draft[key]} type={options.type ?? 'text'} step={options.step} min={options.min} onChange={event => {
+    <input value={key === 'mrp' ? mrp : draft[key]} type={options.type ?? 'text'} step={options.step} min={options.min} onChange={event => {
       const value = event.target.value
       if (key === 'price') setPriceOverridden(value !== '')
       if (key === 'sku') setSkuOverridden(value !== '')
@@ -129,9 +130,12 @@ function Editor({ product, groups, all, artwork }) {
           required: true, type: 'number', step: '.01', min: '.01',
           hint: product.id ? undefined : 'Starts with the category’s default price when available. You can change it.'
         })}
-        {input('mrp', 'MRP (Rs)', { required: true, type: 'number', step: '.01', min: '.01' })}
+        {input('mrp', 'MRP (Rs)', {
+          required: true, type: 'number', step: '.01', min: '.01',
+          hint: product.id ? undefined : 'Matches the price by default. Enter your own value or clear it to use the price again.'
+        })}
       </div></FormSection>
-      <ProductVariants draft={draft} colours={colours} reservedSkus={reservedSkus} errors={errors} onChange={value => update('variants', value)} />
+      <ProductVariants draft={{ ...draft, mrp }} colours={colours} reservedSkus={reservedSkus} errors={errors} onChange={value => update('variants', value)} />
       <FormSection title="Shared images">
         <ProductGallery images={draft.images} error={errors.images} onChange={value => update('images', value)}
           emptyText="Add up to six shared images. The first image is the main image." />

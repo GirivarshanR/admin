@@ -61,6 +61,21 @@ test('category starting prices are validated and can be changed or cleared', asy
   assert.equal((await categories.get('oversized')).defaultPrice, null)
 })
 
+test('new product MRP defaults to its price and accepts an override', async () => {
+  const template = await products.get('p1')
+  const create = (suffix, mrp) => products.create({
+    ...template, name: 'MRP test ' + suffix, slug: 'mrp-test-' + suffix.toLowerCase(), sku: 'MRP-' + suffix,
+    price: 500, mrp, variants: template.variants.map(variant => ({ ...variant, id: '', sku: '' }))
+  })
+  const automatic = await create('AUTO', '')
+  assert.equal(automatic.mrp, 500)
+  const manual = await create('MANUAL', 750)
+  assert.equal(manual.mrp, 750)
+  await assert.rejects(create('INVALID', 499), /Price cannot exceed MRP/)
+  const edited = await products.update(manual.id, { price: 600 })
+  assert.equal(edited.mrp, 750)
+})
+
 test('category SKU prefixes generate unique SKUs and preserve manual SKUs', async () => {
   await assert.rejects(categories.update('oversized', { skuPrefix: ' reg ' }), /already in use/)
   await assert.rejects(categories.update('oversized', { skuPrefix: 'OVS-NEW' }), /letters or numbers/)

@@ -65,6 +65,7 @@ function productRecord(data, input, current) {
   const slug = clean(input.slug)
   const category = clean(input.category)
   const designId = clean(input.designId) || null
+  const mrp = !current && !clean(input.mrp) ? input.price : input.mrp
   const group = data.categories.find(item => item.slug === category)
   const sku = clean(input.sku).toUpperCase() || (!current ? nextProductSku(group?.skuPrefix, data.products) : '')
   const fields = {}
@@ -78,15 +79,15 @@ function productRecord(data, input, current) {
   if (!group) fields.category = 'Choose a category.'
   if (designId && !data.designs.some(item => item.id === designId)) fields.designId = 'Choose an existing print design.'
   if (!numeric(input.price) || Number(input.price) <= 0) fields.price = 'Price must be above zero.'
-  if (!numeric(input.mrp) || Number(input.mrp) <= 0) fields.mrp = 'Enter an MRP above zero.'
-  else if (!fields.price && Number(input.price) > Number(input.mrp)) fields.price = 'Price cannot exceed MRP.'
-  const variants = prepareVariants(input, sku, taken, fields)
+  if (!numeric(mrp) || Number(mrp) <= 0) fields.mrp = 'Enter an MRP above zero.'
+  else if (!fields.price && Number(input.price) > Number(mrp)) fields.price = 'Price cannot exceed MRP.'
+  const variants = prepareVariants({ ...input, mrp }, sku, taken, fields)
   if (!['draft', 'published'].includes(input.status)) fields.status = 'Choose draft or published.'
   checkFields(fields)
   const now = new Date().toISOString()
   return {
     id: current?.id ?? makeId('p'), name, slug, sku, description: clean(input.description),
-    category, designId, price: Number(input.price), mrp: Number(input.mrp), variants,
+    category, designId, price: Number(input.price), mrp: Number(mrp), variants,
     tags: [...new Set((input.tags ?? []).map(clean).filter(Boolean))], images,
     imageUrl: images[0]?.url ?? '', status: input.status, createdAt: current?.createdAt ?? now, updatedAt: now
   }
