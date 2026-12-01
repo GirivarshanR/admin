@@ -1,0 +1,33 @@
+import { Link } from 'react-router-dom'
+import DataTable from '../../components/DataTable.jsx'
+import ScreenState from '../../components/ScreenState.jsx'
+import StatusBadge from '../../components/StatusBadge.jsx'
+import { useQuery, useUrlFilters } from '../../components/useScreen.js'
+import { customRequests, isRequestFinal, REQUEST_FLOW } from '../../services/index.js'
+import { money } from '../../utils/money.js'
+
+export default function CustomRequestList() {
+  const query = useQuery(customRequests.list)
+  const filters = useUrlFilters()
+  const status = filters.get('status')
+  return <ScreenState query={query}>{all => <>
+    <div className="section-intro"><p>Review submitted designs and manage quotes and production.</p></div>
+    <DataTable label="Custom requests" rows={all.filter(row => !status || (status === 'open' ? !isRequestFinal(row.status) : row.status === status))}
+      getId={row => row.id} search={filters.get('q')} onSearch={value => filters.put('q', value)} searchBy={row => row.id + ' ' + row.name}
+      emptyTitle="No custom requests found"
+      filters={[{ label: 'Status', value: status, onChange: value => filters.put('status', value), options: [
+        { value: '', label: 'All statuses' }, { value: 'open', label: 'Open requests' },
+        ...[...REQUEST_FLOW, 'REJECTED'].map(value => ({ value, label: value[0] + value.slice(1).toLowerCase() }))
+      ] }]}
+      columns={[
+        { key: 'id', label: 'ID', sort: row => row.id, render: row => <Link className="table-link" to={'/custom-requests/' + row.id}>{row.id}</Link> },
+        { key: 'name', label: 'Name', sort: row => row.name },
+        { key: 'size', label: 'Size' },
+        { key: 'color', label: 'Colour' },
+        { key: 'qty', label: 'Quantity', sort: row => row.qty },
+        { key: 'quote', label: 'Quote', sort: row => row.quote ?? -1, render: row => row.quote == null ? '—' : money(row.quote) },
+        { key: 'status', label: 'Status', sort: row => row.status, render: row => <StatusBadge status={row.status} /> }
+      ]}
+    />
+  </>}</ScreenState>
+}

@@ -1,0 +1,121 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  adjustStock, banners, cancelOrder, categories, collections, content, couponStatus, coupons,
+  customRequests, exportAll, inventoryLog, orders, products, reorder, resetDemoData, settings, updateOrderStatus
+} from '../src/services/index.js'
+import { getDashboard } from '../src/services/dashboard.js'
+
+test('catalogue validates identities and prices and protects referenced records', async () => {
+  const [classic, oversized] = await Promise.all([products.get('p1'), products.get('p2')])
+  await Promise.all([
+    assert.rejects(products.update('p2', { sku: classic.sku.toLowerCase() }), { fields: { sku: 'This SKU is already in use.' } }),
+    assert.rejects(products.update('p2', { slug: classic.slug }), { fields: { slug: 'This slug is already in use.' } }),
+    assert.rejects(products.update('p2', { price: oversized.mrp + 1 }), { fields: { price: 'Price cannot exceed MRP.' } }),
+    assert.rejects(products.remove('p1'), { code: 'PRODUCT_IN_ORDER' }),
+    assert.rejects(categories.remove('regular-fit'), /another category/)
+  ])
+  const copy = await products.duplicate('p1')
+  assert.equal(copy.status, 'draft')
+  for (const field of ['id', 'slug', 'sku']) assert.notEqual(copy[field], classic[field])
+  await products.setStatus([copy.id], 'published')
+  assert.equal((await products.get(copy.id)).status, 'published')
+
+  const collection = await collections.get('everyday-basics')
+  await collections.update(collection.slug, { productIds: [copy.id, ...collection.productIds] })
+  await products.remove(copy.id)
+  assert.deepEqual((await collections.get(collection.slug)).productIds, collection.productIds)
+
+  const rows = await categories.list()
+  const ids = rows.map(row => row.slug).reverse()
+  assert.deepEqual((await reorder('categories', ids)).map(row => row.slug), ids)
+  await assert.rejects(categories.update(ids[0], { slug: 'replacement' }), /locked/)
+})
+
+test('inventory rejects invalid adjustments and preserves changes when an editor is stale', async () => {
+  const before = await products.get('p1')
+  await Promise.all([
+    assert.rejects(adjustStock('p1', 'S', -before.stock.S - 1, 'Correction'), /invalid stock/),
+    assert.rejects(adjustStock('p1', 'S', 1.5, 'Restock'), /whole quantity/)
+  ])
+  const adjusted = await adjustStock('p1', 'S', 2, 'Restock')
+  assert.equal(adjusted.stock.S, before.stock.S + 2)
+  const edited = await products.update('p1', { description: 'Updated description' })
+  assert.equal(edited.stock.S, adjusted.stock.S)
+  await assert.rejects(products.update('p1', { stock: { S: 3 } }, { S: before.stock.S }), /changed to/)
+  assert.equal((await inventoryLog.list()).at(-1).reason, 'Restock')
+})
+
+test('order transitions are sequential, and concurrent cancellation restores each size once', async () => {
+  await resetDemoData()
+  const packed = await orders.get('ORD1005')
+  assert.deepEqual(packed.timeline.map(entry => entry.status), ['PLACED', 'PACKED'])
+  await assert.rejects(updateOrderStatus(packed.orderId, 'DELIVERED'), /cannot move/)
+  await assert.rejects(updateOrderStatus(packed.orderId, 'SHIPPED', { courier: 'Demo Courier' }), /tracking number/)
+  await assert.rejects(cancelOrder(packed.orderId, ' '), /reason/)
+  const outcomes = await Promise.allSettled([
+    cancelOrder(packed.orderId, 'First attempt'),
+    cancelOrder(packed.orderId, 'Second attempt')
+  ])
+  assert.equal(outcomes.filter(outcome => outcome.status === 'fulfilled').length, 1)
+  const [hoodie, tee, cancelled, history] = await Promise.all([
+    products.get('p12'), products.get('p8'), orders.get(packed.orderId), inventoryLog.list()
+  ])
+  assert.equal(hoodie.stock.M, 5)
+  assert.equal(tee.stock.L, 5)
+  assert.equal(cancelled.status, 'CANCELLED')
+  assert.equal(cancelled.timeline.at(-1).status, 'CANCELLED')
+  assert.equal(cancelled.total, packed.total)
+  assert.equal(history.filter(row => row.reason.startsWith('Cancelled ORD1005')).length, 2)
+  assert.equal(new Set(history.map(row => row.id)).size, history.length)
+  await assert.rejects(updateOrderStatus(packed.orderId, 'SHIPPED', { courier: 'Courier', tracking: 'ABC' }), /cannot move/)
+
+  await updateOrderStatus('ORD1003', 'PACKED')
+  const shipped = await updateOrderStatus('ORD1003', 'SHIPPED', { courier: 'Courier', tracking: 'ABC' })
+  assert.equal(shipped.timeline.at(-1).detail, 'Courier · ABC')
+  assert.equal((await updateOrderStatus('ORD1003', 'DELIVERED')).status, 'DELIVERED')
+})
+
+test('custom request transitions validate quote and rejection inputs', async () => {
+  await assert.rejects(customRequests.update('CR1', { status: 'APPROVED' }), /cannot move/)
+  await assert.rejects(customRequests.update('CR1', { status: 'QUOTED' }), /quote/)
+  await assert.rejects(customRequests.update('CR1', { status: 'REJECTED' }), /reason/)
+  const quoted = await customRequests.update('CR1', { status: 'QUOTED', quote: 1000, note: 'Awaiting approval' })
+  assert.equal(quoted.quote, 1000)
+  assert.equal(quoted.notes[0].text, 'Awaiting approval')
+  await customRequests.update('CR1', { status: 'REJECTED', rejectReason: 'Sample reason' })
+  await assert.rejects(customRequests.update('CR1', { note: 'Late update' }), /final/)
+})
+
+test('marketing, dashboard, and settings follow seed and validation rules', async () => {
+  const sample = await coupons.get('FLAT100')
+  assert.equal(couponStatus(sample, '2026-11-30'), 'Scheduled')
+  assert.equal(couponStatus(sample, sample.start), 'Active')
+  assert.equal(couponStatus(sample, sample.end), 'Active')
+  assert.equal(couponStatus(sample, '2026-12-16'), 'Expired')
+  assert.equal(couponStatus({ ...sample, active: false }, sample.start), 'Off')
+  await Promise.all([
+    assert.rejects(coupons.create({ ...sample, code: 'flat100' }), /already in use/),
+    assert.rejects(coupons.update(sample.code, { end: '2026-11-01' }), /before the start/),
+    assert.rejects(settings.update({ lowStockLimit: 51 }), /from 1 to 50/)
+  ])
+  const [first, second] = await banners.list()
+  await assert.rejects(banners.replace([first, { ...second, placement: first.placement }]), /one banner/)
+  const before = await content.get()
+  const saved = await content.update({ topBar: 'New storefront message' })
+  assert.deepEqual(saved.pages, before.pages)
+
+  const day = await getDashboard('2026-11-12')
+  assert.equal(day.counts.todayOrders, 1)
+  assert.equal(day.counts.todaySales, 0)
+  assert.equal((await getDashboard('2000-01-01')).counts.todayOrders, 0)
+  assert.ok(day.lowStock.every(row => row.units >= 1 && row.units <= 3))
+  await settings.update({ lowStockLimit: 20 })
+  const exported = JSON.parse(JSON.stringify(await exportAll()))
+  assert.equal(Object.keys(exported).length, 10)
+  assert.equal(exported['settings.json'].lowStockLimit, 20)
+  await resetDemoData()
+  assert.equal((await settings.get()).lowStockLimit, 3)
+  assert.equal((await orders.get('ORD1005')).status, 'PACKED')
+  assert.equal((await products.get('p12')).stock.M, 4)
+})

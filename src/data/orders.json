@@ -1,0 +1,140 @@
+[
+  {
+    "orderId": "ORD1001",
+    "customer": "Test User A",
+    "address": "Sample address",
+    "city": "Bengaluru",
+    "placedAt": "2026-11-28T10:30:00+05:30",
+    "status": "SHIPPED",
+    "items": [
+      {
+        "productId": "p1",
+        "size": "M",
+        "qty": 2,
+        "price": 499
+      },
+      {
+        "productId": "p2",
+        "size": "L",
+        "qty": 1,
+        "price": 699
+      }
+    ],
+    "subtotal": 1697,
+    "discount": 170,
+    "shipping": 0,
+    "total": 1527,
+    "courier": "Demo Courier",
+    "tracking": "TRK1001",
+    "cancelReason": "",
+    "timeline": []
+  },
+  {
+    "orderId": "ORD1002",
+    "customer": "Test User B",
+    "address": "Sample address",
+    "city": "Chennai",
+    "placedAt": "2026-11-18T14:10:00+05:30",
+    "status": "DELIVERED",
+    "items": [
+      {
+        "productId": "p5",
+        "size": "L",
+        "qty": 1,
+        "price": 899
+      },
+      {
+        "productId": "p9",
+        "size": "M",
+        "qty": 1,
+        "price": 449
+      }
+    ],
+    "subtotal": 1348,
+    "discount": 0,
+    "shipping": 0,
+    "total": 1348,
+    "courier": "Demo Courier",
+    "tracking": "TRK1002",
+    "cancelReason": "",
+    "timeline": []
+  },
+  {
+    "orderId": "ORD1003",
+    "customer": "Test User C",
+    "address": "Sample address",
+    "city": "Mumbai",
+    "placedAt": "2026-11-30T09:15:00+05:30",
+    "status": "PLACED",
+    "items": [
+      {
+        "productId": "p9",
+        "size": "S",
+        "qty": 1,
+        "price": 449
+      }
+    ],
+    "subtotal": 449,
+    "discount": 0,
+    "shipping": 79,
+    "total": 528,
+    "courier": "",
+    "tracking": "",
+    "cancelReason": "",
+    "timeline": []
+  },
+  {
+    "orderId": "ORD1004",
+    "customer": "Test User D",
+    "address": "Sample address",
+    "city": "Pune",
+    "placedAt": "2026-11-12T19:40:00+05:30",
+    "status": "CANCELLED",
+    "items": [
+      {
+        "productId": "p14",
+        "size": "M",
+        "qty": 2,
+        "price": 999
+      }
+    ],
+    "subtotal": 1998,
+    "discount": 200,
+    "shipping": 0,
+    "total": 1798,
+    "courier": "",
+    "tracking": "",
+    "cancelReason": "Sample reason",
+    "timeline": []
+  },
+  {
+    "orderId": "ORD1005",
+    "customer": "Test User E",
+    "address": "Sample address",
+    "city": "Hyderabad",
+    "placedAt": "2026-11-29T11:05:00+05:30",
+    "status": "PACKED",
+    "items": [
+      {
+        "productId": "p12",
+        "size": "M",
+        "qty": 1,
+        "price": 1499
+      },
+      {
+        "productId": "p8",
+        "size": "L",
+        "qty": 1,
+        "price": 599
+      }
+    ],
+    "subtotal": 2098,
+    "discount": 0,
+    "shipping": 0,
+    "total": 2098,
+    "courier": "",
+    "tracking": "",
+    "cancelReason": "",
+    "timeline": []
+  }
+]

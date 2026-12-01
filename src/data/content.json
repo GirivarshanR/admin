@@ -1,0 +1,96 @@
+{
+  "topBar": "Premium Streetwear. Made for Your Style.",
+  "menu": [
+    {
+      "id": "menu-1",
+      "label": "Home",
+      "link": "/",
+      "visible": true
+    },
+    {
+      "id": "menu-2",
+      "label": "Shop All",
+      "link": "/shop",
+      "visible": true
+    },
+    {
+      "id": "menu-3",
+      "label": "Oversized",
+      "link": "/shop?category=oversized",
+      "visible": true
+    },
+    {
+      "id": "menu-4",
+      "label": "Regular Fit",
+      "link": "/shop?category=regular-fit",
+      "visible": true
+    },
+    {
+      "id": "menu-5",
+      "label": "Hoodies",
+      "link": "/shop?category=hoodies",
+      "visible": true
+    },
+    {
+      "id": "menu-6",
+      "label": "Football Jerseys",
+      "link": "/shop?category=football-jerseys",
+      "visible": true
+    },
+    {
+      "id": "menu-7",
+      "label": "Custom T-shirts",
+      "link": "/custom",
+      "visible": true
+    }
+  ],
+  "pages": [
+    {
+      "slug": "about",
+      "title": "About",
+      "body": "Sample text."
+    },
+    {
+      "slug": "faq",
+      "title": "FAQ",
+      "body": "Sample text."
+    },
+    {
+      "slug": "shipping",
+      "title": "Shipping",
+      "body": "Sample text."
+    },
+    {
+      "slug": "returns",
+      "title": "Returns",
+      "body": "Sample text."
+    },
+    {
+      "slug": "privacy",
+      "title": "Privacy",
+      "body": "Sample text."
+    },
+    {
+      "slug": "terms",
+      "title": "Terms",
+      "body": "Sample text."
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-1",
+      "question": "How do I choose a size?",
+      "answer": "Check the size guide on the product page."
+    },
+    {
+      "id": "faq-2",
+      "question": "Can I request a custom print?",
+      "answer": "Submit your design on the Custom T-shirts page."
+    },
+    {
+      "id": "faq-3",
+      "question": "Where can I find order tracking?",
+      "answer": "Open your order details to view tracking when available."
+    }
+  ]
+}

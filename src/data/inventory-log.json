@@ -1,0 +1,10 @@
+[
+  {
+    "id": "adjustment-seed-1",
+    "productId": "p3",
+    "size": "M",
+    "change": -4,
+    "reason": "Sold out",
+    "at": "2026-11-27T18:00:00+05:30"
+  }
+]

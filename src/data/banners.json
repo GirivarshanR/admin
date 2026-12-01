@@ -1,0 +1,24 @@
+[
+  {
+    "id": "b1",
+    "placement": "hero",
+    "eyebrow": "",
+    "title": "WEAR YOUR VIBE.",
+    "text": "",
+    "link": "/shop",
+    "imageUrl": "https://placehold.co/1600x540/png?text=Hero",
+    "active": true,
+    "imageFileName": ""
+  },
+  {
+    "id": "b2",
+    "placement": "featured",
+    "eyebrow": "",
+    "title": "THE PRINT EDIT.",
+    "text": "",
+    "link": "/collections/print-edit",
+    "imageUrl": "https://placehold.co/800x350/png?text=Print+Edit",
+    "active": true,
+    "imageFileName": ""
+  }
+]

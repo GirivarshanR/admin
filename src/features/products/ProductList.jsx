@@ -1,0 +1,87 @@
+import { useState } from 'react'
+import { Copy, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { PageAction } from '../../layouts/AdminLayout.jsx'
+import DataTable from '../../components/DataTable.jsx'
+import ScreenState from '../../components/ScreenState.jsx'
+import ImagePreview from '../../components/ImagePreview.jsx'
+import StatusBadge from '../../components/StatusBadge.jsx'
+import ConfirmDialog from '../../components/ConfirmDialog.jsx'
+import { useMutation, useQuery, useUrlFilters } from '../../components/useScreen.js'
+import { categories, products, settings } from '../../services/index.js'
+import { isLow, SIZES, totalStock } from '../../utils/validate.js'
+import { money } from '../../utils/money.js'
+
+const load = () => Promise.all([products.list(), categories.list(), settings.get()])
+
+export default function ProductList() {
+  const query = useQuery(load)
+  const filters = useUrlFilters()
+  const mutation = useMutation()
+  const [selected, setSelected] = useState([])
+  const [remove, setRemove] = useState(null)
+  const [blocked, setBlocked] = useState(null)
+
+  function changeStatus(ids, status) {
+    mutation.run(() => products.setStatus(ids, status), status === 'published' ? 'Products published.' : 'Products unpublished.', () => {
+      setBlocked(null)
+      setSelected([])
+      query.retry()
+    })
+  }
+
+  return <>
+    <PageAction><Link className="button primary" to="/products/new"><Plus size={16} /> New product</Link></PageAction>
+    <div className="section-intro"><p>Manage products, availability, and publishing.</p></div>
+    <ScreenState query={query}>{([all, groups, configuration]) => {
+      const category = filters.get('category')
+      const status = filters.get('status')
+      const stock = filters.get('stock')
+      const names = Object.fromEntries(groups.map(group => [group.slug, group.name]))
+      const rows = all.filter(product => (!category || product.category === category) && (!status || product.status === status)
+        && (!stock || (stock === 'out' ? totalStock(product) === 0 : stock === 'low'
+          ? SIZES.some(size => isLow(product.stock[size], configuration.lowStockLimit)) : totalStock(product) > 0)))
+      const columns = [
+        { key: 'image', label: 'Image', render: row => <ImagePreview src={row.imageUrl} alt="" /> },
+        { key: 'name', label: 'Name', sort: row => row.name, render: row => <Link className="table-link" to={'/products/' + row.id}>{row.name}</Link> },
+        { key: 'sku', label: 'SKU', sort: row => row.sku },
+        { key: 'category', label: 'Category', sort: row => names[row.category] ?? '', render: row => names[row.category] ?? '—' },
+        { key: 'price', label: 'Price', sort: row => row.price, render: row => money(row.price) },
+        { key: 'mrp', label: 'MRP', sort: row => row.mrp, render: row => money(row.mrp) },
+        { key: 'stock', label: 'Stock', sort: totalStock, render: totalStock },
+        { key: 'status', label: 'Status', sort: row => row.status, render: row => <StatusBadge status={row.status} /> },
+        { key: 'actions', label: 'Actions', align: 'right', render: row => <div className="inline-flex gap-1">
+          <Link className="icon-button subtle" aria-label={'Edit ' + row.name} title="Edit" to={'/products/' + row.id}><Pencil size={15} /></Link>
+          <button className="icon-button subtle" type="button" aria-label={'Duplicate ' + row.name} title="Duplicate" disabled={mutation.busy}
+            onClick={() => mutation.run(() => products.duplicate(row.id), 'Draft copy created.', query.retry)}><Copy size={15} /></button>
+          <button className="icon-button subtle" type="button" aria-label={'Delete ' + row.name} title="Delete" disabled={mutation.busy}
+            onClick={() => setRemove(row)}><Trash2 size={15} /></button>
+        </div> }
+      ]
+      return <DataTable label="Products" rows={rows} columns={columns} getId={row => row.id}
+        search={filters.get('q')} onSearch={value => { setSelected([]); filters.put('q', value) }} searchBy={row => row.name + ' ' + row.sku}
+        filters={[
+          { label: 'Category', options: [{value: '', label: 'All categories'}, ...groups.map(group => ({value: group.slug, label: group.name}))], value: category, onChange: value => { setSelected([]); filters.put('category', value) } },
+          { label: 'Status', options: [{value: '', label: 'All statuses'}, {value: 'published', label: 'Published'}, {value: 'draft', label: 'Draft'}], value: status, onChange: value => { setSelected([]); filters.put('status', value) } },
+          { label: 'Stock', options: [{value: '', label: 'All stock'}, {value: 'in', label: 'In stock'}, {value: 'low', label: 'Low stock'}, {value: 'out', label: 'Out of stock'}], value: stock, onChange: value => { setSelected([]); filters.put('stock', value) } }
+        ]}
+        selected={selected} onSelection={setSelected} emptyTitle="No products found"
+        toolbar={selected.length ? <div className="flex items-center gap-2 ml-auto">
+          <span className="muted" aria-live="polite">{selected.length} selected</span>
+          <button className="button small primary" type="button" disabled={mutation.busy} onClick={() => changeStatus(selected, 'published')}>Publish</button>
+          <button className="button small" type="button" disabled={mutation.busy} onClick={() => changeStatus(selected, 'draft')}>Unpublish</button>
+        </div> : null}
+      />
+    }}</ScreenState>
+    {remove && <ConfirmDialog title="Delete product?" label="Delete product" onCancel={() => setRemove(null)} busy={mutation.busy}
+      onConfirm={() => mutation.run(() => products.remove(remove.id), 'Product deleted.', () => {
+        setSelected(ids => ids.filter(id => id !== remove.id)); setRemove(null); query.retry()
+      }, error => { if (error.code === 'PRODUCT_IN_ORDER') { setBlocked(remove); setRemove(null) } })}>
+      <p>Delete <strong>{remove.name}</strong> and remove it from any collections?</p>
+    </ConfirmDialog>}
+    {blocked && <ConfirmDialog title="Product appears in an order" label="Unpublish product" busy={mutation.busy} onCancel={() => setBlocked(null)}
+      onConfirm={() => changeStatus([blocked.id], 'draft')}>
+      <p>Unpublish <strong>{blocked.name}</strong> to hide it from the storefront catalogue.</p>
+    </ConfirmDialog>}
+  </>
+}

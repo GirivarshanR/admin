@@ -1,0 +1,72 @@
+[
+  {
+    "slug": "oversized",
+    "name": "Oversized T-Shirts",
+    "imageUrl": "https://placehold.co/600x600/png?text=Oversized%20T-Shirts",
+    "order": 0,
+    "imageFileName": ""
+  },
+  {
+    "slug": "regular-fit",
+    "name": "Regular Fit T-Shirts",
+    "imageUrl": "https://placehold.co/600x600/png?text=Regular%20Fit%20T-Shirts",
+    "order": 1,
+    "imageFileName": ""
+  },
+  {
+    "slug": "hoodies",
+    "name": "Hoodies",
+    "imageUrl": "https://placehold.co/600x600/png?text=Hoodies",
+    "order": 2,
+    "imageFileName": ""
+  },
+  {
+    "slug": "football-jerseys",
+    "name": "Football Jerseys",
+    "imageUrl": "https://placehold.co/600x600/png?text=Football%20Jerseys",
+    "order": 3,
+    "imageFileName": ""
+  },
+  {
+    "slug": "graphic-tees",
+    "name": "Graphic Tees",
+    "imageUrl": "https://placehold.co/600x600/png?text=Graphic%20Tees",
+    "order": 4,
+    "imageFileName": ""
+  },
+  {
+    "slug": "polos",
+    "name": "Polo T-Shirts",
+    "imageUrl": "https://placehold.co/600x600/png?text=Polo%20T-Shirts",
+    "order": 5,
+    "imageFileName": ""
+  },
+  {
+    "slug": "sweatshirts",
+    "name": "Sweatshirts",
+    "imageUrl": "https://placehold.co/600x600/png?text=Sweatshirts",
+    "order": 6,
+    "imageFileName": ""
+  },
+  {
+    "slug": "long-sleeves",
+    "name": "Long Sleeves",
+    "imageUrl": "https://placehold.co/600x600/png?text=Long%20Sleeves",
+    "order": 7,
+    "imageFileName": ""
+  },
+  {
+    "slug": "tank-tops",
+    "name": "Tank Tops",
+    "imageUrl": "https://placehold.co/600x600/png?text=Tank%20Tops",
+    "order": 8,
+    "imageFileName": ""
+  },
+  {
+    "slug": "joggers",
+    "name": "Joggers",
+    "imageUrl": "https://placehold.co/600x600/png?text=Joggers",
+    "order": 9,
+    "imageFileName": ""
+  }
+]

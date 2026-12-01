@@ -1,0 +1,7 @@
+{
+  "storeName": "The Dripp Store",
+  "email": "support@example.com",
+  "phone": "9000000000",
+  "address": "Sample address",
+  "lowStockLimit": 3
+}

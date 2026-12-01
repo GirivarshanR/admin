@@ -1,0 +1,35 @@
+[
+  {
+    "code": "WELCOME10",
+    "type": "percent",
+    "percent": 10,
+    "amount": null,
+    "minOrder": 0,
+    "start": "2026-11-01",
+    "end": "2026-12-31",
+    "limit": 500,
+    "active": true
+  },
+  {
+    "code": "FLAT100",
+    "type": "flat",
+    "percent": null,
+    "amount": 100,
+    "minOrder": 999,
+    "start": "2026-12-01",
+    "end": "2026-12-15",
+    "limit": 100,
+    "active": true
+  },
+  {
+    "code": "OLD20",
+    "type": "percent",
+    "percent": 20,
+    "amount": null,
+    "minOrder": 1499,
+    "start": "2026-10-01",
+    "end": "2026-10-31",
+    "limit": 50,
+    "active": false
+  }
+]

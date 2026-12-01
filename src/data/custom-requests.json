@@ -1,0 +1,72 @@
+[
+  {
+    "id": "CR1",
+    "name": "Test User A",
+    "phone": "9000000001",
+    "size": "M",
+    "color": "Black",
+    "qty": 1,
+    "designUrl": "https://placehold.co/600x600/png?text=Design+CR1",
+    "notes": [],
+    "quote": null,
+    "status": "NEW",
+    "rejectReason": "",
+    "createdAt": ""
+  },
+  {
+    "id": "CR2",
+    "name": "Test User B",
+    "phone": "9000000002",
+    "size": "L",
+    "color": "White",
+    "qty": 10,
+    "designUrl": "https://placehold.co/600x600/png?text=Design+CR2",
+    "notes": [],
+    "quote": 5500,
+    "status": "QUOTED",
+    "rejectReason": "",
+    "createdAt": ""
+  },
+  {
+    "id": "CR3",
+    "name": "Test User C",
+    "phone": "9000000003",
+    "size": "S",
+    "color": "Cream",
+    "qty": 2,
+    "designUrl": "https://placehold.co/600x600/png?text=Design+CR3",
+    "notes": [],
+    "quote": 1500,
+    "status": "APPROVED",
+    "rejectReason": "",
+    "createdAt": ""
+  },
+  {
+    "id": "CR4",
+    "name": "Test User D",
+    "phone": "9000000004",
+    "size": "XL",
+    "color": "Black",
+    "qty": 25,
+    "designUrl": "https://placehold.co/600x600/png?text=Design+CR4",
+    "notes": [],
+    "quote": 12500,
+    "status": "PRINTING",
+    "rejectReason": "",
+    "createdAt": ""
+  },
+  {
+    "id": "CR5",
+    "name": "Test User E",
+    "phone": "9000000005",
+    "size": "M",
+    "color": "Grey",
+    "qty": 3,
+    "designUrl": "https://placehold.co/600x600/png?text=Design+CR5",
+    "notes": [],
+    "quote": 2100,
+    "status": "COMPLETED",
+    "rejectReason": "",
+    "createdAt": ""
+  }
+]
