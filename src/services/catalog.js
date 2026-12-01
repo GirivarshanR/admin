@@ -2,7 +2,63 @@ import { collectionService, findRecord, writeData } from './database.js'
 import { ADJUSTMENT_REASONS } from './seed.js'
 import { checkFields, clean, imageUrlAllowed, makeId, numeric, SIZES, whole } from '../utils/validate.js'
 import { slugify, uniqueValue } from '../utils/slug.js'
-import { nextProductSku } from '../utils/sku.js'
+import { nextProductSku, suggestVariantSku } from '../utils/sku.js'
+import { productSkus, variantSnapshot } from '../utils/variants.js'
+
+function prepareImages(input, fields, key) {
+  const images = (input ?? []).map(image => ({
+    url: clean(typeof image === 'string' ? image : image.url),
+    fileName: clean(image.fileName)
+  })).filter(image => image.url || image.fileName)
+  if (images.length > 6 || images.some(image => !imageUrlAllowed(image.url))) fields[key] = 'Use up to six images with valid URLs.'
+  return images
+}
+
+function prepareVariants(input, baseSku, taken, fields) {
+  if (!input.variants?.length) {
+    fields.variants = 'Add at least one colour.'
+    return []
+  }
+  const reserved = new Set([...taken, ...input.variants.map(variant => clean(variant.sku).toUpperCase()).filter(Boolean)])
+  const claimedSkus = new Set()
+  const claimedColors = new Set()
+  const claimedIds = new Set()
+  return input.variants.map((variant, index) => {
+    const id = variant.id || makeId('variant')
+    const key = field => id + '.' + field
+    const color = clean(variant.color)
+    const colorKey = color.toLowerCase()
+    const sku = clean(variant.sku).toUpperCase() || suggestVariantSku(baseSku, color, index === 0, reserved)
+    if (claimedIds.has(id)) fields.variants = 'Each colour must have a unique variant ID.'
+    if (!color) fields[key('color')] = 'Choose a colour.'
+    else if (claimedColors.has(colorKey)) fields[key('color')] = 'This colour is already on the product.'
+    if (!sku) fields[key('sku')] = 'Enter a SKU or a base SKU and colour.'
+    else if (taken.has(sku) || claimedSkus.has(sku)) fields[key('sku')] = 'This SKU is already in use.'
+    claimedIds.add(id)
+    claimedColors.add(colorKey)
+    claimedSkus.add(sku)
+    reserved.add(sku)
+
+    const priceOverride = clean(variant.priceOverride) ? Number(variant.priceOverride) : null
+    const mrpOverride = clean(variant.mrpOverride) ? Number(variant.mrpOverride) : null
+    if (priceOverride !== null && (!Number.isFinite(priceOverride) || priceOverride <= 0)) {
+      fields[key('priceOverride')] = 'Enter a price above zero or leave it blank.'
+    }
+    if (mrpOverride !== null && (!Number.isFinite(mrpOverride) || mrpOverride <= 0)) {
+      fields[key('mrpOverride')] = 'Enter an MRP above zero or leave it blank.'
+    }
+    if (!fields.price && !fields.mrp && !fields[key('priceOverride')] && !fields[key('mrpOverride')]
+      && (priceOverride ?? Number(input.price)) > (mrpOverride ?? Number(input.mrp))) {
+      fields[key('priceOverride')] = 'This colour’s price cannot exceed its MRP.'
+    }
+    const stock = Object.fromEntries(SIZES.map(size => {
+      const units = variant.stock?.[size]
+      if (!whole(units) || Number(units) < 0) fields[key(size)] = 'Enter a whole number of zero or more.'
+      return [size, Number(units)]
+    }))
+    return { id, color, sku, stock, priceOverride, mrpOverride, images: prepareImages(variant.images, fields, key('images')) }
+  })
+}
 
 function productRecord(data, input, current) {
   const name = clean(input.name)
@@ -11,32 +67,26 @@ function productRecord(data, input, current) {
   const designId = clean(input.designId) || null
   const group = data.categories.find(item => item.slug === category)
   const sku = clean(input.sku).toUpperCase() || (!current ? nextProductSku(group?.skuPrefix, data.products) : '')
-  const images = (input.images ?? []).map(image => ({
-    url: clean(typeof image === 'string' ? image : image.url),
-    fileName: clean(image.fileName)
-  })).filter(image => image.url || image.fileName)
   const fields = {}
+  const taken = new Set(data.products.filter(item => item.id !== current?.id).flatMap(productSkus).map(value => value.toUpperCase()))
+  const images = prepareImages(input.images, fields, 'images')
   if (name.length < 3 || name.length > 80) fields.name = 'Enter a name from 3 to 80 characters.'
   if (!slug || slug !== slugify(slug)) fields.slug = 'Use lowercase letters, numbers, and hyphens.'
   else if (data.products.some(item => item.id !== current?.id && item.slug === slug)) fields.slug = 'This slug is already in use.'
   if (!sku) fields.sku = 'Enter a SKU.'
-  else if (data.products.some(item => item.id !== current?.id && item.sku.toUpperCase() === sku)) fields.sku = 'This SKU is already in use.'
+  else if (taken.has(sku)) fields.sku = 'This SKU is already in use.'
   if (!group) fields.category = 'Choose a category.'
   if (designId && !data.designs.some(item => item.id === designId)) fields.designId = 'Choose an existing print design.'
   if (!numeric(input.price) || Number(input.price) <= 0) fields.price = 'Price must be above zero.'
   if (!numeric(input.mrp) || Number(input.mrp) <= 0) fields.mrp = 'Enter an MRP above zero.'
   else if (!fields.price && Number(input.price) > Number(input.mrp)) fields.price = 'Price cannot exceed MRP.'
-  for (const size of SIZES) {
-    if (!whole(input.stock?.[size]) || Number(input.stock[size]) < 0) fields[size] = 'Enter a whole number of zero or more.'
-  }
-  if (images.length > 6 || images.some(image => !imageUrlAllowed(image.url))) fields.images = 'Use up to six images with valid URLs.'
+  const variants = prepareVariants(input, sku, taken, fields)
   if (!['draft', 'published'].includes(input.status)) fields.status = 'Choose draft or published.'
   checkFields(fields)
   const now = new Date().toISOString()
   return {
     id: current?.id ?? makeId('p'), name, slug, sku, description: clean(input.description),
-    category, designId, color: clean(input.color), price: Number(input.price), mrp: Number(input.mrp),
-    stock: Object.fromEntries(SIZES.map(size => [size, Number(input.stock[size])])),
+    category, designId, price: Number(input.price), mrp: Number(input.mrp), variants,
     tags: [...new Set((input.tags ?? []).map(clean).filter(Boolean))], images,
     imageUrl: images[0]?.url ?? '', status: input.status, createdAt: current?.createdAt ?? now, updatedAt: now
   }
@@ -51,15 +101,35 @@ export const products = collectionService('products', 'id', productRecord, (data
   for (const collection of data.collections) collection.productIds = collection.productIds.filter(id => id !== product.id)
 })
 
-products.update = (id, changes, expectedStock = {}) => writeData(data => {
+products.update = (id, changes, { expectedStock = {}, removedVariantIds = [], variantOrder } = {}) => writeData(data => {
   const current = findRecord(data.products, 'id', id)
-  const conflicts = Object.fromEntries(Object.entries(expectedStock)
-    .filter(([size, units]) => current.stock[size] !== units)
-    .map(([size]) => [size, 'This size changed to ' + current.stock[size] + ' units. Reopen the product and review its stock before saving.']))
-  checkFields(conflicts)
-  const next = productRecord(data, {
-    ...current, ...changes, stock: { ...current.stock, ...changes.stock }
-  }, current)
+  const existing = new Map(current.variants.map(variant => [variant.id, variant]))
+  const fields = {}
+  for (const [variantId, stock] of Object.entries(expectedStock)) {
+    const variant = existing.get(variantId)
+    if (!variant) fields.variants = 'A colour changed while this form was open. Reopen the product before saving.'
+    for (const [size, units] of Object.entries(stock)) {
+      if (variant && variant.stock[size] !== units) {
+        fields[removedVariantIds.includes(variantId) ? 'variants' : variantId + '.' + size] =
+          'Stock changed while this form was open. Reopen the product and review its stock.'
+      }
+    }
+  }
+  if (removedVariantIds.some(variantId => data.orders.some(order =>
+    order.items.some(item => item.productId === id && item.variantId === variantId)))) {
+    fields.variants = 'A colour used in an order cannot be removed.'
+  }
+  checkFields(fields)
+  for (const variantId of removedVariantIds) existing.delete(variantId)
+  for (const patch of changes.variants ?? []) {
+    const variantId = patch.id || makeId('variant')
+    const previous = existing.get(variantId)
+    if (!previous && patch.id && !patch.stock) checkFields({ variants: 'A colour was removed. Reopen the product before saving.' })
+    existing.set(variantId, { ...previous, ...patch, id: variantId, stock: { ...previous?.stock, ...patch.stock } })
+  }
+  const variants = [...new Set([...(variantOrder ?? []), ...existing.keys()])]
+    .filter(variantId => existing.has(variantId)).map(variantId => existing.get(variantId))
+  const next = productRecord(data, { ...current, ...changes, variants }, current)
   Object.assign(current, next)
   return current
 })
@@ -70,7 +140,8 @@ products.duplicate = id => writeData(data => {
     ...original,
     name: original.name.slice(0, 73).trimEnd() + ' (copy)',
     slug: uniqueValue(original.slug + '-copy', new Set(data.products.map(item => item.slug))),
-    sku: uniqueValue(original.sku + '-COPY', new Set(data.products.map(item => item.sku.toUpperCase()))),
+    sku: uniqueValue(original.sku + '-COPY', new Set(data.products.flatMap(productSkus).map(value => value.toUpperCase()))),
+    variants: original.variants.map(variant => ({ ...variant, id: '', sku: '' })),
     status: 'draft'
   })
   data.products.push(copy)
@@ -139,26 +210,29 @@ export const inventoryLog = collectionService('inventory-log', 'id', (_data, inp
   if (!clean(input.reason)) fields.reason = 'Enter a reason.'
   checkFields(fields)
   return {
-    id: current?.id ?? makeId('adjustment'), productId: clean(input.productId), size: input.size, change: Number(input.change),
+    id: current?.id ?? makeId('adjustment'), productId: clean(input.productId), variantId: input.variantId ?? null,
+    color: clean(input.color), sku: clean(input.sku), size: input.size, change: Number(input.change),
     reason: clean(input.reason), at: clean(input.at) || new Date().toISOString()
   }
 })
 
-export function changeStock(data, productId, size, change, reason, at = new Date().toISOString()) {
+export function changeStock(data, productId, variantId, size, change, reason, at = new Date().toISOString()) {
   const product = findRecord(data.products, 'id', productId)
-  const next = product.stock[size] + change
+  const variant = product.variants.find(item => item.id === variantId)
+  if (!variant) throw new Error('This colour variant could not be found.')
+  const next = variant.stock[size] + change
   if (!Number.isSafeInteger(next) || next < 0) checkFields({ quantity: 'This adjustment would leave an invalid stock level.' })
-  product.stock[size] = next
+  variant.stock[size] = next
   product.updatedAt = at
-  data['inventory-log'].push({ id: makeId('adjustment'), productId, size, change, reason, at })
+  data['inventory-log'].push({ id: makeId('adjustment'), productId, ...variantSnapshot(variant), size, change, reason, at })
   return product
 }
 
-export const adjustStock = (productId, size, change, reason) => writeData(data => {
+export const adjustStock = (productId, variantId, size, change, reason) => writeData(data => {
   const fields = {}
   if (!SIZES.includes(size)) fields.size = 'Choose a size.'
   if (!whole(change) || Number(change) === 0) fields.quantity = 'Enter a whole quantity above zero.'
   if (!ADJUSTMENT_REASONS.includes(reason)) fields.reason = 'Choose an adjustment reason.'
   checkFields(fields)
-  return changeStock(data, productId, size, Number(change), reason)
+  return changeStock(data, productId, variantId, size, Number(change), reason)
 })

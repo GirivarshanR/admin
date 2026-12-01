@@ -4,13 +4,13 @@ import { money } from '../../utils/money.js'
 export function OrderLines({ order, productsById, prices = true }) {
   return <div className="table-scroll" tabIndex={0} role="region" aria-label="Order items">
     <table>
-      <thead><tr><th scope="col">Product</th><th scope="col">Size</th><th scope="col">Quantity</th>
+      <thead><tr><th scope="col">Product</th><th scope="col">Colour</th><th scope="col">Size</th><th scope="col">Quantity</th>
         {prices && <><th scope="col" className="align-right">Unit price</th><th scope="col" className="align-right">Line total</th></>}
       </tr></thead>
       <tbody>{order.items.map((item, index) => <tr key={index}>
         <td><strong>{productsById[item.productId]?.name ?? item.productId}</strong>
-          {productsById[item.productId]?.sku && <small className="muted block">{productsById[item.productId].sku}</small>}</td>
-        <td>{item.size}</td><td>{item.qty}</td>
+          {item.sku && <small className="muted block">{item.sku}</small>}</td>
+        <td>{item.color || '—'}</td><td>{item.size}</td><td>{item.qty}</td>
         {prices && <><td className="align-right">{money(item.price)}</td><td className="align-right">{money(item.price * item.qty)}</td></>}
       </tr>)}</tbody>
     </table>

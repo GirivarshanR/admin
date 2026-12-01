@@ -1,9 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
-import { Plus, Trash2 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
-import ImageField from '../../components/ImageField.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import Select from '../../components/Select.jsx'
 import TagInput from '../../components/TagInput.jsx'
@@ -16,10 +14,13 @@ import { products, categories, designs } from '../../services/index.js'
 import { SIZES } from '../../utils/validate.js'
 import { slugify, uniqueValue } from '../../utils/slug.js'
 import { nextProductSku } from '../../utils/sku.js'
+import { productSkus } from '../../utils/variants.js'
+import ProductGallery from './ProductGallery.jsx'
+import ProductVariants, { blankVariant } from './ProductVariants.jsx'
 
 const blank = {
-  name: '', slug: '', sku: '', description: '', category: '', designId: null, color: '', price: '', mrp: '',
-  stock: { S: 0, M: 0, L: 0, XL: 0 }, tags: [], images: [], status: 'draft'
+  name: '', slug: '', sku: '', description: '', category: '', designId: null, price: '', mrp: '',
+  tags: [], images: [], variants: [], status: 'draft'
 }
 
 const standardColours = [
@@ -42,23 +43,26 @@ export default function ProductForm() {
 
 function Editor({ product, groups, all, artwork }) {
   const navigate = useNavigate()
-  const initial = useRef({
-    ...product,
-    images: product.images.map((image, index) => ({ ...image, slot: index }))
-  })
+  const initial = useRef(null)
+  if (!initial.current) {
+    const withSlots = images => images.map((image, index) => ({ ...image, slot: index }))
+    initial.current = {
+      ...product, images: withSlots(product.images),
+      variants: product.id ? product.variants.map(variant => ({ ...variant, images: withSlots(variant.images) })) : [blankVariant()]
+    }
+  }
   const [draft, setDraft] = useState(initial.current)
   const [autoSlug, setAutoSlug] = useState(!product.id)
   const [priceOverridden, setPriceOverridden] = useState(false)
   const [skuOverridden, setSkuOverridden] = useState(false)
   const [cancel, setCancel] = useState(false)
-  const [removeImage, setRemoveImage] = useState(null)
-  const nextSlot = useRef(product.images.length)
   const mutation = useMutation()
   const errors = mutation.errors
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial.current)
   const guard = useUnsaved(dirty)
-  const colours = [...new Set([...standardColours, ...all.map(row => row.color), product.color])]
+  const colours = [...new Set([...standardColours, ...all.flatMap(row => row.variants.map(variant => variant.color))])]
     .filter(Boolean).sort((a, b) => a.localeCompare(b))
+  const reservedSkus = all.filter(row => row.id !== product.id).flatMap(productSkus).map(sku => sku.toUpperCase())
   const canGenerateSku = !product.id && Boolean(groups.find(group => group.slug === draft.category)?.skuPrefix)
   const selectedDesign = artwork.find(design => design.id === draft.designId)
   const designOptions = [...artwork].sort((a, b) => a.name.localeCompare(b.name))
@@ -97,28 +101,21 @@ function Editor({ product, groups, all, artwork }) {
     <form className="grid gap-4" noValidate onSubmit={event => {
       event.preventDefault()
       const status = event.nativeEvent.submitter?.value || 'draft'
-      const value = { ...draft, status, sku: skuOverridden ? draft.sku : '' }
-      const changes = Object.fromEntries(Object.entries(draft).filter(([key, input]) =>
-        key !== 'stock' && JSON.stringify(input) !== JSON.stringify(initial.current[key])
-      ))
-      const changedSizes = SIZES.filter(size => String(draft.stock[size]) !== String(product.stock[size]))
-      const stock = Object.fromEntries(changedSizes.map(size => [size, draft.stock[size]]))
-      const expectedStock = Object.fromEntries(changedSizes.map(size => [size, product.stock[size]]))
-      mutation.run(() => product.id ? products.update(product.id, { ...changes, stock, status }, expectedStock) : products.create(value),
+      mutation.run(() => {
+        if (!product.id) return products.create({ ...draft, status, sku: skuOverridden ? draft.sku : '' })
+        const { changes, options } = productChanges(initial.current, draft)
+        return products.update(product.id, { ...changes, status }, options)
+      },
         status === 'published' ? 'Product published.' : 'Draft saved.', () => { guard.allow(); navigate('/products') })
     }}>
       <FormSection title="Basics" action={<StatusBadge status={product.status} />}>
         <div className="form-grid">
           {input('name', 'Name', { required: true })}
           {input('slug', 'Slug', { required: true, hint: 'The product URL uses this slug.' })}
-          {input('sku', 'SKU', {
+          {input('sku', 'Base SKU', {
             required: !canGenerateSku,
             hint: product.id ? undefined : 'Generated from the category’s SKU prefix when available. You can enter your own.'
           })}
-          <FormField label="Colour" error={errors.color}>
-            <Select options={[{value: '', label: 'Choose colour'}, ...colours]} value={draft.color}
-              onChange={event => update('color', event.target.value)} />
-          </FormField>
           <FormField label="Description" className="col-span-full" error={errors.description}><textarea value={draft.description} onChange={event => update('description', event.target.value)} /></FormField>
         </div>
       </FormSection>
@@ -134,23 +131,10 @@ function Editor({ product, groups, all, artwork }) {
         })}
         {input('mrp', 'MRP (Rs)', { required: true, type: 'number', step: '.01', min: '.01' })}
       </div></FormSection>
-      <FormSection title="Stock">
-        <div className="form-grid four">{SIZES.map(size => <FormField key={size} label={'Size ' + size} required error={errors[size]}>
-          <input type="number" min="0" step="1" value={draft.stock[size]} onChange={event => update('stock', { ...draft.stock, [size]: event.target.value })} />
-        </FormField>)}</div>
-      </FormSection>
-      <FormSection title="Images" action={<button className="button small" type="button" disabled={draft.images.length >= 6}
-        onClick={() => update('images', [...draft.images, { slot: nextSlot.current++, url: '', fileName: '' }])}><Plus size={15} /> Add image</button>}>
-        <div className="grid gap-3">
-          {!draft.images.length && <p className="muted">Add up to six images. The first image is the main image.</p>}
-          {errors.images && <p className="field-error" role="alert">{errors.images}</p>}
-          {draft.images.map((image, index) => <div key={image.slot} className="border border-border p-3">
-            <div className="flex items-center justify-between gap-2 mb-2"><h3>{index === 0 ? 'Main image' : 'Image ' + (index + 1)}</h3>
-              <button type="button" className="icon-button" aria-label={'Remove image ' + (index + 1)} onClick={() => setRemoveImage(image.slot)}><Trash2 size={15} /></button></div>
-            <ImageField label={index === 0 ? 'Main image' : 'Image ' + (index + 1)} value={image}
-              error={errors.images} onChange={value => update('images', draft.images.map(item => item.slot === image.slot ? { ...value, slot: item.slot } : item))} />
-          </div>)}
-        </div>
+      <ProductVariants draft={draft} colours={colours} reservedSkus={reservedSkus} errors={errors} onChange={value => update('variants', value)} />
+      <FormSection title="Shared images">
+        <ProductGallery images={draft.images} error={errors.images} onChange={value => update('images', value)}
+          emptyText="Add up to six shared images. The first image is the main image." />
       </FormSection>
       <FormSection title="Organisation">
         <div className="form-grid">
@@ -176,8 +160,34 @@ function Editor({ product, groups, all, artwork }) {
     {cancel && <ConfirmDialog title="Cancel product editing?" label="Leave product form" onCancel={() => setCancel(false)} onConfirm={() => {
       guard.allow(); navigate('/products')
     }}><p>{dirty ? 'Your unsaved changes will be discarded.' : 'Return to the products list?'}</p></ConfirmDialog>}
-    {removeImage !== null && <ConfirmDialog title="Remove this image?" label="Remove image" onCancel={() => setRemoveImage(null)}
-      onConfirm={() => { update('images', draft.images.filter(image => image.slot !== removeImage)); setRemoveImage(null) }} />}
     <UnsavedDialog blocker={guard.blocker} />
   </>
+}
+
+function productChanges(initial, draft) {
+  const changed = (before, after, excluded) => Object.fromEntries(Object.entries(after).filter(([key, value]) =>
+    !excluded.includes(key) && JSON.stringify(value) !== JSON.stringify(before[key])
+  ))
+  const changes = changed(initial, draft, ['variants'])
+  const baseline = new Map(initial.variants.map(variant => [variant.id, variant]))
+  const beforeOrder = initial.variants.map(variant => variant.id)
+  const nextOrder = draft.variants.map(variant => variant.id)
+  const removedVariantIds = beforeOrder.filter(id => !nextOrder.includes(id))
+  const expectedStock = Object.fromEntries(removedVariantIds.map(id => [id, baseline.get(id).stock]))
+  changes.variants = []
+  for (const variant of draft.variants) {
+    const before = baseline.get(variant.id)
+    if (!before) {
+      changes.variants.push(variant)
+      continue
+    }
+    const fields = changed(before, variant, ['id', 'stock'])
+    const sizes = SIZES.filter(size => String(before.stock[size]) !== String(variant.stock[size]))
+    if (!sizes.length && !Object.keys(fields).length) continue
+    expectedStock[variant.id] = Object.fromEntries(sizes.map(size => [size, before.stock[size]]))
+    const stock = Object.fromEntries(sizes.map(size => [size, variant.stock[size]]))
+    changes.variants.push({ id: variant.id, ...fields, stock })
+  }
+  const variantOrder = JSON.stringify(nextOrder) !== JSON.stringify(beforeOrder) ? nextOrder : undefined
+  return { changes, options: { removedVariantIds, expectedStock, variantOrder } }
 }

@@ -9,10 +9,18 @@ import StatusBadge from '../../components/StatusBadge.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import { useMutation, useQuery, useUrlFilters } from '../../components/useScreen.js'
 import { categories, designs, products, settings } from '../../services/index.js'
-import { isLow, SIZES, totalStock } from '../../utils/validate.js'
+import { isLow, SIZES } from '../../utils/validate.js'
+import { productSkus, totalStock, variantImage, variantMrp, variantPrice } from '../../utils/variants.js'
 import { money } from '../../utils/money.js'
 
 const load = () => Promise.all([products.list(), categories.list(), settings.get(), designs.list()])
+
+function range(product, value) {
+  const values = product.variants.map(variant => value(product, variant))
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  return { min, label: min === max ? money(min) : money(min) + '–' + money(max) }
+}
 
 export default function ProductList() {
   const query = useQuery(load)
@@ -43,14 +51,15 @@ export default function ProductList() {
       const rows = all.filter(product => (!category || product.category === category) && (!status || product.status === status)
         && (!design || product.designId === design)
         && (!stock || (stock === 'out' ? totalStock(product) === 0 : stock === 'low'
-          ? SIZES.some(size => isLow(product.stock[size], configuration.lowStockLimit)) : totalStock(product) > 0)))
+          ? product.variants.some(variant => SIZES.some(size => isLow(variant.stock[size], configuration.lowStockLimit))) : totalStock(product) > 0)))
       const columns = [
-        { key: 'image', label: 'Image', render: row => <ImagePreview src={row.imageUrl} alt="" /> },
+        { key: 'image', label: 'Image', render: row => <ImagePreview src={variantImage(row, row.variants[0])} alt="" /> },
         { key: 'name', label: 'Name', sort: row => row.name, render: row => <Link className="table-link" to={'/products/' + row.id}>{row.name}</Link> },
         { key: 'sku', label: 'SKU', sort: row => row.sku },
+        { key: 'variants', label: 'Colours', sort: row => row.variants.length, render: row => row.variants.map(variant => variant.color).join(', ') },
         { key: 'category', label: 'Category', sort: row => names[row.category] ?? '', render: row => names[row.category] ?? '—' },
-        { key: 'price', label: 'Price', sort: row => row.price, render: row => money(row.price) },
-        { key: 'mrp', label: 'MRP', sort: row => row.mrp, render: row => money(row.mrp) },
+        { key: 'price', label: 'Price', sort: row => range(row, variantPrice).min, render: row => range(row, variantPrice).label },
+        { key: 'mrp', label: 'MRP', sort: row => range(row, variantMrp).min, render: row => range(row, variantMrp).label },
         { key: 'stock', label: 'Stock', sort: totalStock, render: totalStock },
         { key: 'status', label: 'Status', sort: row => row.status, render: row => <StatusBadge status={row.status} /> },
         { key: 'actions', label: 'Actions', align: 'right', render: row => <div className="inline-flex gap-1">
@@ -62,7 +71,8 @@ export default function ProductList() {
         </div> }
       ]
       return <DataTable label="Products" rows={rows} columns={columns} getId={row => row.id}
-        search={filters.get('q')} onSearch={value => { setSelected([]); filters.put('q', value) }} searchBy={row => row.name + ' ' + row.sku}
+        search={filters.get('q')} onSearch={value => { setSelected([]); filters.put('q', value) }}
+        searchBy={row => [row.name, ...productSkus(row), ...row.variants.map(variant => variant.color)].join(' ')}
         filters={[
           { label: 'Category', options: [{value: '', label: 'All categories'}, ...groups.map(group => ({value: group.slug, label: group.name}))], value: category, onChange: value => { setSelected([]); filters.put('category', value) } },
           { label: 'Print design', options: [{value: '', label: 'All print designs'}, ...artwork.map(item => ({value: item.id, label: item.name}))], value: design, onChange: value => { setSelected([]); filters.put('design', value) } },

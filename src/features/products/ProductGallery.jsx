@@ -1,0 +1,32 @@
+import { useState } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
+import ConfirmDialog from '../../components/ConfirmDialog.jsx'
+import ImageField from '../../components/ImageField.jsx'
+import { makeId } from '../../utils/validate.js'
+
+export default function ProductGallery({ images, onChange, error, emptyText, addLabel = 'Add image' }) {
+  const [removing, setRemoving] = useState(null)
+
+  return <div className="grid gap-3">
+    <button className="button small justify-self-start" type="button" disabled={images.length >= 6}
+      onClick={() => onChange([...images, { slot: makeId('image'), url: '', fileName: '' }])}>
+      <Plus size={15} /> {addLabel}
+    </button>
+    {!images.length && <p className="muted">{emptyText}</p>}
+    {error && <p className="field-error" role="alert">{error}</p>}
+    {images.map((image, index) => {
+      const label = index === 0 ? 'Main image' : 'Image ' + (index + 1)
+      return <div key={image.slot} className="border border-border p-3">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h3>{label}</h3>
+          <button type="button" className="icon-button" aria-label={'Remove image ' + (index + 1)}
+            onClick={() => setRemoving(image.slot)}><Trash2 size={15} /></button>
+        </div>
+        <ImageField label={label} value={image} error={error}
+          onChange={value => onChange(images.map(item => item.slot === image.slot ? { ...value, slot: item.slot } : item))} />
+      </div>
+    })}
+    {removing !== null && <ConfirmDialog title="Remove this image?" label="Remove image" onCancel={() => setRemoving(null)}
+      onConfirm={() => { onChange(images.filter(image => image.slot !== removing)); setRemoving(null) }} />}
+  </div>
+}

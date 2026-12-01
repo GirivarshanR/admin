@@ -9,6 +9,7 @@ import coupons from '../data/coupons.json' with { type: 'json' }
 import content from '../data/content.json' with { type: 'json' }
 import inventoryLog from '../data/inventory-log.json' with { type: 'json' }
 import settings from '../data/settings.json' with { type: 'json' }
+import { migrateVariants } from '../utils/variants.js'
 
 export const ORDER_FLOW = ['PLACED', 'PACKED', 'SHIPPED', 'DELIVERED']
 export const REQUEST_FLOW = ['NEW', 'QUOTED', 'APPROVED', 'PRINTING', 'COMPLETED']
@@ -16,7 +17,7 @@ export const ADJUSTMENT_REASONS = ['Restock', 'Damaged', 'Correction', 'Other']
 
 export function createSeed() {
   const now = new Date().toISOString()
-  return structuredClone({
+  return migrateVariants(structuredClone({
     products: products.map(product => ({ ...product, createdAt: product.createdAt || now, updatedAt: product.updatedAt || now })),
     categories, collections, designs,
     orders: orders.map(order => ({
@@ -26,5 +27,5 @@ export function createSeed() {
     })),
     'custom-requests': requests.map(request => ({ ...request, createdAt: request.createdAt || now })),
     banners, coupons, content, 'inventory-log': inventoryLog, settings
-  })
+  }))
 }

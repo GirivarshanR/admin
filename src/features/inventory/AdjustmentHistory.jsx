@@ -11,6 +11,7 @@ export default function AdjustmentHistory({ rows, products }) {
       columns={[
         { key: 'at', label: 'Date', sort: row => Date.parse(row.at), render: row => displayDate(row.at) },
         { key: 'product', label: 'Product', sort: row => names[row.productId] ?? row.productId, render: row => names[row.productId] ?? row.productId },
+        { key: 'color', label: 'Colour', sort: row => row.color, render: row => row.color || '—' },
         { key: 'size', label: 'Size' },
         { key: 'change', label: 'Change', sort: row => row.change, render: row => row.change > 0 ? '+' + row.change : row.change },
         { key: 'reason', label: 'Reason' }

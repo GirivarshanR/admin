@@ -1,6 +1,7 @@
 import { createStore } from 'zustand/vanilla'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createSeed } from '../services/seed.js'
+import { migrateVariants } from '../utils/variants.js'
 
 export const databaseKey = 'dripp-admin-cms-v1'
 
@@ -16,9 +17,9 @@ export const database = createStore(persist(set => ({
   commit: data => set({ data })
 }), {
   name: databaseKey,
-  version: 7,
+  version: 8,
   migrate: (saved, version) => {
-    if (![1, 2, 3, 4, 5, 6].includes(version) || !saved?.data) return { data: createSeed() }
+    if (![1, 2, 3, 4, 5, 6, 7].includes(version) || !saved?.data) return { data: createSeed() }
     const data = saved.data
     const seedData = createSeed()
     if (version === 1) {
@@ -42,7 +43,7 @@ export const database = createStore(persist(set => ({
     if (version < 6) {
       data.products = data.products.map(product => ({ ...product, designId: product.designId ?? null }))
     }
-    return { data }
+    return { data: migrateVariants(data) }
   },
   storage,
   partialize: state => ({ data: state.data })

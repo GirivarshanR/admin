@@ -11,13 +11,19 @@
         "productId": "p1",
         "size": "M",
         "qty": 2,
-        "price": 499
+        "price": 499,
+        "variantId": "p1-default",
+        "color": "Black",
+        "sku": "DS-P1"
       },
       {
         "productId": "p2",
         "size": "L",
         "qty": 1,
-        "price": 699
+        "price": 699,
+        "variantId": "p2-default",
+        "color": "White",
+        "sku": "DS-P2"
       }
     ],
     "subtotal": 1697,
@@ -41,13 +47,19 @@
         "productId": "p5",
         "size": "L",
         "qty": 1,
-        "price": 899
+        "price": 899,
+        "variantId": "p5-default",
+        "color": "Black",
+        "sku": "DS-P5"
       },
       {
         "productId": "p9",
         "size": "M",
         "qty": 1,
-        "price": 449
+        "price": 449,
+        "variantId": "p9-default",
+        "color": "Olive",
+        "sku": "DS-P9"
       }
     ],
     "subtotal": 1348,
@@ -71,7 +83,10 @@
         "productId": "p9",
         "size": "S",
         "qty": 1,
-        "price": 449
+        "price": 449,
+        "variantId": "p9-default",
+        "color": "Olive",
+        "sku": "DS-P9"
       }
     ],
     "subtotal": 449,
@@ -95,7 +110,10 @@
         "productId": "p14",
         "size": "M",
         "qty": 2,
-        "price": 999
+        "price": 999,
+        "variantId": "p14-default",
+        "color": "Black",
+        "sku": "DS-P14"
       }
     ],
     "subtotal": 1998,
@@ -119,13 +137,19 @@
         "productId": "p12",
         "size": "M",
         "qty": 1,
-        "price": 1499
+        "price": 1499,
+        "variantId": "p12-default",
+        "color": "Cream",
+        "sku": "DS-P12"
       },
       {
         "productId": "p8",
         "size": "L",
         "qty": 1,
-        "price": 599
+        "price": 599,
+        "variantId": "p8-default",
+        "color": "Cream",
+        "sku": "DS-P8"
       }
     ],
     "subtotal": 2098,

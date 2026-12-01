@@ -5,6 +5,9 @@
     "size": "M",
     "change": -4,
     "reason": "Sold out",
-    "at": "2026-11-27T18:00:00+05:30"
+    "at": "2026-11-27T18:00:00+05:30",
+    "variantId": "p3-default",
+    "color": "Grey",
+    "sku": "DS-P3"
   }
 ]

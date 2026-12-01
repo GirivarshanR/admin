@@ -2,25 +2,34 @@ import { collectionService, findRecord, writeData } from './database.js'
 import { ORDER_FLOW, REQUEST_FLOW } from './seed.js'
 import { changeStock } from './catalog.js'
 import { checkFields, clean, makeId, numeric, SIZES, whole } from '../utils/validate.js'
+import { variantPrice, variantSnapshot } from '../utils/variants.js'
 
 const timelineEntry = (status, detail = '', at = new Date().toISOString()) => ({ status, at, detail })
 
 function orderRecord(data, input, current) {
   if (current) throw new Error('Use the order actions to update this order.')
   const orderId = clean(input.orderId) || makeId('ORD')
-  const items = input.items ?? []
-  if (!items.length || items.some(item => !data.products.some(product => product.id === item.productId)
-    || !SIZES.includes(item.size) || !whole(item.qty) || Number(item.qty) < 1 || !numeric(item.price) || Number(item.price) < 0)) {
-    throw new Error('An order requires valid line items.')
-  }
+  const items = (input.items ?? []).map(item => {
+    const product = data.products.find(row => row.id === item.productId)
+    const variants = product?.variants ?? []
+    const variant = item.variantId ? variants.find(row => row.id === item.variantId)
+      : variants.length === 1 ? variants[0] : null
+    if (!variant) throw new Error('Choose a valid colour for each order item.')
+    const price = item.price ?? variantPrice(product, variant)
+    if (!SIZES.includes(item.size) || !whole(item.qty) || Number(item.qty) < 1 || !numeric(price) || Number(price) < 0) {
+      throw new Error('An order requires valid line items.')
+    }
+    return { productId: product.id, ...variantSnapshot(variant), size: item.size, qty: Number(item.qty), price: Number(price) }
+  })
+  if (!items.length) throw new Error('An order requires valid line items.')
   if (data.orders.some(order => order.orderId === orderId)) throw new Error('This order ID is already in use.')
   const placedAt = clean(input.placedAt) || new Date().toISOString()
   const totals = Object.fromEntries(['subtotal', 'discount', 'shipping', 'total'].map(key => [key, Number(input[key] ?? 0)]))
   if (Object.values(totals).some(value => !Number.isFinite(value) || value < 0)) throw new Error('Enter valid order totals.')
-  for (const item of items) changeStock(data, item.productId, item.size, -Number(item.qty), 'Order ' + orderId, placedAt)
+  for (const item of items) changeStock(data, item.productId, item.variantId, item.size, -item.qty, 'Order ' + orderId, placedAt)
   return {
     orderId, customer: clean(input.customer), address: clean(input.address), city: clean(input.city), placedAt,
-    status: 'PLACED', items: items.map(({ productId, size, qty, price }) => ({ productId, size, qty: Number(qty), price: Number(price) })),
+    status: 'PLACED', items,
     ...totals, courier: '', tracking: '', cancelReason: '', timeline: [timelineEntry('PLACED', '', placedAt)]
   }
 }
@@ -50,7 +59,9 @@ export const cancelOrder = (id, reason) => writeData(data => {
   const cancelReason = clean(reason)
   checkFields(cancelReason ? {} : { reason: 'Enter a cancellation reason.' })
   const at = new Date().toISOString()
-  for (const item of order.items) changeStock(data, item.productId, item.size, item.qty, 'Cancelled ' + id + ': ' + cancelReason, at)
+  for (const item of order.items) {
+    changeStock(data, item.productId, item.variantId, item.size, item.qty, 'Cancelled ' + id + ': ' + cancelReason, at)
+  }
   Object.assign(order, { status: 'CANCELLED', cancelReason })
   order.timeline.push(timelineEntry('CANCELLED', cancelReason, at))
   return order

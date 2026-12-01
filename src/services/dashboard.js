@@ -16,9 +16,11 @@ export function getDashboard(day = localDate()) {
         openRequests: data['custom-requests'].filter(request => !isRequestFinal(request.status)).length
       },
       recent: [...data.orders].sort((a, b) => Date.parse(b.placedAt) - Date.parse(a.placedAt)).slice(0, 5),
-      lowStock: data.products.flatMap(product => SIZES
-        .filter(size => isLow(product.stock[size], data.settings.lowStockLimit))
-        .map(size => ({ id: product.id, name: product.name, size, units: product.stock[size] })))
+      lowStock: data.products.flatMap(product => product.variants.flatMap(variant => SIZES
+        .filter(size => isLow(variant.stock[size], data.settings.lowStockLimit))
+        .map(size => ({
+          id: product.id, name: product.name, variantId: variant.id, color: variant.color, size, units: variant.stock[size]
+        }))))
         .sort((a, b) => a.units - b.units || a.name.localeCompare(b.name))
     }
   })
