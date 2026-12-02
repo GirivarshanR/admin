@@ -8,14 +8,15 @@ import { useMutation, useQuery, useUnsaved, useUrlFilters } from '../../componen
 import { banners, content } from '../../services/index.js'
 import { makeId } from '../../utils/validate.js'
 import BannerForm from './BannerForm.jsx'
+import HeroBannerManager from './HeroBannerManager.jsx'
 import TopBarForm from './TopBarForm.jsx'
 import MenuEditor from './MenuEditor.jsx'
 import PageEditor from './PageEditor.jsx'
 import FaqEditor from './FaqEditor.jsx'
 
 const tabs = [
-  ['banners', 'Banners', 'banners'], ['top-bar', 'Top bar', 'topBar'], ['menu', 'Menu', 'menu'],
-  ['pages', 'Pages', 'pages'], ['faq', 'FAQ', 'faq']
+  ['hero-banner', 'Hero banner', 'heroBanner'], ['banners', 'Banners', 'banners'], ['top-bar', 'Top bar', 'topBar'],
+  ['menu', 'Menu', 'menu'], ['pages', 'Pages', 'pages'], ['faq', 'FAQ', 'faq']
 ]
 const load = () => Promise.all([banners.list(), content.get()])
 
@@ -24,15 +25,16 @@ export default function ContentManager() {
   const filters = useUrlFilters()
   const [active, label, key] = tabs.find(([slug]) => slug === filters.get('tab')) ?? tabs[0]
 
-  return <ScreenState query={query}>{([bannerData, contentData]) => <>
+  return <>
     <div className="section-intro"><p>Manage storefront banners, navigation, and policy content.</p></div>
     <nav className="content-tabs" aria-label="Content sections">
       {tabs.map(([slug, text]) => <button key={slug} className="content-tab" aria-current={active === slug ? 'page' : undefined}
-        type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'banners' ? '' : slug) }}>{text}</button>)}
+        type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'hero-banner' ? '' : slug) }}>{text}</button>)}
     </nav>
-    <ContentEditor key={active} contentKey={key} label={label} value={key === 'banners' ? bannerData : contentData[key]}
-      onSaved={saved => query.replace(([previousBanners, previousContent]) => key === 'banners' ? [saved, previousContent] : [previousBanners, saved])} />
-  </>}</ScreenState>
+    {key === 'heroBanner' ? <HeroBannerManager /> : <ScreenState query={query}>{([bannerData, contentData]) => <ContentEditor
+      key={active} contentKey={key} label={label} value={key === 'banners' ? bannerData : contentData[key]}
+      onSaved={saved => query.replace(([previousBanners, previousContent]) => key === 'banners' ? [saved, previousContent] : [previousBanners, saved])} />}</ScreenState>}
+  </>
 }
 
 function ContentEditor({ contentKey, label, value, onSaved }) {
