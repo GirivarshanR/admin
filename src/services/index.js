@@ -1,6 +1,7 @@
-export { products, categories, collections, inventoryLog, adjustStock, reorder } from './catalog.js'
+export { products, categories, collections, inventoryLog, adjustStock, adjustVariantStock, reorder } from './catalog.js'
 export { orders, customRequests, canCancel, nextOrderStatus, nextRequestStatus, isRequestFinal, updateOrderStatus, cancelOrder } from './workflows.js'
 export { banners, content, coupons, settings, couponStatus } from './marketing.js'
+export { exportStorefrontCatalogue, saveCatalogueMedia } from './storefrontCatalogue.js'
 export { designs } from './designs.js'
 export { returns, RETURN_STATUSES } from './returns.js'
 export { exportAll, resetDemoData } from './database.js'

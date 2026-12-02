@@ -73,7 +73,7 @@ banners.replace = rows => writeData(data => {
   return next
 })
 
-const emptyContent = () => ({ topBar: '', menu: [], pages: [], faq: [] })
+const emptyContent = () => ({ topBar: '', menu: [], pages: [], faq: [], categoryMedia: {}, collectionMedia: {} })
 const emptySettings = () => ({ storeName: '', email: '', phone: '', address: '', lowStockLimit: 3 })
 
 function singleton(name, empty, prepare) {
@@ -108,7 +108,7 @@ export const content = singleton('content', emptyContent, input => {
   return {
     topBar,
     menu: input.menu.map(({ id, label, link, visible }) => ({ id, label: clean(label), link: clean(link), visible: Boolean(visible) })),
-    pages, faq
+    pages, faq, categoryMedia: input.categoryMedia, collectionMedia: input.collectionMedia
   }
 })
 

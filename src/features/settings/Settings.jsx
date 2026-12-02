@@ -8,21 +8,11 @@ import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
 import { exportAll, resetDemoData, settings } from '../../services/index.js'
 import { localDate } from '../../utils/date.js'
+import { downloadJson } from '../../utils/downloadJson.js'
 
 export default function Settings() {
   const query = useQuery(settings.get)
   return <ScreenState query={query}>{config => <SettingsForm initial={config} />}</ScreenState>
-}
-
-function downloadJson(documentData) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(documentData, null, 2) + '\n'], { type: 'application/json' }))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = 'dripp-store-demo-' + localDate() + '.json'
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 function SettingsForm({ initial }) {
@@ -68,7 +58,10 @@ function SettingsForm({ initial }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="muted">Download a copy of the CMS data or restore the supplied demo records.</p>
         <div className="flex flex-wrap gap-2">
-          <button className="button" type="button" disabled={busy} onClick={() => demo.run(async () => downloadJson(await exportAll()), 'Demo data exported.')}><Download size={16} /> Export JSON</button>
+          <button className="button" type="button" disabled={busy}
+            onClick={() => demo.run(async () => downloadJson(await exportAll(), 'dripp-store-demo-' + localDate() + '.json'), 'Demo data exported.')}>
+            <Download size={16} /> Export JSON
+          </button>
           <button className="button" type="button" disabled={busy} onClick={() => setReset(true)}><RotateCcw size={16} /> Reset demo data</button>
         </div>
       </div>

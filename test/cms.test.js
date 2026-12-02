@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  adjustStock, banners, cancelOrder, categories, collections, content, couponStatus, coupons,
+  adjustStock, adjustVariantStock, banners, cancelOrder, categories, collections, content, couponStatus, coupons,
   customRequests, designs, exportAll, inventoryLog, orders, products, reorder, resetDemoData, settings, updateOrderStatus
 } from '../src/services/index.js'
 import { getDashboard } from '../src/services/dashboard.js'
@@ -50,6 +50,34 @@ test('inventory rejects invalid adjustments and preserves changes when an editor
     { expectedStock: { [variant.id]: { M: variant.stock.M } } })
   assert.equal(stock(beside).S, stock(adjusted).S)
   assert.equal((await inventoryLog.list()).at(-1).reason, 'Restock')
+})
+
+test('inventory saves multiple sizes together and protects concurrent stock changes', async () => {
+  const product = await products.get('p5')
+  const [black, white] = product.variants
+  const { stock } = white
+  const update = changes => adjustVariantStock(product.id, white.id, changes, 'Correction')
+  const edited = (size, quantity) => ({ expected: stock[size], quantity })
+
+  await adjustStock(product.id, white.id, 'XL', 1, 'Restock')
+  const saved = await update({ S: edited('S', 0), M: edited('M', stock.M + 3) })
+  assert.deepEqual(saved.variants[0].stock, black.stock)
+  assert.deepEqual(saved.variants[1].stock, { ...stock, S: 0, M: stock.M + 3, XL: stock.XL + 1 })
+  const entries = (await inventoryLog.list()).slice(-2)
+  assert.deepEqual(entries.map(entry => [entry.variantId, entry.size, entry.change, entry.reason]), [
+    [white.id, 'S', -stock.S, 'Correction'], [white.id, 'M', 3, 'Correction']
+  ])
+  assert.equal(entries[0].at, entries[1].at)
+
+  await assert.rejects(update({ M: edited('M', stock.M + 1), L: edited('L', stock.L + 1) }), {
+    fields: { M: 'Stock changed. Close and reopen the adjustment to see the latest count.' }
+  })
+  await assert.rejects(update({ L: edited('L', -1), XL: { expected: stock.XL + 1, quantity: 1.5 } }), {
+    fields: { L: 'Enter a whole number of zero or more.', XL: 'Enter a whole number of zero or more.' }
+  })
+  await assert.rejects(update({ L: edited('L', stock.L) }), /Change at least one stock count/)
+  assert.deepEqual((await products.get(product.id)).variants[1].stock, saved.variants[1].stock)
+  assert.deepEqual((await inventoryLog.list()).slice(-2), entries)
 })
 
 test('category starting prices are validated and can be changed or cleared', async () => {

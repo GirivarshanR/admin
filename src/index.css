@@ -145,6 +145,13 @@ tbody tr:last-child td { border-bottom: 0; }
 @keyframes pulse { to { opacity: .4; } }
 .reorder-item { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #d9d9d9; background: white; }
 .reorder-item[data-drop=true] { border-color: #141414; outline: 1px solid #141414; }
+.catalogue-columns { display: grid; width: 100%; align-items: center; grid-template-columns: minmax(0, 1fr) 6.75rem 72px; gap: 8px; }
+.catalogue-heading { width: auto; margin: 0 91px 6px 37px; color: #606060; font-weight: 700; }
+@media (max-width: 560px) {
+  .catalogue-columns { grid-template-columns: minmax(0, 1fr) 6.75rem; }
+  .catalogue-actions { grid-column: 1 / -1; }
+  .catalogue-heading span:last-child { display: none; }
+}
 .drag-grip { cursor: grab; flex-shrink: 0; color: #606060; }
 
 @media (max-width: 1023px) {

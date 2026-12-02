@@ -3,7 +3,7 @@ import FormField from './FormField.jsx'
 import ImagePreview from './ImagePreview.jsx'
 import { imageUrlAllowed } from '../utils/validate.js'
 
-export default function ImageField({ label = 'Image', value, onChange, error, onPreview }) {
+export default function ImageField({ label = 'Image', value, onChange, error, onPreview, resolvePreviewUrl, urlHint, keepUrlOnUpload }) {
   const [preview, setPreview] = useState('')
   const [fileError, setFileError] = useState('')
   const fileId = useId()
@@ -14,10 +14,12 @@ export default function ImageField({ label = 'Image', value, onChange, error, on
     onPreview?.(url)
   }
 
+  const url = value.url ?? ''
+  const source = imageUrlAllowed(url) ? (resolvePreviewUrl?.(url) ?? url) : ''
   return <div className="image-field">
-    <ImagePreview src={preview || (imageUrlAllowed(value.url) ? value.url : '')} alt={label + ' preview'} className="editor-thumb" />
+    <ImagePreview src={preview || source} alt={label + ' preview'} className="editor-thumb" />
     <div className="min-w-0 space-y-2">
-      <FormField label={label + ' URL'} error={error}>
+      <FormField label={label + ' URL'} error={error} hint={urlHint}>
         <input value={value.url ?? ''} placeholder="https://example.com/image.png" onChange={event => {
           setTemporary('')
           setFileError('')
@@ -36,7 +38,7 @@ export default function ImageField({ label = 'Image', value, onChange, error, on
           }
           setFileError('')
           setTemporary(URL.createObjectURL(file))
-          onChange({ url: '', fileName: file.name })
+          onChange({ url: keepUrlOnUpload ? url : '', fileName: file.name })
         }}
       />
       <small id={fileId + '-help'} className={fileError ? 'field-error' : 'muted'}>{fileError || (value.fileName ? 'File: ' + value.fileName : 'JPG or PNG, up to 2 MB. The filename is saved.')}</small>

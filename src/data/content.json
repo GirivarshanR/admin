@@ -109,5 +109,89 @@
       "question": "How do I ask for a return?",
       "answer": "Share the delivered order number and tell us which items you want to return."
     }
-  ]
+  ],
+  "categoryMedia": {
+    "oversized": {
+      "imageUrl": "/images/categories/oversized.webp",
+      "imageFileName": ""
+    },
+    "regular-fit": {
+      "imageUrl": "/images/categories/regular.webp",
+      "imageFileName": ""
+    },
+    "hoodies": {
+      "imageUrl": "/images/categories/hoodies.webp",
+      "imageFileName": ""
+    },
+    "football-jerseys": {
+      "imageUrl": "/images/categories/jerseys.webp",
+      "imageFileName": ""
+    },
+    "graphic-tees": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Graphic%20Tees",
+      "imageFileName": ""
+    },
+    "polos": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Polo%20T-Shirts",
+      "imageFileName": ""
+    },
+    "sweatshirts": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Sweatshirts",
+      "imageFileName": ""
+    },
+    "long-sleeves": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Long%20Sleeves",
+      "imageFileName": ""
+    },
+    "tank-tops": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Tank%20Tops",
+      "imageFileName": ""
+    },
+    "joggers": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Joggers",
+      "imageFileName": ""
+    }
+  },
+  "collectionMedia": {
+    "print-edit": {
+      "imageUrl": "/images/banners/print-edit.webp",
+      "imageFileName": ""
+    },
+    "monochrome": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Monochrome",
+      "imageFileName": ""
+    },
+    "earth-tones": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Earth%20Tones",
+      "imageFileName": ""
+    },
+    "match-day": {
+      "imageUrl": "/images/categories/jerseys.webp",
+      "imageFileName": ""
+    },
+    "winter-layers": {
+      "imageUrl": "/images/categories/hoodies.webp",
+      "imageFileName": ""
+    },
+    "oversized-club": {
+      "imageUrl": "/images/categories/oversized.webp",
+      "imageFileName": ""
+    },
+    "smart-casual": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Smart%20Casual",
+      "imageFileName": ""
+    },
+    "gym-ready": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Gym%20Ready",
+      "imageFileName": ""
+    },
+    "everyday-basics": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Everyday%20Basics",
+      "imageFileName": ""
+    },
+    "street-art": {
+      "imageUrl": "https://placehold.co/600x600/png?text=Street%20Art",
+      "imageFileName": ""
+    }
+  }
 }

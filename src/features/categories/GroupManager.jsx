@@ -3,11 +3,11 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import FormField from '../../components/FormField.jsx'
-import ImageField from '../../components/ImageField.jsx'
-import ImagePreview from '../../components/ImagePreview.jsx'
 import Modal from '../../components/Modal.jsx'
 import ReorderList from '../../components/ReorderList.jsx'
 import ScreenState, { EmptyState } from '../../components/ScreenState.jsx'
+import Select from '../../components/Select.jsx'
+import Toggle from '../../components/Toggle.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
 import { categories, collections, products, reorder } from '../../services/index.js'
@@ -18,7 +18,8 @@ const kinds = {
   categories: { service: categories, label: 'category', load: () => Promise.all([categories.list(), products.list()]) },
   collections: { service: collections, label: 'collection', load: () => Promise.all([collections.list(), products.list()]) }
 }
-const blank = { name: '', slug: '', description: '', imageUrl: '', imageFileName: '', productIds: [] }
+const blank = { name: '', slug: '', description: '', status: 'active', productIds: [] }
+const statusOptions = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]
 
 export default function GroupManager({ type }) {
   const { service, label, load } = kinds[type]
@@ -35,26 +36,33 @@ export default function GroupManager({ type }) {
       <PageAction><button className="button primary" type="button" onClick={add}><Plus size={16} /> New {label}</button></PageAction>
       <div className="section-intro"><p>{isCollection ? 'Curate products and set the order of collections.' : 'Organise products and set the order of categories.'}</p></div>
       <section className="card section-body" aria-label={type}>
-        {sorted.length ? <ReorderList items={sorted} getId={row => row.slug} getLabel={row => row.name} disabled={mutation.busy}
+        {sorted.length ? <>
+          <div className="catalogue-columns catalogue-heading"><span>{isCollection ? 'Collection' : 'Category'}</span><span>Status</span><span>Actions</span></div>
+          <ReorderList items={sorted} getId={row => row.slug} getLabel={row => row.name} disabled={mutation.busy}
           onReorder={next => {
             mutation.run(() => reorder(type, next.map(row => row.slug)), 'Display order updated.', setOrdered, () => setOrdered(null))
           }} render={row => {
             const count = isCollection ? row.productIds.length : allProducts.filter(product => product.category === row.slug).length
-            return <>
-              <div className="flex items-center gap-3 min-w-0">
-                <ImagePreview src={row.imageUrl} />
-                <div className="min-w-0">
-                  <p className="font-bold break-words">{row.name}</p>
-                  <small className="muted">{row.slug} · {count} {count === 1 ? 'product' : 'products'}</small>
-                </div>
+            const active = row.status === 'active'
+            return <div className="catalogue-columns">
+              <div className="min-w-0">
+                <p className="font-bold break-words">{row.name}</p>
+                <small className="muted break-words">{row.slug} · {count} {count === 1 ? 'product' : 'products'}</small>
               </div>
-              <div className="flex gap-1">
+              <Toggle label={active ? 'Active' : 'Inactive'} accessibleLabel={row.name + ' active'}
+                checked={active} disabled={mutation.busy} onChange={checked => {
+                  const status = checked ? 'active' : 'inactive'
+                  mutation.run(() => service.update(row.slug, { status }),
+                    row.name + (checked ? ' is active.' : ' is inactive.'),
+                    saved => setOrdered(sorted.map(item => item.slug === saved.slug ? saved : item)))
+                }} />
+              <div className="flex gap-1 catalogue-actions">
                 <button className="icon-button subtle" type="button" aria-label={'Edit ' + row.name} disabled={mutation.busy} onClick={() => setEditing(row)}><Pencil size={15} /></button>
                 <button className="icon-button subtle" type="button" aria-label={'Delete ' + row.name} disabled={mutation.busy} onClick={() => setDeleting(row)}><Trash2 size={15} /></button>
               </div>
-            </>
+            </div>
           }}
-        /> : <EmptyState title={'No ' + type} action={<button className="button primary" type="button" onClick={add}>Add {label}</button>}>Create a {label} to organise your catalogue.</EmptyState>}
+        /></> : <EmptyState title={'No ' + type} action={<button className="button primary" type="button" onClick={add}>Add {label}</button>}>Create a {label} to organise your catalogue.</EmptyState>}
       </section>
       {editing && <GroupForm key={editing.slug || 'new'} item={editing} service={service} label={label} collectionsMode={isCollection} products={allProducts}
         onClose={() => setEditing(null)} onSaved={saved => {
@@ -98,6 +106,9 @@ function GroupForm({ item, service, label, collectionsMode, products, onClose, o
             }} /></FormField>
             <FormField label="Slug" required error={mutation.errors.slug} hint={isExisting ? 'Locked after creation.' : undefined}><input
               value={draft.slug} disabled={isExisting} onChange={event => { setAutoSlug(!event.target.value); set('slug', event.target.value) }} /></FormField>
+            <FormField label="Status" required error={mutation.errors.status}>
+              <Select options={statusOptions} value={draft.status} onChange={event => set('status', event.target.value)} />
+            </FormField>
           </div>
           {collectionsMode && <FormField label="Description"><textarea value={draft.description} onChange={event => set('description', event.target.value)} /></FormField>}
           {!collectionsMode && <div className="form-grid">
@@ -112,8 +123,6 @@ function GroupForm({ item, service, label, collectionsMode, products, onClose, o
                 onChange={event => set('skuPrefix', event.target.value.toUpperCase())} />
             </FormField>
           </div>}
-          <ImageField value={{ url: draft.imageUrl, fileName: draft.imageFileName ?? '' }} error={mutation.errors.imageUrl}
-            onChange={({url, fileName}) => setDraft(previous => ({ ...previous, imageUrl: url, imageFileName: fileName }))} />
           {collectionsMode && <ProductPicker products={products} value={draft.productIds} onChange={value => set('productIds', value)}
             error={mutation.errors.productIds} disabled={mutation.busy} />}
         </div>

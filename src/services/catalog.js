@@ -4,6 +4,7 @@ import { checkFields, clean, imageUrlAllowed, makeId, numeric, SIZES, whole } fr
 import { slugify, uniqueValue } from '../utils/slug.js'
 import { nextProductSku, suggestVariantSku } from '../utils/sku.js'
 import { productSkus, variantSnapshot } from '../utils/variants.js'
+import { catalogueMediaKeys } from '../utils/catalogueImages.js'
 
 function prepareImages(input, fields, key) {
   const images = (input ?? []).map(image => ({
@@ -162,14 +163,14 @@ products.setStatus = (ids, status) => writeData(data => {
 function groupingRecord(type, data, input, current) {
   const name = clean(input.name)
   const slug = clean(input.slug)
-  const imageUrl = clean(input.imageUrl)
+  const status = input.status ?? 'active'
   const fields = {}
   if (!name) fields.name = 'Enter a name.'
   if (!slug || slug !== slugify(slug)) fields.slug = 'Use lowercase letters, numbers, and hyphens.'
   else if (current && current.slug !== slug) fields.slug = 'The slug is locked after creation.'
   else if (data[type].some(item => item.slug !== current?.slug && item.slug === slug)) fields.slug = 'This slug is already in use.'
-  if (!imageUrlAllowed(imageUrl)) fields.imageUrl = 'Enter a valid image URL.'
-  const row = { slug, name, imageUrl, order: current?.order ?? Math.max(-1, ...data[type].map(item => item.order)) + 1, imageFileName: clean(input.imageFileName) }
+  if (!['active', 'inactive'].includes(status)) fields.status = 'Choose Active or Inactive.'
+  const row = { slug, name, status, order: current?.order ?? Math.max(-1, ...data[type].map(item => item.order)) + 1 }
   if (type === 'categories') {
     const defaultPrice = clean(input.defaultPrice)
     const skuPrefix = clean(input.skuPrefix).toUpperCase()
@@ -194,8 +195,11 @@ function groupingRecord(type, data, input, current) {
 
 export const categories = collectionService('categories', 'slug', (...args) => groupingRecord('categories', ...args), (data, category) => {
   if (data.products.some(product => product.category === category.slug)) throw new Error('Move the products to another category before deleting this category.')
+  delete data.content[catalogueMediaKeys.categories][category.slug]
 })
-export const collections = collectionService('collections', 'slug', (...args) => groupingRecord('collections', ...args))
+export const collections = collectionService('collections', 'slug', (...args) => groupingRecord('collections', ...args), (data, collection) => {
+  delete data.content[catalogueMediaKeys.collections][collection.slug]
+})
 
 export const reorder = (type, ids) => writeData(data => {
   if (!['categories', 'collections'].includes(type)) throw new Error('This list cannot be reordered here.')
@@ -217,10 +221,15 @@ export const inventoryLog = collectionService('inventory-log', 'id', (_data, inp
   }
 })
 
-export function changeStock(data, productId, variantId, size, change, reason, at = new Date().toISOString()) {
-  const product = findRecord(data.products, 'id', productId)
+function stockVariant(product, variantId) {
   const variant = product.variants.find(item => item.id === variantId)
   if (!variant) throw new Error('This colour variant could not be found.')
+  return variant
+}
+
+export function changeStock(data, productId, variantId, size, change, reason, at = new Date().toISOString()) {
+  const product = findRecord(data.products, 'id', productId)
+  const variant = stockVariant(product, variantId)
   const next = variant.stock[size] + change
   if (!Number.isSafeInteger(next) || next < 0) checkFields({ quantity: 'This adjustment would leave an invalid stock level.' })
   variant.stock[size] = next
@@ -236,4 +245,28 @@ export const adjustStock = (productId, variantId, size, change, reason) => write
   if (!ADJUSTMENT_REASONS.includes(reason)) fields.reason = 'Choose an adjustment reason.'
   checkFields(fields)
   return changeStock(data, productId, variantId, size, Number(change), reason)
+})
+
+export const adjustVariantStock = (productId, variantId, stockChanges, reason) => writeData(data => {
+  const product = findRecord(data.products, 'id', productId)
+  const variant = stockVariant(product, variantId)
+  const fields = {}
+  const changes = []
+  if (!ADJUSTMENT_REASONS.includes(reason)) fields.reason = 'Choose an adjustment reason.'
+
+  for (const [size, edit] of Object.entries(stockChanges ?? {})) {
+    const quantity = Number(edit?.quantity)
+    const expected = Number(edit?.expected)
+    if (!SIZES.includes(size)) fields.stock = 'Choose a valid size.'
+    else if (!whole(edit?.quantity) || quantity < 0) fields[size] = 'Enter a whole number of zero or more.'
+    else if (!whole(edit?.expected) || expected < 0) fields[size] = 'Reopen the adjustment to load the current stock count.'
+    else if (quantity === expected) continue
+    else if (variant.stock[size] !== expected) fields[size] = 'Stock changed. Close and reopen the adjustment to see the latest count.'
+    else changes.push([size, quantity - expected])
+  }
+  checkFields(fields)
+  if (!changes.length) checkFields({ stock: 'Change at least one stock count.' })
+  const at = new Date().toISOString()
+  for (const [size, change] of changes) changeStock(data, productId, variantId, size, change, reason, at)
+  return product
 })
