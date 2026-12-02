@@ -2,5 +2,6 @@ export { products, categories, collections, inventoryLog, adjustStock, reorder }
 export { orders, customRequests, canCancel, nextOrderStatus, nextRequestStatus, isRequestFinal, updateOrderStatus, cancelOrder } from './workflows.js'
 export { banners, content, coupons, settings, couponStatus } from './marketing.js'
 export { designs } from './designs.js'
+export { returns, RETURN_STATUSES } from './returns.js'
 export { exportAll, resetDemoData } from './database.js'
 export { ADJUSTMENT_REASONS, ORDER_FLOW, REQUEST_FLOW } from './seed.js'

@@ -2,23 +2,34 @@
   {
     "id": "b1",
     "placement": "hero",
-    "eyebrow": "",
-    "title": "WEAR YOUR VIBE.",
-    "text": "",
-    "link": "/shop",
-    "imageUrl": "https://placehold.co/1600x540/png?text=Hero",
+    "eyebrow": "December drop",
+    "title": "WINTER LAYERS.",
+    "text": "Hoodies, sweatshirts, and easy layers for cooler days.",
+    "link": "/collections/winter-layers",
+    "imageUrl": "/demo/banners/hero.webp",
     "active": true,
     "imageFileName": ""
   },
   {
     "id": "b2",
     "placement": "featured",
-    "eyebrow": "",
+    "eyebrow": "Graphic collection",
     "title": "THE PRINT EDIT.",
-    "text": "",
+    "text": "Find the print you want to wear on repeat.",
     "link": "/collections/print-edit",
-    "imageUrl": "https://placehold.co/800x350/png?text=Print+Edit",
+    "imageUrl": "/demo/banners/print-edit.webp",
     "active": true,
+    "imageFileName": ""
+  },
+  {
+    "id": "b3",
+    "placement": "hero",
+    "eyebrow": "Next drop",
+    "title": "MATCH DAY.",
+    "text": "A football-inspired collection.",
+    "link": "/collections/match-day",
+    "imageUrl": "/demo/categories/jerseys.webp",
+    "active": false,
     "imageFileName": ""
   }
 ]

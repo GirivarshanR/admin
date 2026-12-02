@@ -98,6 +98,17 @@ function Editor({ product, groups, all, artwork }) {
     }} />
   </FormField>
 
+  const printDesignField = <div className="grid content-start gap-2">
+    <FormField label="Print design" error={errors.designId}>
+      <Select options={[{ value: '', label: 'No design' }, ...designOptions]} value={draft.designId ?? ''}
+        onChange={event => update('designId', event.target.value || null)} />
+    </FormField>
+    {!artwork.length && <p className="muted">No print designs yet. <Link className="text-link" to="/designs">Open Designs</Link></p>}
+    {selectedDesign?.imageUrl && <ImagePreview className="editor-thumb" src={selectedDesign.imageUrl}
+      alt={selectedDesign.name + ' print artwork'} />}
+    {selectedDesign?.imageFileName && <small className="muted">{selectedDesign.imageFileName}</small>}
+  </div>
+
   return <>
     <form className="grid gap-4" noValidate onSubmit={event => {
       event.preventDefault()
@@ -117,6 +128,7 @@ function Editor({ product, groups, all, artwork }) {
             required: !canGenerateSku,
             hint: product.id ? undefined : 'Generated from the category’s SKU prefix when available. You can enter your own.'
           })}
+          {!product.id && printDesignField}
           <FormField label="Description" className="col-span-full" error={errors.description}><textarea value={draft.description} onChange={event => update('description', event.target.value)} /></FormField>
         </div>
       </FormSection>
@@ -142,16 +154,7 @@ function Editor({ product, groups, all, artwork }) {
       </FormSection>
       <FormSection title="Organisation">
         <div className="form-grid">
-          <div className="grid content-start gap-2">
-            <FormField label="Print design" error={errors.designId}>
-              <Select options={[{ value: '', label: 'No design' }, ...designOptions]} value={draft.designId ?? ''}
-                onChange={event => update('designId', event.target.value || null)} />
-            </FormField>
-            {!artwork.length && <p className="muted">No print designs yet. <Link className="text-link" to="/designs">Open Designs</Link></p>}
-            {selectedDesign?.imageUrl && <ImagePreview className="editor-thumb" src={selectedDesign.imageUrl}
-              alt={selectedDesign.name + ' print artwork'} />}
-            {selectedDesign?.imageFileName && <small className="muted">{selectedDesign.imageFileName}</small>}
-          </div>
+          {product.id && printDesignField}
           <FormField label="Tags" hint="Press Enter or comma to add a tag."><TagInput value={draft.tags} onChange={value => update('tags', value)} /></FormField>
         </div>
       </FormSection>

@@ -1,7 +1,7 @@
 [
   {
     "id": "CR1",
-    "name": "Test User A",
+    "name": "Aanya Rao",
     "phone": "9000000001",
     "size": "M",
     "color": "Black",
@@ -11,62 +11,96 @@
     "quote": null,
     "status": "NEW",
     "rejectReason": "",
-    "createdAt": ""
+    "createdAt": "2026-11-30T10:30:00+05:30"
   },
   {
     "id": "CR2",
-    "name": "Test User B",
+    "name": "Arjun Menon",
     "phone": "9000000002",
     "size": "L",
     "color": "White",
     "qty": 10,
     "designUrl": "https://placehold.co/600x600/png?text=Design+CR2",
-    "notes": [],
+    "notes": [
+      {
+        "at": "2026-11-29T16:00:00+05:30",
+        "text": "Quote sent for ten white tees."
+      }
+    ],
     "quote": 5500,
     "status": "QUOTED",
     "rejectReason": "",
-    "createdAt": ""
+    "createdAt": "2026-11-29T10:30:00+05:30"
   },
   {
     "id": "CR3",
-    "name": "Test User C",
+    "name": "Isha Shah",
     "phone": "9000000003",
     "size": "S",
     "color": "Cream",
     "qty": 2,
     "designUrl": "https://placehold.co/600x600/png?text=Design+CR3",
-    "notes": [],
+    "notes": [
+      {
+        "at": "2026-11-28T12:15:00+05:30",
+        "text": "Customer approved the print placement."
+      }
+    ],
     "quote": 1500,
     "status": "APPROVED",
     "rejectReason": "",
-    "createdAt": ""
+    "createdAt": "2026-11-27T10:30:00+05:30"
   },
   {
     "id": "CR4",
-    "name": "Test User D",
+    "name": "Kabir Joshi",
     "phone": "9000000004",
     "size": "XL",
     "color": "Black",
     "qty": 25,
     "designUrl": "https://placehold.co/600x600/png?text=Design+CR4",
-    "notes": [],
+    "notes": [
+      {
+        "at": "2026-11-26T15:00:00+05:30",
+        "text": "Artwork checked. Batch is in printing."
+      }
+    ],
     "quote": 12500,
     "status": "PRINTING",
     "rejectReason": "",
-    "createdAt": ""
+    "createdAt": "2026-11-24T10:30:00+05:30"
   },
   {
     "id": "CR5",
-    "name": "Test User E",
+    "name": "Meera Reddy",
     "phone": "9000000005",
     "size": "M",
     "color": "Grey",
     "qty": 3,
     "designUrl": "https://placehold.co/600x600/png?text=Design+CR5",
-    "notes": [],
+    "notes": [
+      {
+        "at": "2026-11-24T11:00:00+05:30",
+        "text": "All three tees passed the final print check."
+      }
+    ],
     "quote": 2100,
     "status": "COMPLETED",
     "rejectReason": "",
-    "createdAt": ""
+    "createdAt": "2026-11-20T10:30:00+05:30"
+  },
+  {
+    "id": "CR6",
+    "name": "Nila Thomas",
+    "phone": "9000000006",
+    "size": "M",
+    "color": "Navy",
+    "qty": 4,
+    "designUrl": "/designs/CR5.png",
+    "notes": [],
+    "quote": null,
+    "status": "REJECTED",
+    "rejectReason": "Customer withdrew the request.",
+    "createdAt": "2026-11-26T11:20:00+05:30"
   }
 ]

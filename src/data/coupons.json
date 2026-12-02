@@ -31,5 +31,27 @@
     "end": "2026-10-31",
     "limit": 50,
     "active": false
+  },
+  {
+    "code": "DROP15",
+    "type": "percent",
+    "percent": 15,
+    "amount": null,
+    "minOrder": 999,
+    "start": "2026-12-05",
+    "end": "2026-12-20",
+    "limit": 150,
+    "active": true
+  },
+  {
+    "code": "PRINT5",
+    "type": "percent",
+    "percent": 5,
+    "amount": null,
+    "minOrder": 0,
+    "start": "2026-11-01",
+    "end": "2026-11-30",
+    "limit": 80,
+    "active": true
   }
 ]

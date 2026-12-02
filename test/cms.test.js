@@ -162,11 +162,14 @@ test('marketing, dashboard, and settings follow seed and validation rules', asyn
   const day = await getDashboard('2026-11-12')
   assert.equal(day.counts.todayOrders, 1)
   assert.equal(day.counts.todaySales, 0)
+  const currentDemoDay = await getDashboard('2026-12-02')
+  assert.equal(currentDemoDay.counts.todayOrders, 1)
+  assert.equal(currentDemoDay.counts.todaySales, 528)
   assert.equal((await getDashboard('2000-01-01')).counts.todayOrders, 0)
   assert.ok(day.lowStock.every(row => row.units >= 1 && row.units <= 3))
   await settings.update({ lowStockLimit: 20 })
   const exported = JSON.parse(JSON.stringify(await exportAll()))
-  assert.equal(Object.keys(exported).length, 11)
+  assert.equal(Object.keys(exported).length, 12)
   assert.equal(exported['settings.json'].lowStockLimit, 20)
   await resetDemoData()
   assert.equal((await settings.get()).lowStockLimit, 3)
@@ -176,7 +179,7 @@ test('marketing, dashboard, and settings follow seed and validation rules', asyn
 
 test('designs require an image, export with demo data, and reset to the sample designs', async () => {
   const demoDesigns = await designs.list()
-  assert.equal(demoDesigns.length, 3)
+  assert.equal(demoDesigns.length, 4)
   await Promise.all([
     assert.rejects(designs.create({ name: ' ' }), /design name/),
     assert.rejects(designs.create({ name: 'Missing artwork' }), /image URL or choose/),

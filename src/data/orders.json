@@ -1,8 +1,8 @@
 [
   {
     "orderId": "ORD1001",
-    "customer": "Test User A",
-    "address": "Sample address",
+    "customer": "Aanya Rao",
+    "address": "Demo address 1, Sample Lane",
     "city": "Bengaluru",
     "placedAt": "2026-11-28T10:30:00+05:30",
     "status": "SHIPPED",
@@ -33,12 +33,28 @@
     "courier": "Demo Courier",
     "tracking": "TRK1001",
     "cancelReason": "",
-    "timeline": []
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-28T05:00:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-28T07:00:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "SHIPPED",
+        "at": "2026-11-28T13:00:00.000Z",
+        "detail": "Demo Courier - TRK1001"
+      }
+    ]
   },
   {
     "orderId": "ORD1002",
-    "customer": "Test User B",
-    "address": "Sample address",
+    "customer": "Arjun Menon",
+    "address": "Demo address 2, Sample Lane",
     "city": "Chennai",
     "placedAt": "2026-11-18T14:10:00+05:30",
     "status": "DELIVERED",
@@ -69,14 +85,35 @@
     "courier": "Demo Courier",
     "tracking": "TRK1002",
     "cancelReason": "",
-    "timeline": []
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-18T08:40:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-18T10:40:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "SHIPPED",
+        "at": "2026-11-18T16:40:00.000Z",
+        "detail": "Demo Courier - TRK1002"
+      },
+      {
+        "status": "DELIVERED",
+        "at": "2026-11-19T14:40:00.000Z",
+        "detail": ""
+      }
+    ]
   },
   {
     "orderId": "ORD1003",
-    "customer": "Test User C",
-    "address": "Sample address",
+    "customer": "Isha Shah",
+    "address": "Demo address 3, Sample Lane",
     "city": "Mumbai",
-    "placedAt": "2026-11-30T09:15:00+05:30",
+    "placedAt": "2026-12-02T09:15:00+05:30",
     "status": "PLACED",
     "items": [
       {
@@ -96,12 +133,18 @@
     "courier": "",
     "tracking": "",
     "cancelReason": "",
-    "timeline": []
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-12-02T03:45:00.000Z",
+        "detail": ""
+      }
+    ]
   },
   {
     "orderId": "ORD1004",
-    "customer": "Test User D",
-    "address": "Sample address",
+    "customer": "Kabir Joshi",
+    "address": "Demo address 4, Sample Lane",
     "city": "Pune",
     "placedAt": "2026-11-12T19:40:00+05:30",
     "status": "CANCELLED",
@@ -122,13 +165,24 @@
     "total": 1798,
     "courier": "",
     "tracking": "",
-    "cancelReason": "Sample reason",
-    "timeline": []
+    "cancelReason": "Customer requested cancellation before dispatch.",
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-12T14:10:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "CANCELLED",
+        "at": "2026-11-12T15:10:00.000Z",
+        "detail": "Customer requested cancellation before dispatch."
+      }
+    ]
   },
   {
     "orderId": "ORD1005",
-    "customer": "Test User E",
-    "address": "Sample address",
+    "customer": "Meera Reddy",
+    "address": "Demo address 5, Sample Lane",
     "city": "Hyderabad",
     "placedAt": "2026-11-29T11:05:00+05:30",
     "status": "PACKED",
@@ -159,6 +213,266 @@
     "courier": "",
     "tracking": "",
     "cancelReason": "",
-    "timeline": []
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-29T05:35:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-29T07:35:00.000Z",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "orderId": "ORD1006",
+    "customer": "Nila Thomas",
+    "city": "Kochi",
+    "address": "Demo address 6, Sample Lane",
+    "placedAt": "2026-11-27T11:10:00+05:30",
+    "status": "DELIVERED",
+    "items": [
+      {
+        "productId": "p4",
+        "variantId": "p4-default",
+        "color": "Black",
+        "sku": "DS-P4",
+        "size": "M",
+        "qty": 1,
+        "price": 899
+      },
+      {
+        "productId": "p5",
+        "variantId": "p5-white",
+        "color": "White",
+        "sku": "DS-P5-WHITE",
+        "size": "M",
+        "qty": 2,
+        "price": 949
+      }
+    ],
+    "subtotal": 2797,
+    "discount": 120,
+    "shipping": 0,
+    "total": 2677,
+    "courier": "Demo Courier",
+    "tracking": "TRK1006",
+    "cancelReason": "",
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-27T05:40:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-27T07:40:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "SHIPPED",
+        "at": "2026-11-27T13:40:00.000Z",
+        "detail": "Demo Courier - TRK1006"
+      },
+      {
+        "status": "DELIVERED",
+        "at": "2026-11-28T11:40:00.000Z",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "orderId": "ORD1007",
+    "customer": "Rohan Patel",
+    "city": "Ahmedabad",
+    "address": "Demo address 7, Sample Lane",
+    "placedAt": "2026-11-25T12:25:00+05:30",
+    "status": "DELIVERED",
+    "items": [
+      {
+        "productId": "p8",
+        "variantId": "p8-default",
+        "color": "Cream",
+        "sku": "DS-P8",
+        "size": "XL",
+        "qty": 2,
+        "price": 599
+      }
+    ],
+    "subtotal": 1198,
+    "discount": 0,
+    "shipping": 0,
+    "total": 1198,
+    "courier": "Demo Courier",
+    "tracking": "TRK1007",
+    "cancelReason": "",
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-25T06:55:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-25T08:55:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "SHIPPED",
+        "at": "2026-11-25T14:55:00.000Z",
+        "detail": "Demo Courier - TRK1007"
+      },
+      {
+        "status": "DELIVERED",
+        "at": "2026-11-26T12:55:00.000Z",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "orderId": "ORD1008",
+    "customer": "Tara Singh",
+    "city": "New Delhi",
+    "address": "Demo address 8, Sample Lane",
+    "placedAt": "2026-11-23T10:15:00+05:30",
+    "status": "DELIVERED",
+    "items": [
+      {
+        "productId": "p5",
+        "variantId": "p5-white",
+        "color": "White",
+        "sku": "DS-P5-WHITE",
+        "size": "L",
+        "qty": 1,
+        "price": 949
+      }
+    ],
+    "subtotal": 949,
+    "discount": 50,
+    "shipping": 79,
+    "total": 978,
+    "courier": "Demo Courier",
+    "tracking": "TRK1008",
+    "cancelReason": "",
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-23T04:45:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-23T06:45:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "SHIPPED",
+        "at": "2026-11-23T12:45:00.000Z",
+        "detail": "Demo Courier - TRK1008"
+      },
+      {
+        "status": "DELIVERED",
+        "at": "2026-11-24T10:45:00.000Z",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "orderId": "ORD1009",
+    "customer": "Vihaan Das",
+    "city": "Kolkata",
+    "address": "Demo address 9, Sample Lane",
+    "placedAt": "2026-11-20T13:45:00+05:30",
+    "status": "DELIVERED",
+    "items": [
+      {
+        "productId": "p2",
+        "variantId": "p2-black",
+        "color": "Black",
+        "sku": "DS-P2-BLACK",
+        "size": "M",
+        "qty": 2,
+        "price": 749
+      }
+    ],
+    "subtotal": 1498,
+    "discount": 50,
+    "shipping": 0,
+    "total": 1448,
+    "courier": "Demo Courier",
+    "tracking": "TRK1009",
+    "cancelReason": "",
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-20T08:15:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-20T10:15:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "SHIPPED",
+        "at": "2026-11-20T16:15:00.000Z",
+        "detail": "Demo Courier - TRK1009"
+      },
+      {
+        "status": "DELIVERED",
+        "at": "2026-11-21T14:15:00.000Z",
+        "detail": ""
+      }
+    ]
+  },
+  {
+    "orderId": "ORD1010",
+    "customer": "Zoya Khan",
+    "city": "Jaipur",
+    "address": "Demo address 10, Sample Lane",
+    "placedAt": "2026-11-26T08:50:00+05:30",
+    "status": "DELIVERED",
+    "items": [
+      {
+        "productId": "p14",
+        "variantId": "p14-default",
+        "color": "Black",
+        "sku": "DS-P14",
+        "size": "XL",
+        "qty": 1,
+        "price": 999
+      }
+    ],
+    "subtotal": 999,
+    "discount": 0,
+    "shipping": 0,
+    "total": 999,
+    "courier": "Demo Courier",
+    "tracking": "TRK1010",
+    "cancelReason": "",
+    "timeline": [
+      {
+        "status": "PLACED",
+        "at": "2026-11-26T03:20:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "PACKED",
+        "at": "2026-11-26T05:20:00.000Z",
+        "detail": ""
+      },
+      {
+        "status": "SHIPPED",
+        "at": "2026-11-26T11:20:00.000Z",
+        "detail": "Demo Courier - TRK1010"
+      },
+      {
+        "status": "DELIVERED",
+        "at": "2026-11-27T09:20:00.000Z",
+        "detail": ""
+      }
+    ]
   }
 ]

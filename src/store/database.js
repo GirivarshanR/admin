@@ -17,10 +17,12 @@ export const database = createStore(persist(set => ({
   commit: data => set({ data })
 }), {
   name: databaseKey,
-  version: 8,
+  version: 9,
   migrate: (saved, version) => {
-    if (![1, 2, 3, 4, 5, 6, 7].includes(version) || !saved?.data) return { data: createSeed() }
+    if (![1, 2, 3, 4, 5, 6, 7, 8].includes(version) || !saved?.data) return { data: createSeed() }
     const data = saved.data
+    data.returns ??= []
+    if (version === 8) return { data }
     const seedData = createSeed()
     if (version === 1) {
       for (const key of ['categories', 'collections', 'banners']) {

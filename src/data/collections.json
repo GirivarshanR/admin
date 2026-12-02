@@ -2,14 +2,15 @@
   {
     "slug": "print-edit",
     "name": "The Print Edit",
-    "description": "",
-    "imageUrl": "https://placehold.co/600x600/png?text=The%20Print%20Edit",
+    "description": "Graphic tees, hoodies, and long sleeves selected for their print artwork.",
+    "imageUrl": "/demo/banners/print-edit.webp",
     "productIds": [
       "p5",
       "p6",
       "p8",
       "p10",
-      "p12"
+      "p12",
+      "p28"
     ],
     "order": 0,
     "imageFileName": ""
@@ -17,7 +18,7 @@
   {
     "slug": "monochrome",
     "name": "Monochrome",
-    "description": "",
+    "description": "Black and white essentials that work together.",
     "imageUrl": "https://placehold.co/600x600/png?text=Monochrome",
     "productIds": [
       "p1",
@@ -31,7 +32,7 @@
   {
     "slug": "earth-tones",
     "name": "Earth Tones",
-    "description": "",
+    "description": "Sand, olive, and brown layers in a warm palette.",
     "imageUrl": "https://placehold.co/600x600/png?text=Earth%20Tones",
     "productIds": [
       "p7",
@@ -45,8 +46,8 @@
   {
     "slug": "match-day",
     "name": "Match Day",
-    "description": "",
-    "imageUrl": "https://placehold.co/600x600/png?text=Match%20Day",
+    "description": "Football-inspired jerseys with stripes, numbers, and retro trims.",
+    "imageUrl": "/demo/categories/jerseys.webp",
     "productIds": [
       "p4",
       "p14",
@@ -59,8 +60,8 @@
   {
     "slug": "winter-layers",
     "name": "Winter Layers",
-    "description": "",
-    "imageUrl": "https://placehold.co/600x600/png?text=Winter%20Layers",
+    "description": "Warm hoodies and sweatshirts for cooler days.",
+    "imageUrl": "/demo/categories/hoodies.webp",
     "productIds": [
       "p3",
       "p11",
@@ -73,8 +74,8 @@
   {
     "slug": "oversized-club",
     "name": "Oversized Club",
-    "description": "",
-    "imageUrl": "https://placehold.co/600x600/png?text=Oversized%20Club",
+    "description": "Dropped shoulders and generous cuts across the oversized range.",
+    "imageUrl": "/demo/categories/oversized.webp",
     "productIds": [
       "p2",
       "p5",
@@ -87,7 +88,7 @@
   {
     "slug": "smart-casual",
     "name": "Smart Casual",
-    "description": "",
+    "description": "Clean polos and textured knits for a more polished look.",
     "imageUrl": "https://placehold.co/600x600/png?text=Smart%20Casual",
     "productIds": [
       "p20",
@@ -101,7 +102,7 @@
   {
     "slug": "gym-ready",
     "name": "Gym Ready",
-    "description": "",
+    "description": "Tanks and joggers for training or rest days.",
     "imageUrl": "https://placehold.co/600x600/png?text=Gym%20Ready",
     "productIds": [
       "p29",
@@ -115,7 +116,7 @@
   {
     "slug": "everyday-basics",
     "name": "Everyday Basics",
-    "description": "",
+    "description": "Easy-to-wear basics for building an everyday rotation.",
     "imageUrl": "https://placehold.co/600x600/png?text=Everyday%20Basics",
     "productIds": [
       "p1",
@@ -129,7 +130,7 @@
   {
     "slug": "street-art",
     "name": "Street Art",
-    "description": "",
+    "description": "Graphic tees inspired by bold illustrations and city artwork.",
     "imageUrl": "https://placehold.co/600x600/png?text=Street%20Art",
     "productIds": [
       "p17",

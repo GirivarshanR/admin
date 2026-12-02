@@ -9,23 +9,25 @@ import FormSection from '../../components/FormSection.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { cancelOrder, canCancel, nextOrderStatus, orders, products, settings, updateOrderStatus } from '../../services/index.js'
+import { cancelOrder, canCancel, nextOrderStatus, products, returns, settings, updateOrderStatus } from '../../services/index.js'
 import { displayDate } from '../../utils/date.js'
+import { money } from '../../utils/money.js'
 import OrderPrint, { OrderLines, OrderTotals } from './OrderPrint.jsx'
 
 const actionLabels = { PACKED: 'Mark packed', SHIPPED: 'Mark shipped', DELIVERED: 'Mark delivered' }
 
 export default function OrderDetail() {
   const { id } = useParams()
-  const load = useCallback(() => Promise.all([orders.get(id), products.list(), settings.get()]), [id])
+  const load = useCallback(() => Promise.all([returns.options(id), products.list(), settings.get()]), [id])
   const query = useQuery(load)
-  return <DataState query={query}>{([order, catalogue, store]) => order
-    ? <OrderView key={id} initial={order} catalogue={catalogue} store={store} />
+  return <DataState query={query}>{([details, catalogue, store]) => details
+    ? <OrderView key={id} initial={details.order} catalogue={catalogue} store={store} orderReturns={details.cases}
+      hasReturnableItems={details.availableItems.some(item => item.availableQty > 0)} />
     : <NotFound title="Order not found" back="/orders" label="Back to orders" />
   }</DataState>
 }
 
-function OrderView({ initial, catalogue, store }) {
+function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems }) {
   const [order, setOrder] = useState(initial)
   const [courier, setCourier] = useState(initial.courier)
   const [tracking, setTracking] = useState(initial.tracking)
@@ -92,6 +94,16 @@ function OrderView({ initial, catalogue, store }) {
             </div>}
           </form>
         </FormSection>
+        {order.status === 'DELIVERED' && <FormSection title="Returns &amp; refunds" action={hasReturnableItems &&
+          <Link className="button small" to={'/returns/new?order=' + encodeURIComponent(order.orderId)}>Start return</Link>
+        }>
+          {orderReturns.length ? <ul className="grid gap-2">{orderReturns.map(record => <li key={record.id}
+            className="flex flex-wrap items-center justify-between gap-2">
+            <Link className="text-link" to={'/returns/' + record.id}>{record.id}</Link>
+            {record.refund && <span>{money(record.refund.amountPaise / 100)}</span>}
+            <StatusBadge status={record.status} />
+          </li>)}</ul> : <p className="muted">No return records for this order.</p>}
+        </FormSection>}
       </div>
     </div>
     {cancel && <ConfirmDialog title="Cancel this order?" label="Confirm cancellation" busy={cancellation.busy} form="cancel-order-form"

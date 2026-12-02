@@ -4,7 +4,7 @@
     "name": "Oversized T-Shirts",
     "skuPrefix": "OVS",
     "defaultPrice": 699,
-    "imageUrl": "https://placehold.co/600x600/png?text=Oversized%20T-Shirts",
+    "imageUrl": "/demo/categories/oversized.webp",
     "order": 0,
     "imageFileName": ""
   },
@@ -13,7 +13,7 @@
     "name": "Regular Fit T-Shirts",
     "skuPrefix": "REG",
     "defaultPrice": 449,
-    "imageUrl": "https://placehold.co/600x600/png?text=Regular%20Fit%20T-Shirts",
+    "imageUrl": "/demo/categories/regular.webp",
     "order": 1,
     "imageFileName": ""
   },
@@ -22,7 +22,7 @@
     "name": "Hoodies",
     "skuPrefix": "HOOD",
     "defaultPrice": 1299,
-    "imageUrl": "https://placehold.co/600x600/png?text=Hoodies",
+    "imageUrl": "/demo/categories/hoodies.webp",
     "order": 2,
     "imageFileName": ""
   },
@@ -31,7 +31,7 @@
     "name": "Football Jerseys",
     "skuPrefix": "JER",
     "defaultPrice": 899,
-    "imageUrl": "https://placehold.co/600x600/png?text=Football%20Jerseys",
+    "imageUrl": "/demo/categories/jerseys.webp",
     "order": 3,
     "imageFileName": ""
   },

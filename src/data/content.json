@@ -1,5 +1,5 @@
 {
-  "topBar": "Premium Streetwear. Made for Your Style.",
+  "topBar": "December drop is here. Explore winter layers and graphic tees.",
   "menu": [
     {
       "id": "menu-1",
@@ -42,38 +42,50 @@
       "label": "Custom T-shirts",
       "link": "/custom",
       "visible": true
+    },
+    {
+      "id": "menu-8",
+      "label": "Collections",
+      "link": "/collections",
+      "visible": true
+    },
+    {
+      "id": "menu-9",
+      "label": "Street Art",
+      "link": "/collections/street-art",
+      "visible": false
     }
   ],
   "pages": [
     {
       "slug": "about",
       "title": "About",
-      "body": "Sample text."
+      "body": "The Dripp Store brings together streetwear basics, graphic tees, and football-inspired jerseys. Browse collections or submit your own artwork for a custom print."
     },
     {
       "slug": "faq",
       "title": "FAQ",
-      "body": "Sample text."
+      "body": "Find answers about choosing a size, tracking an order, and submitting custom artwork."
     },
     {
       "slug": "shipping",
       "title": "Shipping",
-      "body": "Sample text."
+      "body": "Open your order details for the courier and tracking number after dispatch. Check the delivery address when you place an order."
     },
     {
       "slug": "returns",
       "title": "Returns",
-      "body": "Sample text."
+      "body": "For a delivered order, share the order number, item, colour, size, and reason for the return. The demo team reviews the request and records the outcome after receipt."
     },
     {
       "slug": "privacy",
       "title": "Privacy",
-      "body": "Sample text."
+      "body": "This demo catalogue contains fictional customer and order records. Use sample details when testing the store."
     },
     {
       "slug": "terms",
       "title": "Terms",
-      "body": "Sample text."
+      "body": "This is a demonstration of The Dripp Store catalogue and order workflows. Prices, orders, and refunds are sample records."
     }
   ],
   "faq": [
@@ -91,6 +103,11 @@
       "id": "faq-3",
       "question": "Where can I find order tracking?",
       "answer": "Open your order details to view tracking when available."
+    },
+    {
+      "id": "faq-4",
+      "question": "How do I ask for a return?",
+      "answer": "Share the delivered order number and tell us which items you want to return."
     }
   ]
 }

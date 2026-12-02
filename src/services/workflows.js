@@ -67,8 +67,9 @@ export const cancelOrder = (id, reason) => writeData(data => {
   return order
 })
 
-export const orders = collectionService('orders', 'orderId', orderRecord, (_data, order) => {
+export const orders = collectionService('orders', 'orderId', orderRecord, (data, order) => {
   if (!['DELIVERED', 'CANCELLED'].includes(order.status)) throw new Error('Only finalized orders can be archived.')
+  if (data.returns.some(record => record.orderId === order.orderId)) throw new Error('Orders with return records cannot be archived.')
 })
 orders.update = (id, input) => input.status === 'CANCELLED'
   ? cancelOrder(id, input.cancelReason)

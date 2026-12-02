@@ -2,22 +2,29 @@
   {
     "id": "demo-wing-print",
     "name": "Demo Wing Print",
-    "description": "Sample artwork for testing a print shared across products.",
+    "description": "Wing graphic shared by the Wing Print Oversized Tee and Sleeve Print Tee.",
     "imageUrl": "/designs/CR1.png",
     "imageFileName": ""
   },
   {
     "id": "demo-botanical-print",
     "name": "Demo Botanical Print",
-    "description": "Sample artwork for testing assignment and replacement.",
+    "description": "Fine linework used on the Botanical Print Tee.",
     "imageUrl": "/designs/CR2.png",
     "imageFileName": ""
   },
   {
     "id": "demo-number-08",
     "name": "Demo Number 08",
-    "description": "Sample artwork for testing an unused print design.",
+    "description": "Varsity-style number artwork used on the Number 08 Jersey.",
     "imageUrl": "/designs/CR3.png",
+    "imageFileName": ""
+  },
+  {
+    "id": "demo-skyline-print",
+    "name": "Demo Skyline Print",
+    "description": "City silhouette artwork used on the Skyline Graphic Tee.",
+    "imageUrl": "/designs/CR4.png",
     "imageFileName": ""
   }
 ]

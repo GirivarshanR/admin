@@ -4,10 +4,43 @@
     "productId": "p3",
     "size": "M",
     "change": -4,
-    "reason": "Sold out",
+    "reason": "Damaged",
     "at": "2026-11-27T18:00:00+05:30",
     "variantId": "p3-default",
     "color": "Grey",
     "sku": "DS-P3"
+  },
+  {
+    "id": "adjustment-seed-2",
+    "productId": "p5",
+    "variantId": "p5-white",
+    "color": "White",
+    "sku": "DS-P5-WHITE",
+    "size": "M",
+    "change": 4,
+    "reason": "Restock",
+    "at": "2026-11-30T12:00:00+05:30"
+  },
+  {
+    "id": "adjustment-seed-3",
+    "productId": "p11",
+    "variantId": "p11-grey",
+    "color": "Grey",
+    "sku": "DS-P11-GREY",
+    "size": "L",
+    "change": -1,
+    "reason": "Correction",
+    "at": "2026-12-01T14:20:00+05:30"
+  },
+  {
+    "id": "adjustment-seed-4",
+    "productId": "p2",
+    "variantId": "p2-black",
+    "color": "Black",
+    "sku": "DS-P2-BLACK",
+    "size": "M",
+    "change": 1,
+    "reason": "Return RET-1001",
+    "at": "2026-11-28T06:00:00.000Z"
   }
 ]
