@@ -60,8 +60,8 @@ MODULES
 14. CustomRequestList and Detail: design preview and download, notes,
     quote amount, status NEW > QUOTED > APPROVED > PRINTING > COMPLETED,
     or REJECTED. A quote amount is required before QUOTED. No payments.
-15. ContentManager: BannerForm, TopBarForm, MenuEditor (reorder, show or hide),
-    PageEditor for policies, FaqEditor.
+15. ContentManager: BannerForm, TopBarManager and MenuManager (API-backed,
+    active toggle per row), PageEditor for policies, FaqEditor.
 16. CouponList and CouponForm: unique code, percent or flat, minimum order,
     start and end date, usage limit, active toggle.
 17. Settings: store name, email, phone, address, low stock limit.

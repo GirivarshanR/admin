@@ -10,8 +10,8 @@ import { makeId } from '../../utils/validate.js'
 import { catalogueMediaKeys } from '../../utils/catalogueImages.js'
 import { downloadJson } from '../../utils/downloadJson.js'
 import BannerForm from './BannerForm.jsx'
-import TopBarForm from './TopBarForm.jsx'
-import MenuEditor from './MenuEditor.jsx'
+import TopBarManager from './TopBarManager.jsx'
+import MenuManager from './MenuManager.jsx'
 import PageEditor from './PageEditor.jsx'
 import FaqEditor from './FaqEditor.jsx'
 import CatalogueImages from './CatalogueImages.jsx'
@@ -35,13 +35,14 @@ export default function ContentManager() {
       {tabs.map(([slug, text]) => <button key={slug} className="content-tab" aria-current={active === slug ? 'page' : undefined}
         type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'banners' ? '' : slug) }}>{text}</button>)}
     </nav>
-    <ContentEditor key={active} contentKey={key} label={label} value={key === 'banners' ? bannerData : contentData[key]}
+    {key === 'topBar' ? <TopBarManager /> : key === 'menu' ? <MenuManager /> : <ContentEditor key={active} contentKey={key} label={label}
+      value={key === 'banners' ? bannerData : contentData[key]}
       mediaKind={mediaKind} records={mediaKind === 'categories' ? categoryRows : collectionRows}
       onSaved={saved => query.replace(([previousBanners, previousContent, ...catalogue]) => [
         key === 'banners' ? saved : previousBanners,
         mediaKind ? { ...previousContent, [key]: saved } : key === 'banners' ? previousContent : saved,
         ...catalogue
-      ])} />
+      ])} />}
   </>}</ScreenState>
 }
 
@@ -95,8 +96,6 @@ function ContentEditor({ contentKey, label, value, mediaKind, records, onSaved }
             onDelete={() => setPendingDelete(banner)} onChange={next => setDraft(previous => previous.map(item => item.id === next.id ? next : item))} />)
             : <EmptyState title="No banners">Add a banner to feature on your storefront.</EmptyState>}
         </div>}
-        {contentKey === 'topBar' && <TopBarForm {...props} />}
-        {contentKey === 'menu' && <MenuEditor {...props} />}
         {contentKey === 'pages' && <PageEditor {...props} />}
         {contentKey === 'faq' && <FaqEditor {...props} />}
         <div className="form-actions"><button className="button primary" type="submit" disabled={mutation.busy}>{mutation.busy ? 'Saving…' : 'Save ' + (label === 'FAQ' ? label : label.toLowerCase())}</button></div>

@@ -73,7 +73,7 @@ banners.replace = rows => writeData(data => {
   return next
 })
 
-const emptyContent = () => ({ topBar: '', menu: [], pages: [], faq: [], categoryMedia: {}, collectionMedia: {} })
+const emptyContent = () => ({ pages: [], faq: [], categoryMedia: {}, collectionMedia: {} })
 const emptySettings = () => ({ storeName: '', email: '', phone: '', address: '', lowStockLimit: 3 })
 
 function singleton(name, empty, prepare) {
@@ -94,7 +94,6 @@ function singleton(name, empty, prepare) {
 
 export const content = singleton('content', emptyContent, input => {
   const fields = {}
-  const topBar = clean(input.topBar)
   const pages = input.pages.map(page => {
     if (!clean(page.title)) fields[page.slug + '.title'] = 'Enter a page title.'
     return { slug: page.slug, title: clean(page.title), body: String(page.body ?? '') }
@@ -106,8 +105,6 @@ export const content = singleton('content', emptyContent, input => {
   })
   checkFields(fields)
   return {
-    topBar,
-    menu: input.menu.map(({ id, label, link, visible }) => ({ id, label: clean(label), link: clean(link), visible: Boolean(visible) })),
     pages, faq, categoryMedia: input.categoryMedia, collectionMedia: input.collectionMedia
   }
 })
