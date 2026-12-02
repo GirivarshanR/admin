@@ -1,5 +1,6 @@
-import { Archive, ClipboardList, Files, Images, LayoutDashboard, Layers, Package, Palette, RotateCcw, Settings, Shirt, Tag, TicketPercent } from 'lucide-react'
+import { Archive, ClipboardList, Files, Images, LayoutDashboard, Layers, Palette, RotateCcw, Settings, Shirt, Tag, TicketPercent } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import storeLogo from '../assets/tds-logo.svg'
 
 const groups = [
   { name: 'Overview', items: [['Dashboard', '/', LayoutDashboard]] },
@@ -11,8 +12,12 @@ const groups = [
 export default function Sidebar({ onNavigate }) {
   return <aside className="sidebar">
     <NavLink className="brand" to="/" onClick={onNavigate}>
-      <span className="brand-mark"><Package size={19} aria-hidden="true" /></span>
-      <span><strong>THE DRIPP STORE</strong><small>ADMIN PORTAL</small></span>
+      <span className="brand-avatar" aria-hidden="true">
+        <span className="brand-symbol">
+          <img src={storeLogo} alt="" width="1112" height="1124" />
+        </span>
+      </span>
+      <span className="brand-label"><strong>The Dripp Store</strong><small>Admin Portal</small></span>
     </NavLink>
     <nav aria-label="Admin navigation" className="sidebar-nav">
       {groups.map(group => <div className="nav-group" key={group.name}>

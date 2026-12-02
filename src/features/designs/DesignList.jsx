@@ -15,6 +15,7 @@ const columns = [
     <strong>{row.name}</strong>
     {row.imageFileName && <small className="block muted">{row.imageFileName}</small>}
   </div> },
+  { key: 'id', label: 'Design ID', sort: row => row.id, render: row => <code className="text-sm">{row.id}</code> },
   { key: 'description', label: 'Description', render: row => <p className="max-w-lg whitespace-normal break-words">{row.description || '—'}</p> },
   { key: 'linkedProducts', label: 'Linked products', sort: row => row.linkedProducts, render: row => <Link
     className="text-link" to={'/products?design=' + encodeURIComponent(row.id)}
@@ -38,7 +39,7 @@ export default function DesignList() {
     return <>
       <PageAction><button className="button primary" type="button" onClick={() => setAdding(true)}><Plus size={16} /> Add design</button></PageAction>
       <DataTable label="Designs" rows={rows} columns={columns} getId={row => row.id}
-        searchBy={row => [row.name, row.description, row.imageFileName].join(' ')}
+        searchBy={row => [row.id, row.name, row.description, row.imageFileName].join(' ')}
         emptyTitle={rows.length ? 'No matching designs' : 'No designs yet'}
         emptyText={rows.length ? 'Try a different search.' : 'Add artwork for your catalogue.'} />
       {adding && <DesignForm onClose={() => setAdding(false)} onSaved={saved => {
