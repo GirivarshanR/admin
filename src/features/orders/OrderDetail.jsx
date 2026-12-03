@@ -6,13 +6,15 @@ import DataState, { NotFound } from '../../components/ScreenState.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
+import Select from '../../components/Select.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { cancelOrder, canCancel, nextOrderStatus, products, returns, settings, updateOrderStatus } from '../../services/index.js'
+import { cancelOrder, canCancel, nextOrderStatus, products, recordOrderPayment, returns, settings, updateOrderStatus } from '../../services/index.js'
 import { displayDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
 import OrderPrint, { OrderLines, OrderTotals } from './OrderPrint.jsx'
+import { orderSource, orderStatusLabel, paymentMethods } from './orderOptions.js'
 
 const actionLabels = { PACKED: 'Mark packed', SHIPPED: 'Mark shipped', DELIVERED: 'Mark delivered' }
 
@@ -33,10 +35,15 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
   const [tracking, setTracking] = useState(initial.tracking)
   const [cancel, setCancel] = useState(false)
   const [reason, setReason] = useState('')
+  const [paying, setPaying] = useState(false)
+  const [method, setMethod] = useState(initial.paymentMethod || '')
   const [printMode, setPrintMode] = useState('')
   const dispatch = useMutation()
   const cancellation = useMutation()
-  const next = nextOrderStatus(order.status)
+  const payment = useMutation()
+  const pickup = order.fulfilment === 'pickup'
+  const next = nextOrderStatus(order.status, order.fulfilment)
+  const nextLabel = pickup ? (next === 'PACKED' ? 'Mark ready for pickup' : 'Mark picked up') : actionLabels[next]
   const ship = next === 'SHIPPED'
   const guard = useUnsaved((ship && (courier !== order.courier || tracking !== order.tracking)) || (cancel && Boolean(reason)))
   const productsById = Object.fromEntries(catalogue.map(product => [product.id, product]))
@@ -51,8 +58,8 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
     <div className="detail-heading no-print">
       <div>
         <Link className="inline-flex items-center gap-1 muted" to="/orders"><ArrowLeft size={14} /> Orders</Link>
-        <div className="flex items-center gap-3 mt-2"><h2>{order.orderId}</h2><StatusBadge status={order.status} /></div>
-        <p className="muted mt-1">Placed {displayDate(order.placedAt)}</p>
+        <div className="flex items-center gap-3 mt-2"><h2>{order.orderId}</h2><StatusBadge status={orderStatusLabel(order)} /></div>
+        <p className="muted mt-1">Placed {displayDate(order.placedAt)} · {orderSource(order)}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button className="button" type="button" onClick={() => print('invoice')}><Printer size={15} /> Print invoice</button>
@@ -62,34 +69,48 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
     <div className="detail-grid no-print">
       <div className="grid gap-4 content-start">
         <section className="card"><div className="card-heading"><h2>Items</h2></div>
-          <OrderLines order={order} productsById={productsById} /><OrderTotals order={order} />
+          <OrderLines order={order} productsById={productsById} internal /><OrderTotals order={order} />
         </section>
         <FormSection title="Timeline">
           <ol className="timeline">{order.timeline.map((entry, index) => <li key={index}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><StatusBadge status={entry.status} /><time className="muted" dateTime={entry.at}>{displayDate(entry.at)}</time></div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><StatusBadge status={orderStatusLabel(order, entry.status)} /><time className="muted" dateTime={entry.at}>{displayDate(entry.at)}</time></div>
             {entry.detail && <p>{entry.detail}</p>}
           </li>)}</ol>
         </FormSection>
       </div>
       <div className="grid gap-4 content-start">
-        <FormSection title="Shipping address">
-          <address className="not-italic"><p className="font-bold">{order.customer}</p><p className="whitespace-pre-wrap">{order.address}</p><p>{order.city}</p></address>
+        <FormSection title={pickup ? 'Pickup contact' : 'Shipping address'}>
+          <address className="not-italic">
+            <p className="font-bold">{order.customer}</p>
+            {order.phone && <p>{order.phone}</p>}
+            {!pickup && <><p className="whitespace-pre-wrap">{order.address}</p><p>{order.city}</p></>}
+          </address>
+          {order.orderNote && <p className="mt-3 whitespace-pre-wrap break-words"><strong>Internal order note</strong><br />{order.orderNote}</p>}
+        </FormSection>
+        <FormSection title="Payment">
+          <dl className="detail-values">
+            <div><dt>Status</dt><dd>{order.paymentStatus ? <StatusBadge status={order.paymentStatus} /> : 'Not recorded'}</dd></div>
+            {order.paymentMethod && <div><dt>Method</dt><dd>{paymentMethods.find(option => option.value === order.paymentMethod)?.label}</dd></div>}
+          </dl>
+          {order.paymentStatus === 'unpaid' && order.status !== 'CANCELLED' && <div className="form-actions">
+            <button type="button" className="button" onClick={() => setPaying(true)}>Mark paid</button>
+          </div>}
         </FormSection>
         <FormSection title="Fulfilment">
           <form className="grid gap-3" noValidate onSubmit={event => {
             event.preventDefault()
-            dispatch.run(() => updateOrderStatus(order.orderId, next, { courier, tracking }), 'Order marked ' + next.toLowerCase() + '.', setOrder)
+            dispatch.run(() => updateOrderStatus(order.orderId, next, { courier, tracking }), 'Order marked ' + orderStatusLabel(order, next).toLowerCase() + '.', setOrder)
           }}>
             {ship ? <>
               <FormField label="Courier" required error={dispatch.errors.courier}><input value={courier} onChange={event => setCourier(event.target.value)} /></FormField>
               <FormField label="Tracking number" required error={dispatch.errors.tracking}><input value={tracking} onChange={event => setTracking(event.target.value)} /></FormField>
-            </> : <dl className="detail-values">
+            </> : !pickup && <dl className="detail-values">
               <div><dt>Courier</dt><dd>{order.courier || '—'}</dd></div>
               <div><dt>Tracking number</dt><dd>{order.tracking || '—'}</dd></div>
             </dl>}
             {order.cancelReason && <p><strong>Cancellation reason</strong><br />{order.cancelReason}</p>}
             {(next || canCancel(order.status)) && <div className="flex items-center flex-wrap gap-2">
-              {next && <button className="button primary" type="submit" disabled={dispatch.busy || cancellation.busy}>{dispatch.busy ? 'Saving…' : actionLabels[next]}</button>}
+              {next && <button className="button primary" type="submit" disabled={dispatch.busy || cancellation.busy}>{dispatch.busy ? 'Saving…' : nextLabel}</button>}
               {canCancel(order.status) && <button className="button" type="button" disabled={dispatch.busy} onClick={() => setCancel(true)}>Cancel order</button>}
             </div>}
           </form>
@@ -116,6 +137,21 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
         })
       }}>
         <FormField label="Cancellation reason" required error={cancellation.errors.reason}><textarea value={reason} onChange={event => setReason(event.target.value)} /></FormField>
+      </form>
+    </ConfirmDialog>}
+    {paying && <ConfirmDialog title="Mark this order paid?" label="Confirm payment record" busy={payment.busy}
+      form="record-order-payment" onCancel={() => { setPaying(false); payment.setErrors({}) }}>
+      <form id="record-order-payment" noValidate onSubmit={event => {
+        event.preventDefault()
+        payment.run(() => recordOrderPayment(order.orderId, { paymentMethod: method }), 'Payment recorded.', saved => {
+          setOrder(saved)
+          setPaying(false)
+        })
+      }}>
+        <FormField label="Payment method" required error={payment.errors.paymentMethod}>
+          <Select options={pickup ? paymentMethods.filter(option => option.value !== 'cod') : paymentMethods}
+            value={method} onChange={event => setMethod(event.target.value)} />
+        </FormField>
       </form>
     </ConfirmDialog>}
     <UnsavedDialog blocker={guard.blocker} />

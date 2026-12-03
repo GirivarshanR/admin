@@ -1,13 +1,22 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import DataTable from '../../components/DataTable.jsx'
+import ContinuousTable from '../../components/ContinuousTable.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
 import { useQuery } from '../../components/useScreen.js'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
 import { designs, products } from '../../services/index.js'
 import DesignForm from './DesignForm.jsx'
+
+const sortOptions = [
+  { value: 'name-asc', label: 'Name A–Z' },
+  { value: 'name-desc', label: 'Name Z–A' },
+  { value: 'linkedProducts-desc', label: 'Most linked products first' },
+  { value: 'linkedProducts-asc', label: 'Fewest linked products first' },
+  { value: 'id-asc', label: 'Design ID ascending' },
+  { value: 'id-desc', label: 'Design ID descending' }
+]
 
 const columns = [
   { key: 'image', label: 'Image', render: row => <ImagePreview src={row.imageUrl} alt={row.imageUrl ? row.name : ''} /> },
@@ -38,7 +47,8 @@ export default function DesignList() {
 
     return <>
       <PageAction><button className="button primary" type="button" onClick={() => setAdding(true)}><Plus size={16} /> Add design</button></PageAction>
-      <DataTable label="Designs" rows={rows} columns={columns} getId={row => row.id}
+      <ContinuousTable label="Designs" rows={rows} columns={columns} getId={row => row.id}
+        sortOptions={sortOptions} resultLabel="design"
         searchBy={row => [row.id, row.name, row.description, row.imageFileName].join(' ')}
         emptyTitle={rows.length ? 'No matching designs' : 'No designs yet'}
         emptyText={rows.length ? 'Try a different search.' : 'Add artwork for your catalogue.'} />

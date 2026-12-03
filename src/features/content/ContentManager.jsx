@@ -24,26 +24,32 @@ const tabs = [
 const load = () => Promise.all([banners.list(), content.get(), categories.list(), collections.list()])
 
 export default function ContentManager() {
-  const query = useQuery(load)
   const filters = useUrlFilters()
   const [active, label, key] = tabs.find(([slug]) => slug === filters.get('tab')) ?? tabs[0]
-  const mediaKind = Object.hasOwn(catalogueMediaKeys, active) ? active : null
 
-  return <ScreenState query={query}>{([bannerData, contentData, categoryRows, collectionRows]) => <>
+  return <>
     <div className="section-intro"><p>Edit banners, catalogue images, navigation, policy pages, and FAQ.</p></div>
     <nav className="content-tabs" aria-label="Storefront content sections">
       {tabs.map(([slug, text]) => <button key={slug} className="content-tab" aria-current={active === slug ? 'page' : undefined}
         type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'banners' ? '' : slug) }}>{text}</button>)}
     </nav>
-    {key === 'topBar' ? <TopBarManager /> : key === 'menu' ? <MenuManager /> : <ContentEditor key={active} contentKey={key} label={label}
+    {key === 'topBar' ? <TopBarManager /> : key === 'menu' ? <MenuManager />
+      : <ContentPanel key={active} active={active} contentKey={key} label={label} />}
+  </>
+}
+
+function ContentPanel({ active, contentKey: key, label }) {
+  const query = useQuery(load)
+  const mediaKind = Object.hasOwn(catalogueMediaKeys, active) ? active : null
+  return <ScreenState query={query}>{([bannerData, contentData, categoryRows, collectionRows]) => <ContentEditor contentKey={key} label={label}
       value={key === 'banners' ? bannerData : contentData[key]}
       mediaKind={mediaKind} records={mediaKind === 'categories' ? categoryRows : collectionRows}
       onSaved={saved => query.replace(([previousBanners, previousContent, ...catalogue]) => [
         key === 'banners' ? saved : previousBanners,
         mediaKind ? { ...previousContent, [key]: saved } : key === 'banners' ? previousContent : saved,
         ...catalogue
-      ])} />}
-  </>}</ScreenState>
+      ])} />
+  }</ScreenState>
 }
 
 function ContentEditor({ contentKey, label, value, mediaKind, records, onSaved }) {

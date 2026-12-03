@@ -1,10 +1,22 @@
 import { Link } from 'react-router-dom'
-import DataTable from '../../components/DataTable.jsx'
+import ContinuousTable from '../../components/ContinuousTable.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import { useQuery, useUrlFilters } from '../../components/useScreen.js'
 import { customRequests, isRequestFinal, REQUEST_FLOW } from '../../services/index.js'
 import { money } from '../../utils/money.js'
+
+const sortOptions = [
+  { value: 'createdAt-desc', label: 'Newest first' },
+  { value: 'createdAt-asc', label: 'Oldest first' },
+  { value: 'name-asc', label: 'Name A–Z' },
+  { value: 'name-desc', label: 'Name Z–A' },
+  { value: 'qty-asc', label: 'Quantity low to high' },
+  { value: 'qty-desc', label: 'Quantity high to low' },
+  { value: 'quote-asc', label: 'Quote low to high' },
+  { value: 'quote-desc', label: 'Quote high to low' }
+]
+const sortAccessors = { createdAt: row => Date.parse(row.createdAt) || 0 }
 
 export default function CustomRequestList() {
   const query = useQuery(customRequests.list)
@@ -12,7 +24,8 @@ export default function CustomRequestList() {
   const status = filters.get('status')
   return <ScreenState query={query}>{all => <>
     <div className="section-intro"><p>Review submitted designs and manage quotes and production.</p></div>
-    <DataTable label="Custom requests" rows={all.filter(row => !status || (status === 'open' ? !isRequestFinal(row.status) : row.status === status))}
+    <ContinuousTable label="Custom requests" rows={all.filter(row => !status || (status === 'open' ? !isRequestFinal(row.status) : row.status === status))}
+      sortOptions={sortOptions} sortAccessors={sortAccessors} resultLabel="request"
       getId={row => row.id} search={filters.get('q')} onSearch={value => filters.put('q', value)} searchBy={row => row.id + ' ' + row.name}
       emptyTitle="No custom requests found"
       filters={[{ label: 'Status', value: status, onChange: value => filters.put('status', value), options: [

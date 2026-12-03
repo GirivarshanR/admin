@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { exportAll, inventoryLog, orders, products, resetDemoData, returns, updateOrderStatus } from '../src/services/index.js'
+import { getDashboard } from '../src/services/dashboard.js'
 import { createSeed } from '../src/services/seed.js'
 
 test('demo returns cover every stage and link to delivered variants', () => {
@@ -48,6 +49,7 @@ test('returns reserve delivered units and release rejected requests', async () =
 
 test('partial returns restock selected variants once and cap refunds at discounted merchandise paid', async () => {
   await resetDemoData()
+  const initialCounts = (await getDashboard()).counts
   const orderId = 'RETURN-TEST'
   const product = await products.get('p5')
   const [black, white] = product.variants
@@ -79,6 +81,9 @@ test('partial returns restock selected variants once and cap refunds at discount
   assert.equal(intakes.filter(result => result.status === 'fulfilled').length, 1)
   const received = await returns.get(balance.id)
   assert.equal(received.status, 'RECEIVED')
+  const receivedCounts = (await getDashboard()).counts
+  assert.equal(receivedCounts.openReturns, initialCounts.openReturns + 2)
+  assert.equal(receivedCounts.refundsToRecord, initialCounts.refundsToRecord + 1)
   assert.deepEqual(received.items.map(item => item.restocked), [false, true])
   const stock = (await products.get(product.id)).variants
   assert.equal(stock.find(row => row.id === white.id).stock.M, white.stock.M)
@@ -92,6 +97,9 @@ test('partial returns restock selected variants once and cap refunds at discount
   assert.equal(refunds.filter(result => result.status === 'fulfilled').length, 1)
   const saved = (await exportAll())['returns.json'].find(record => record.id === balance.id)
   assert.equal(saved.refund.amountPaise, 30025)
+  const refundedCounts = (await getDashboard()).counts
+  assert.equal(refundedCounts.openReturns, receivedCounts.openReturns - 1)
+  assert.equal(refundedCounts.refundsToRecord, initialCounts.refundsToRecord)
   assert.equal(saved.refund.reference, 'DEMO-' + balance.id)
   assert.deepEqual(saved.timeline.map(entry => entry.status), ['REQUESTED', 'APPROVED', 'RECEIVED', 'REFUNDED'])
   assert.equal((await orders.get(orderId)).total, 2702.55)

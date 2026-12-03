@@ -6,11 +6,21 @@ import FormSection from '../../components/FormSection.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { exportAll, resetDemoData, settings } from '../../services/index.js'
+import { exportAll, resetBrowserDemoData, settings } from '../../services/index.js'
 import { localDate } from '../../utils/date.js'
 import { downloadJson } from '../../utils/downloadJson.js'
+import { workspaceStatus } from '../../services/operations.js'
+import WorkspaceImport from './WorkspaceImport.jsx'
 
 export default function Settings() {
+  const workspace = useQuery(workspaceStatus)
+  return <ScreenState query={workspace}>{status => status.ready
+    ? <SharedSettings />
+    : <WorkspaceImport onRefresh={workspace.retry} />
+  }</ScreenState>
+}
+
+function SharedSettings() {
   const query = useQuery(settings.get)
   return <ScreenState query={query}>{config => <SettingsForm initial={config} />}</ScreenState>
 }
@@ -34,7 +44,7 @@ function SettingsForm({ initial }) {
   }
 
   return <div className="grid gap-4">
-    <div className="section-intro mb-0"><p>Update store information, inventory thresholds, and demo data.</p></div>
+    <div className="section-intro mb-0"><p>Update shared store information and inventory thresholds.</p></div>
     <form className="grid gap-4" noValidate onSubmit={event => {
       event.preventDefault()
       write.run(() => settings.update(draft), 'Settings saved.', apply)
@@ -54,21 +64,21 @@ function SettingsForm({ initial }) {
         <div className="form-actions"><button className="button primary" type="submit" disabled={busy}>{write.busy ? 'Saving…' : 'Save settings'}</button></div>
       </FormSection>
     </form>
-    <FormSection title="Demo data">
+    <FormSection title="Workspace data">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="muted">Download a copy of the CMS data or restore the supplied demo records.</p>
+        <p className="muted">Export shared records and this browser’s settings for demo features. Private artwork files are stored with the server database.</p>
         <div className="flex flex-wrap gap-2">
           <button className="button" type="button" disabled={busy}
-            onClick={() => demo.run(async () => downloadJson(await exportAll(), 'dripp-store-demo-' + localDate() + '.json'), 'Demo data exported.')}>
+            onClick={() => demo.run(async () => downloadJson(await exportAll(), 'dripp-store-workspace-' + localDate() + '.json'), 'Workspace data exported.')}>
             <Download size={16} /> Export JSON
           </button>
-          <button className="button" type="button" disabled={busy} onClick={() => setReset(true)}><RotateCcw size={16} /> Reset demo data</button>
+          <button className="button" type="button" disabled={busy} onClick={() => setReset(true)}><RotateCcw size={16} /> Reset browser demo data</button>
         </div>
       </div>
     </FormSection>
     {reset && <ConfirmDialog title="Reset demo data?" label="Confirm reset" busy={demo.busy} onCancel={() => setReset(false)}
-      onConfirm={() => demo.run(resetDemoData, 'Demo data reset.', data => { apply(data.settings); setReset(false) })}>
-      <p>This replaces all saved CMS changes in this browser with the original demo records.</p>
+      onConfirm={() => demo.run(resetBrowserDemoData, 'Browser demo data reset.', () => setReset(false))}>
+      <p>This restores the browser’s demo content, coupons, and custom requests.</p>
     </ConfirmDialog>}
     <UnsavedDialog blocker={guard.blocker} />
   </div>

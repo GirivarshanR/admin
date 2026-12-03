@@ -1,5 +1,6 @@
 import { CircleAlert, Inbox } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import WorkspaceImport from '../features/settings/WorkspaceImport.jsx'
 
 export function EmptyState({ title = 'No results', children, action }) {
   return <div className="state-card">
@@ -15,6 +16,7 @@ export function NotFound({ back = '/', label = 'Back to dashboard', title = 'Pag
 }
 
 export default function ScreenState({ query, children }) {
+  if (query.error?.code === 'WORKSPACE_IMPORT_REQUIRED') return <WorkspaceImport onRefresh={query.retry} />
   if (query.error) return <div className="card state-card" role="alert">
     <CircleAlert size={24} aria-hidden="true" /><h2>Could not load data</h2>
     <p>{query.error.message}</p>

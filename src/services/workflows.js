@@ -35,7 +35,10 @@ function orderRecord(data, input, current) {
 }
 
 export const canCancel = status => status === 'PLACED' || status === 'PACKED'
-export const nextOrderStatus = status => ORDER_FLOW.includes(status) ? ORDER_FLOW[ORDER_FLOW.indexOf(status) + 1] : undefined
+export const nextOrderStatus = (status, fulfilment) => {
+  const flow = fulfilment === 'pickup' ? ['PLACED', 'PACKED', 'DELIVERED'] : ORDER_FLOW
+  return flow.includes(status) ? flow[flow.indexOf(status) + 1] : undefined
+}
 
 export const updateOrderStatus = (id, status, input = {}) => writeData(data => {
   const order = findRecord(data.orders, 'orderId', id)

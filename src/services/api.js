@@ -1,22 +1,35 @@
 import { FieldError } from '../utils/validate.js'
 
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
+export const API_URL = import.meta.env?.VITE_API_URL ?? 'http://localhost:4000'
+const sessionEvents = new EventTarget()
 
-async function parseResponse(response) {
+export function onSessionInvalid(listener) {
+  sessionEvents.addEventListener('invalid', listener)
+  return () => sessionEvents.removeEventListener('invalid', listener)
+}
+
+async function parseResponse(response, path) {
+  if (response.status === 204) return null
   const body = await response.json().catch(() => null)
   if (!response.ok) {
-    if (body?.fields) throw new FieldError(body.fields)
-    throw new Error(body?.message || 'The request failed. Please try again.')
+    if (path !== '/api/admin/auth/me' && ['SIGN_IN_REQUIRED', 'PASSWORD_CHANGE_REQUIRED'].includes(body?.code)) {
+      sessionEvents.dispatchEvent(new Event('invalid'))
+    }
+    const error = body?.fields
+      ? new FieldError(body.fields)
+      : new Error(body?.message || 'The request failed. Please try again.')
+    throw Object.assign(error, { status: response.status, code: body?.code })
   }
   return body
 }
 
 export async function apiRequest(path, options = {}) {
   const response = await fetch(API_URL + path, {
+    credentials: 'include',
     ...options,
-    headers: { 'Content-Type': 'application/json', ...options.headers }
+    headers: { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...options.headers }
   })
-  return parseResponse(response)
+  return parseResponse(response, path)
 }
 
 export const apiGet = path => apiRequest(path)
