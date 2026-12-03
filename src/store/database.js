@@ -18,11 +18,12 @@ export const database = createStore(persist(set => ({
   commit: data => set({ data })
 }), {
   name: databaseKey,
-  version: 11,
+  version: 12,
   migrate: (saved, version) => {
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10].includes(version) || !saved?.data) return { data: createSeed() }
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(version) || !saved?.data) return { data: createSeed() }
     const data = saved.data
     data.returns ??= []
+    delete data.banners
     if (data.content) {
       delete data.content.topBar
       delete data.content.menu
@@ -30,7 +31,7 @@ export const database = createStore(persist(set => ({
     if (version >= 8) return { data: migrateCatalogueMedia(data) }
     const seedData = createSeed()
     if (version === 1) {
-      for (const key of ['categories', 'collections', 'banners']) {
+      for (const key of ['categories', 'collections']) {
         data[key] = data[key].map(row => ({ imageFileName: '', ...row }))
       }
       data['inventory-log'] = data['inventory-log'].map((row, index) => ({

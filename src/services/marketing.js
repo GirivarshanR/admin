@@ -1,5 +1,5 @@
 import { collectionService, readData, writeData } from './database.js'
-import { checkFields, clean, imageUrlAllowed, makeId, numeric, whole } from '../utils/validate.js'
+import { checkFields, clean, numeric, whole } from '../utils/validate.js'
 import { localDate, validDate } from '../utils/date.js'
 
 function couponRecord(data, input, current) {
@@ -31,47 +31,6 @@ export function couponStatus(coupon, today = localDate()) {
   if (today > coupon.end) return 'Expired'
   return 'Active'
 }
-
-function bannerRecord(input, id = input.id || makeId('banner')) {
-  const title = clean(input.title)
-  const placement = clean(input.placement).toLowerCase()
-  const imageUrl = clean(input.imageUrl)
-  const link = clean(input.link)
-  const fields = {}
-  if (!placement) fields.placement = 'Enter a placement.'
-  if (!title) fields.title = 'Enter a title.'
-  if (!imageUrlAllowed(imageUrl)) fields.imageUrl = 'Enter a valid image URL.'
-  if (!imageUrlAllowed(link)) fields.link = 'Enter a valid page link.'
-  checkFields(fields)
-  return {
-    id, placement, eyebrow: clean(input.eyebrow), title, text: clean(input.text), link, imageUrl,
-    imageFileName: clean(input.imageFileName), active: Boolean(input.active)
-  }
-}
-
-function checkPlacements(rows) {
-  const active = rows.filter(row => row.active).map(row => row.placement)
-  if (new Set(active).size !== active.length) checkFields({ placement: 'Only one banner can be active at each placement.' })
-}
-
-export const banners = collectionService('banners', 'id', (data, input, current) => {
-  const row = bannerRecord(input, current?.id)
-  checkPlacements([...data.banners.filter(item => item.id !== current?.id), row])
-  return row
-})
-banners.replace = rows => writeData(data => {
-  const next = rows.map(input => {
-    try {
-      return bannerRecord(input)
-    } catch (error) {
-      if (error.fields) error.fields = Object.fromEntries(Object.entries(error.fields).map(([key, value]) => [input.id + '.' + key, value]))
-      throw error
-    }
-  })
-  checkPlacements(next)
-  data.banners = next
-  return next
-})
 
 const emptyContent = () => ({ pages: [], faq: [], categoryMedia: {}, collectionMedia: {} })
 const emptySettings = () => ({ storeName: '', email: '', phone: '', address: '', lowStockLimit: 3 })
