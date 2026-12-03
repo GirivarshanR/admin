@@ -3,6 +3,7 @@ export { orders, customRequests, canCancel, nextOrderStatus, nextRequestStatus, 
 export { banners, content, coupons, settings, couponStatus } from './marketing.js'
 export { topBar } from './topBar.js'
 export { menu } from './menu.js'
+export { categoryContent } from './categoryContent.js'
 export { exportStorefrontCatalogue, saveCatalogueMedia } from './storefrontCatalogue.js'
 export { designs } from './designs.js'
 export { returns, RETURN_STATUSES } from './returns.js'
