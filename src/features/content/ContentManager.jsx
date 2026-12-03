@@ -5,13 +5,14 @@ import ScreenState, { EmptyState } from '../../components/ScreenState.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved, useUrlFilters } from '../../components/useScreen.js'
-import { banners, categories, collections, content, exportStorefrontCatalogue, saveCatalogueMedia } from '../../services/index.js'
+import { banners, collections, content, exportStorefrontCatalogue, saveCatalogueMedia } from '../../services/index.js'
 import { makeId } from '../../utils/validate.js'
 import { catalogueMediaKeys } from '../../utils/catalogueImages.js'
 import { downloadJson } from '../../utils/downloadJson.js'
 import BannerForm from './BannerForm.jsx'
 import TopBarManager from './TopBarManager.jsx'
 import MenuManager from './MenuManager.jsx'
+import CategoryContentManager from './CategoryContentManager.jsx'
 import PageEditor from './PageEditor.jsx'
 import FaqEditor from './FaqEditor.jsx'
 import CatalogueImages from './CatalogueImages.jsx'
@@ -21,18 +22,21 @@ const tabs = [
   ['collections', 'Collections', catalogueMediaKeys.collections], ['top-bar', 'Top bar', 'topBar'], ['menu', 'Menu', 'menu'],
   ['pages', 'Pages', 'pages'], ['faq', 'FAQ', 'faq']
 ]
-const load = () => Promise.all([banners.list(), content.get(), categories.list(), collections.list()])
+const load = () => Promise.all([banners.list(), content.get(), collections.list()])
 
 export default function ContentManager() {
   const filters = useUrlFilters()
   const [active, label, key] = tabs.find(([slug]) => slug === filters.get('tab')) ?? tabs[0]
+  const mediaKind = active === 'collections' ? active : null
 
+  return <ScreenState query={query}>{([bannerData, contentData, collectionRows]) => <>
   return <>
     <div className="section-intro"><p>Edit banners, catalogue images, navigation, policy pages, and FAQ.</p></div>
     <nav className="content-tabs" aria-label="Storefront content sections">
       {tabs.map(([slug, text]) => <button key={slug} className="content-tab" aria-current={active === slug ? 'page' : undefined}
         type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'banners' ? '' : slug) }}>{text}</button>)}
     </nav>
+    {active === 'categories' ? <CategoryContentManager /> : key === 'topBar' ? <TopBarManager /> : key === 'menu' ? <MenuManager /> : <ContentEditor key={active} contentKey={key} label={label}
     {key === 'topBar' ? <TopBarManager /> : key === 'menu' ? <MenuManager />
       : <ContentPanel key={active} active={active} contentKey={key} label={label} />}
   </>
@@ -43,7 +47,7 @@ function ContentPanel({ active, contentKey: key, label }) {
   const mediaKind = Object.hasOwn(catalogueMediaKeys, active) ? active : null
   return <ScreenState query={query}>{([bannerData, contentData, categoryRows, collectionRows]) => <ContentEditor contentKey={key} label={label}
       value={key === 'banners' ? bannerData : contentData[key]}
-      mediaKind={mediaKind} records={mediaKind === 'categories' ? categoryRows : collectionRows}
+      mediaKind={mediaKind} records={collectionRows}
       onSaved={saved => query.replace(([previousBanners, previousContent, ...catalogue]) => [
         key === 'banners' ? saved : previousBanners,
         mediaKind ? { ...previousContent, [key]: saved } : key === 'banners' ? previousContent : saved,

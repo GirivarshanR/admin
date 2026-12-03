@@ -34,3 +34,15 @@ export async function apiRequest(path, options = {}) {
 
 export const apiGet = path => apiRequest(path)
 export const apiPost = (path, data) => apiRequest(path, { method: 'POST', body: JSON.stringify(data) })
+
+export async function apiUpload(path, file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  const response = await fetch(API_URL + path, { method: 'POST', body: formData })
+  return parseResponse(response)
+}
+
+export function resolveAssetUrl(url) {
+  if (!url || /^(https?:)?\/\//i.test(url)) return url
+  return API_URL + url
+}
