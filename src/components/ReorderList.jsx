@@ -32,7 +32,7 @@ export default function ReorderList({ items, getId, getLabel, onReorder, render,
         move(dragging, index)
         stopDragging()
       }}>
-        <span className="drag-grip" draggable={!disabled} title={'Drag ' + label} aria-hidden="true"
+        <span className="drag-grip" draggable={!disabled} title={disabled ? undefined : 'Drag ' + label} aria-hidden="true"
           onDragStart={event => {
             event.dataTransfer.setData('text/plain', String(id))
             event.dataTransfer.effectAllowed = 'move'

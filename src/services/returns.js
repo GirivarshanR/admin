@@ -3,6 +3,7 @@ import { changeStock } from './catalog.js'
 import { checkFields, clean, whole } from '../utils/validate.js'
 
 export const RETURN_STATUSES = ['REQUESTED', 'APPROVED', 'RECEIVED', 'REFUNDED', 'REJECTED']
+export const isOpenReturn = status => ['REQUESTED', 'APPROVED', 'RECEIVED'].includes(status)
 
 const toPaise = value => Math.round(Number(value) * 100)
 const share = (amount, part, total) => total > 0

@@ -3,7 +3,7 @@ import { Trash2 } from 'lucide-react'
 import FormField from '../../components/FormField.jsx'
 import Toggle from '../../components/Toggle.jsx'
 
-export default function MenuItemForm({ item, errors, busy, onChange, onSave, onDiscard }) {
+export default function MenuItemForm({ item, errors, busy, autoFocus, onChange, onSave, onDiscard }) {
   const [saving, setSaving] = useState(false)
   const change = (key, value) => onChange({ ...item, [key]: value })
 
@@ -19,8 +19,8 @@ export default function MenuItemForm({ item, errors, busy, onChange, onSave, onD
     </div>
     <div className="grid gap-3 p-3">
       <div className="form-grid">
-        <FormField label="Label" required error={errors.label}><input value={item.label ?? ''} onChange={event => change('label', event.target.value)} /></FormField>
-        <FormField label="Link" required error={errors.link}><input value={item.link ?? ''} onChange={event => change('link', event.target.value)} /></FormField>
+        <FormField label="Label" required error={errors.label}><input autoFocus={autoFocus && !item.label} value={item.label ?? ''} onChange={event => change('label', event.target.value)} /></FormField>
+        <FormField label="Link" required error={errors.link}><input autoFocus={autoFocus && Boolean(item.label)} value={item.link ?? ''} onChange={event => change('link', event.target.value)} /></FormField>
       </div>
       <div className="form-grid">
         <FormField label="Order"><input type="number" value={item.order ?? 0} onChange={event => change('order', Number(event.target.value))} /></FormField>

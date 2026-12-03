@@ -127,6 +127,7 @@ test('order transitions are sequential, and concurrent cancellation restores eac
   const initialCounts = (await getDashboard()).counts
   assert.equal(initialCounts.pendingOrders, 1)
   assert.equal(initialCounts.toFulfil, 2)
+  assert.equal(initialCounts.cancelledOrders, 1)
   const packed = await orders.get('ORD1005')
   assert.deepEqual(packed.timeline.map(entry => entry.status), ['PLACED', 'PACKED'])
   await assert.rejects(updateOrderStatus(packed.orderId, 'DELIVERED'), /cannot move/)
@@ -153,6 +154,7 @@ test('order transitions are sequential, and concurrent cancellation restores eac
   const packedCounts = (await getDashboard()).counts
   assert.equal(packedCounts.pendingOrders, 0)
   assert.equal(packedCounts.toFulfil, 1)
+  assert.equal(packedCounts.cancelledOrders, initialCounts.cancelledOrders + 1)
   const shipped = await updateOrderStatus('ORD1003', 'SHIPPED', { courier: 'Courier', tracking: 'ABC' })
   assert.equal(shipped.timeline.at(-1).detail, 'Courier · ABC')
   assert.equal((await updateOrderStatus('ORD1003', 'DELIVERED')).status, 'DELIVERED')
@@ -200,6 +202,10 @@ test('marketing, dashboard, and settings follow seed and validation rules', asyn
   assert.equal(Object.keys(exported).length, 12)
   assert.equal(exported['settings.json'].lowStockLimit, 20)
   await resetDemoData()
+  const attention = (await getDashboard()).counts
+  assert.equal(attention.outOfStockProducts, 1)
+  assert.equal(attention.openReturns, 3)
+  assert.equal(attention.refundsToRecord, 1)
   assert.equal((await settings.get()).lowStockLimit, 3)
   assert.equal((await orders.get('ORD1005')).status, 'PACKED')
   assert.equal((await products.get('p12')).variants[0].stock.M, 4)
