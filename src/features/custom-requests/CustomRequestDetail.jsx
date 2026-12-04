@@ -2,48 +2,43 @@ import { useCallback, useState } from 'react'
 import { ArrowLeft, Download, ZoomIn } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ArtworkGallery from '../../components/ArtworkGallery.jsx'
-import DesignReference from '../../components/DesignReference.jsx'
 import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import Modal from '../../components/Modal.jsx'
-import Select from '../../components/Select.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { categories, customRequests, designs, isRequestFinal, nextRequestStatus, products } from '../../services/index.js'
-import { loadDesignNumbers, readAdminDetail, writeAdminDetail } from '../../services/adminDetails.js'
+import { categories, customRequests, isRequestFinal, nextRequestStatus, updateOrderStatus } from '../../services/index.js'
+import { readAdminDetail, writeAdminDetail } from '../../services/adminDetails.js'
 import { artworkFiles, readArtwork, saveArtwork } from '../../services/browserArtwork.js'
-import { completeRequestOrder, findRequestOrder, readRequestOrderDraft } from '../../services/requestOrders.js'
+import { completeRequestDraft, customDraftFromRequest, demoRequestArtwork, findRequestOrder, requestArtwork } from '../../services/requestOrders.js'
+import { customDraftProblems, customOrderPath, getCustomDraft, requestDraftId } from '../../services/customDrafts.js'
+import { DraftFields } from '../orders/CustomDrafts.jsx'
 import { displayDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
-import { imageUrlAllowed } from '../../utils/validate.js'
-import RequestOrderFields from './RequestOrderFields.jsx'
 
 const actions = { QUOTED: 'Mark quoted', APPROVED: 'Mark approved', PRINTING: 'Start printing' }
 
 export default function CustomRequestDetail() {
   const { id } = useParams()
-  const load = useCallback(() => Promise.all([customRequests.get(id), categories.list(), designs.list(), loadDesignNumbers(), readArtwork('request:' + id)]), [id])
+  const load = useCallback(() => Promise.all([customRequests.get(id), categories.list(), readArtwork('request:' + id)]), [id])
   const query = useQuery(load)
-  return <ScreenState query={query}>{([request, groups, artwork, numbers, images]) => request
-    ? <RequestView key={id} initial={request} groups={groups} artwork={artwork} numbers={numbers} images={images} />
+  return <ScreenState query={query}>{([request, groups, images]) => request
+    ? <RequestView key={id} initial={request} groups={groups} previousImages={images} />
     : <NotFound title="Custom request not found" back="/custom-requests" label="Back to custom requests" />
   }</ScreenState>
 }
 
-function RequestView({ initial, groups, artwork, numbers, images }) {
+function RequestView({ initial, groups, previousImages }) {
   const navigate = useNavigate()
   const [request, setRequest] = useState(initial)
-  const [savedDetails, setSavedDetails] = useState(() => ({ category: initial.category ?? '', designId: initial.designId ?? '',
-    placement: initial.placement ?? '', ...readAdminDetail('request:' + initial.id) }))
-  const [production, setProduction] = useState(savedDetails)
-  const [savedOrderDetails, setSavedOrderDetails] = useState(() => readRequestOrderDraft(initial))
-  const [orderDetails, setOrderDetails] = useState(savedOrderDetails)
-  const [savedImages, setSavedImages] = useState(images)
-  const [attachments, setAttachments] = useState(images)
+  const [savedDraft, setSavedDraft] = useState(() => readAdminDetail('request-supplement:' + initial.id) ?? {})
+  const [draft, setDraft] = useState(savedDraft)
+  const [savedImages, setSavedImages] = useState(previousImages)
+  const [staffImages, setStaffImages] = useState(previousImages)
   const [fileError, setFileError] = useState('')
   const [quote, setQuote] = useState(initial.quote ?? '')
   const [note, setNote] = useState('')
@@ -53,34 +48,30 @@ function RequestView({ initial, groups, artwork, numbers, images }) {
   const [large, setLarge] = useState(false)
   const statusWrite = useMutation()
   const noteWrite = useMutation()
-  const productionWrite = useMutation()
+  const supplementWrite = useMutation()
   const final = isRequestFinal(request.status)
   const next = nextRequestStatus(request.status)
   const canPrepareOrder = next === 'COMPLETED' || request.status === 'COMPLETED'
   const loadOrder = useCallback(async () => {
     if (!canPrepareOrder) return null
     const order = await findRequestOrder(initial.id)
-    return { order, catalogue: order ? [] : await products.list() }
+    return { order, localDraft: order ? null : await getCustomDraft(requestDraftId(initial.id)) }
   }, [canPrepareOrder, initial.id])
   const orderQuery = useQuery(loadOrder)
   const quoteDirty = String(quote) !== String(request.quote ?? '')
-  const productionDirty = production !== savedDetails || attachments !== savedImages
-  const guard = useUnsaved(productionDirty || (canPrepareOrder && orderDetails !== savedOrderDetails)
-    || (!final && (quoteDirty || Boolean(note || reason))))
-  const seededCopy = /^CR[1-5]$/.test(request.id) && request.designUrl === 'https://placehold.co/600x600/png?text=Design+' + request.id
-    ? '/designs/' + request.id + '.png' : ''
-  const design = imageUrlAllowed(request.designUrl) ? request.designUrl : ''
-  const busy = statusWrite.busy || noteWrite.busy || productionWrite.busy
-  const supplied = [...new Set([seededCopy || design, request.frontImageUrl, request.backImageUrl, ...(Array.isArray(request.images) ? request.images : []).map(image => image?.url ?? image)]
-    .filter(url => typeof url === 'string' && url && imageUrlAllowed(url)))].map((url, index) => ({
-    url, name: url.split('/').pop().split('?')[0] || request.id + '-artwork-' + (index + 1)
-  }))
+  const supplementDirty = draft !== savedDraft || staffImages !== savedImages
+  const guard = useUnsaved(supplementDirty || (!final && (quoteDirty || Boolean(note || reason))))
+  const supplied = requestArtwork(request)
+  const orderImages = !supplied.length || draft.useStaffArtwork ? staffImages : []
+  const design = supplied[0]?.url ?? demoRequestArtwork(request)
+  const busy = statusWrite.busy || noteWrite.busy || supplementWrite.busy
 
-  async function persistProduction() {
-    if (attachments !== savedImages) await saveArtwork('request:' + request.id, attachments)
-    writeAdminDetail('request:' + request.id, production)
-    setSavedDetails(production)
-    setSavedImages(attachments)
+  async function saveSupplement() {
+    if (!supplementDirty) return
+    await saveArtwork('request:' + request.id, staffImages)
+    writeAdminDetail('request-supplement:' + request.id, draft)
+    setSavedDraft(draft)
+    setSavedImages(staffImages)
   }
 
   function saveStatus(status, quoteValue) {
@@ -92,16 +83,14 @@ function RequestView({ initial, groups, artwork, numbers, images }) {
     })
   }
 
-  function finishOrder(catalogue) {
-    statusWrite.run(() => completeRequestOrder({
-      request, details: orderDetails, catalogue, placement: production.placement, images: attachments,
-      quote: !final && quoteDirty ? quote : undefined,
-      persistRequest: persistProduction,
-      onCompleted: saved => { setRequest(saved); setQuote(saved.quote ?? ''); setSavedOrderDetails(orderDetails) },
-      onOrder: order => orderQuery.replace(previous => ({ ...previous, order }))
-    }), 'Custom order packed.', order => {
+  function finishOrder(order) {
+    statusWrite.run(async () => {
+      if (order) return updateOrderStatus(order.orderId, 'PACKED')
+      await saveSupplement()
+      return completeRequestDraft(request.id, draft, groups, staffImages, draft.useStaffArtwork)
+    }, 'Order packed.', result => {
       guard.allow()
-      navigate('/orders/' + encodeURIComponent(order.orderId))
+      navigate(order ? '/orders/' + encodeURIComponent(result.orderId) : customOrderPath(result.id))
     })
   }
 
@@ -114,25 +103,17 @@ function RequestView({ initial, groups, artwork, numbers, images }) {
     <div className="detail-grid">
       <div className="grid gap-4 content-start">
         <FormSection title="Design">
-          {(supplied.length > 0 || !attachments.length) && <ArtworkGallery images={supplied} />}
+          <ArtworkGallery images={supplied} />
           {design && <>
             <div className="flex flex-wrap gap-2 mt-3">
               <button className="button" type="button" onClick={() => { setLarge(false); setZoom(true) }}><ZoomIn size={16} /> Zoom design</button>
-              <a className="button" href={seededCopy || design} download={request.id + '-design.png'} target={seededCopy ? undefined : '_blank'} rel="noreferrer"><Download size={16} /> Download design</a>
+              <a className="button" href={design} download={supplied[0]?.name ?? request.id + '-design.png'}
+                target={supplied.length ? '_blank' : undefined} rel="noreferrer"><Download size={16} /> Download design</a>
             </div>
           </>}
-          {attachments.length > 0 && <div className="mt-3"><ArtworkGallery images={attachments} disabled={busy}
-            onRemove={index => setAttachments(attachments.filter((_, position) => position !== index))} /></div>}
-          <FormField label="Add request images" className="mt-3" error={fileError || statusWrite.errors.artwork || statusWrite.errors['items.0.artwork']}
-            hint="Attach the customer’s files here. Extra images stay in this browser.">
-            <input type="file" multiple accept="image/jpeg,image/png" disabled={busy} onChange={event => {
-              try {
-                setAttachments([...attachments, ...artworkFiles(event.target.files)])
-                setFileError('')
-              } catch (error) { setFileError(error.message) }
-              event.target.value = ''
-            }} />
-          </FormField>
+          {staffImages.length > 0 && <div className="mt-3 grid gap-2">
+            <h3>Attached in Admin</h3><ArtworkGallery images={staffImages} />
+          </div>}
         </FormSection>
         <FormSection title="Internal notes">
           {request.notes.length ? <ul className="grid gap-3 mb-4">{request.notes.map((entry, index) => <li className="border-b border-border pb-2" key={index}>
@@ -150,26 +131,14 @@ function RequestView({ initial, groups, artwork, numbers, images }) {
       <div className="grid gap-4 content-start">
         <FormSection title="Request details">
           <dl className="detail-values">
-            {[['Name', request.name], ['Phone', request.phone], ['Size', request.size], ['Colour', request.color], ['Quantity', request.qty]].map(([label, value]) =>
-              <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}
+            {[
+              ['Name', request.name], ['Phone', request.phone], ['Size', request.size], ['Colour', request.color], ['Quantity', request.qty],
+              ['Category', groups.find(group => group.slug === request.category)?.name || request.category],
+              ['Design placement', request.placement],
+              ['Fulfilment', request.fulfilment === 'delivery' ? 'Delivery' : request.fulfilment === 'pickup' ? 'Pickup' : ''],
+              ...(request.fulfilment === 'pickup' ? [] : [['Shipping address', request.address], ['City', request.city]])
+            ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="whitespace-pre-wrap">{value || 'Not received'}</dd></div>)}
           </dl>
-          <div className="grid gap-3 mt-3">
-            <FormField label="Category">
-              <Select options={[{ value: '', label: 'Choose a category' }, ...groups.map(group => ({ value: group.slug, label: group.name }))]}
-                disabled={busy} value={production.category} onChange={event => setProduction({ ...production, category: event.target.value })} />
-            </FormField>
-            <FormField label="Design">
-              <Select options={[{ value: '', label: 'No catalogue design' }, ...artwork.map(design => ({ value: design.id, label: design.name }))]}
-                disabled={busy} value={production.designId} onChange={event => setProduction({ ...production, designId: event.target.value })} />
-            </FormField>
-            {production.designId && <p>Design ID <DesignReference id={production.designId} numbers={numbers} /></p>}
-            <FormField label="Design placement" error={statusWrite.errors.placement || statusWrite.errors['items.0.instructions']}
-              hint="Enter placement from the customer when it is missing from the request.">
-              <textarea disabled={busy} maxLength={1989} value={production.placement} onChange={event => setProduction({ ...production, placement: event.target.value })} />
-            </FormField>
-            <div><button className="button" type="button" disabled={busy || !productionDirty}
-              onClick={() => productionWrite.run(persistProduction, 'Request details saved.')}>Save request details</button></div>
-          </div>
         </FormSection>
         <FormSection title="Quote and status">
           {final ? <div className="grid gap-3">
@@ -192,23 +161,31 @@ function RequestView({ initial, groups, artwork, numbers, images }) {
           </form>}
         </FormSection>
         {canPrepareOrder && <FormSection title="Order on completion">
-          <ScreenState query={orderQuery}>{({ order, catalogue }) => order ? <div className="flex flex-wrap items-center gap-3">
-            <Link className="table-link" to={'/orders/' + encodeURIComponent(order.orderId)}>{order.orderId}</Link>
-            <StatusBadge status={order.status} />
-            {order.status === 'PLACED' && <button className="button primary" type="button" disabled={busy} onClick={() => finishOrder(catalogue)}>Finish packing</button>}
-          </div> : <form noValidate onSubmit={event => { event.preventDefault(); finishOrder(catalogue) }}>
-            <RequestOrderFields details={orderDetails} catalogue={catalogue} requestedColour={request.color} errors={statusWrite.errors}
-              disabled={busy} onChange={changes => setOrderDetails(previous => ({ ...previous, ...changes }))} />
-            <div className="form-actions"><button type="submit" className="button primary" disabled={busy}>
-              {statusWrite.busy ? 'Saving…' : request.status === 'COMPLETED' ? 'Create packed order' : 'Mark completed'}
-            </button></div>
-          </form>}</ScreenState>
+          <ScreenState query={orderQuery}>{({ order, localDraft }) => {
+            if (order) return <div className="flex flex-wrap items-center gap-3">
+              <Link className="table-link" to={'/orders/' + encodeURIComponent(order.orderId)}>{order.orderId}</Link>
+              <StatusBadge status={order.status} />
+              {order.status === 'PLACED' && <button className="button primary" type="button" disabled={busy} onClick={() => finishOrder(order)}>Finish packing</button>}
+            </div>
+            if (localDraft) return <div className="flex flex-wrap items-center gap-3">
+              <Link className="table-link" to={final ? customOrderPath(localDraft.id) : '/orders/custom-drafts/' + encodeURIComponent(localDraft.id)}>
+                {final ? 'Open packed custom order' : 'Open custom draft'}
+              </Link>
+              {!final && <button className="button" type="button" disabled={busy} onClick={() => finishOrder()}>Finish request</button>}
+            </div>
+            return <OrderSummary request={request} groups={groups} errors={statusWrite.errors} busy={busy}
+              saving={statusWrite.busy} onComplete={() => finishOrder()} draft={draft} onChange={setDraft}
+              staffImages={orderImages} fileError={fileError} onFiles={files => {
+                try { setStaffImages(artworkFiles(files, 5, ['image/jpeg', 'image/png', 'image/webp'])); setDraft(previous => ({ ...previous, useStaffArtwork: true })); setFileError('') }
+                catch (error) { setFileError(error.message) }
+              }} onSave={supplementDirty ? () => supplementWrite.run(saveSupplement, 'Request details saved.') : undefined} />
+          }}</ScreenState>
         </FormSection>}
       </div>
     </div>
     {zoom && <Modal title="Design preview" className="wide" onClose={() => setZoom(false)}>
       <button className="button small mb-2" type="button" onClick={() => setLarge(previous => !previous)}>{large ? 'Fit image' : 'Zoom in'}</button>
-      <div className="design-zoom"><ImagePreview src={design} fallback={seededCopy} alt={'Design for ' + request.id} className={large ? 'zoomed-design' : 'zoom-design'} /></div>
+      <div className="design-zoom"><ImagePreview src={design} alt={'Design for ' + request.id} className={large ? 'zoomed-design' : 'zoom-design'} /></div>
     </Modal>}
     {rejecting && <ConfirmDialog title="Reject this request?" label="Confirm rejection" busy={statusWrite.busy} form="reject-request-form"
       onCancel={() => { setRejecting(false); setReason('') }}>
@@ -217,5 +194,40 @@ function RequestView({ initial, groups, artwork, numbers, images }) {
       </form>
     </ConfirmDialog>}
     <UnsavedDialog blocker={guard.blocker} />
+  </>
+}
+
+function OrderSummary({ request, groups, errors, busy, saving, onComplete, draft, onChange, staffImages, onFiles, fileError, onSave }) {
+  const sources = staffImages.length ? staffImages : requestArtwork(request)
+  const base = customDraftFromRequest(request, {}, groups, requestArtwork(request))
+  const current = customDraftFromRequest(request, draft, groups, sources)
+  const baseErrors = customDraftProblems(base, groups)
+  const fields = Object.keys(baseErrors).filter(field => field !== 'artwork')
+  const problems = customDraftProblems(current, groups)
+  return <>
+    <p className="muted">Completion saves a custom draft in this browser.</p>
+    <dl className="detail-values mb-3">
+      <div><dt>Customer address</dt><dd>{current.address || 'Not received'}</dd></div>
+      <div><dt>Category</dt><dd>{groups.find(group => group.slug === current.category)?.name || 'Not received'}</dd></div>
+      <div><dt>Colour</dt><dd>{current.color || 'Not received'}</dd></div>
+      <div><dt>Size</dt><dd>{current.size || 'Not received'}</dd></div>
+      <div><dt>Print note</dt><dd>{current.note || 'Not received'}</dd></div>
+      <div><dt>Artwork files</dt><dd>{current.images.length}</dd></div>
+    </dl>
+    <fieldset className="form-grid" disabled={busy}>
+      <DraftFields draft={current} groups={groups} errors={errors} fields={fields}
+        change={(field, value) => onChange(previous => ({ ...previous, [field]: value }))} />
+      {(baseErrors.artwork || errors.artwork || draft.useStaffArtwork) && <FormField label="Customer artwork" required error={fileError || errors.artwork}>
+        <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={event => {
+          if (event.target.files.length) onFiles(Array.from(event.target.files))
+          event.target.value = ''
+        }} />
+      </FormField>}
+    </fieldset>
+    {Object.keys(problems).length > 0 && <ul className="mt-3 list-disc pl-5">{Object.values(problems).map(problem => <li key={problem}>{problem}</li>)}</ul>}
+    <div className="form-actions">{onSave && <button type="button" className="button" disabled={busy} onClick={onSave}>Save missing details</button>}
+      <button type="button" className="button primary" disabled={busy || Object.keys(problems).length > 0} onClick={onComplete}>
+      {saving ? 'Saving?' : request.status === 'COMPLETED' ? 'Save custom draft' : 'Mark completed'}
+    </button></div>
   </>
 }

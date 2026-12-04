@@ -9,26 +9,27 @@ import { orderArtworkUrl } from '../../services/operations.js'
 import { money } from '../../utils/money.js'
 
 export function orderItemDesign(item, product) {
-  return item.kind === 'custom' ? item.custom?.designId : item.designId || product?.designId
+  return item.kind === 'custom' ? undefined : item.designId || product?.designId
 }
 
 export default function OrderItems({ order, productsById, categoryNames, numbers }) {
+  const showDesignIds = order.items.some(item => item.kind !== 'custom')
   return <div className="table-scroll" tabIndex={0} role="region" aria-label="Order items">
     <table>
-      <thead><tr>{['Product', 'Category', 'Design ID', 'Colour', 'Size', 'Quantity', 'Unit price', 'Line total'].map(column =>
+      <thead><tr>{['Product', 'Category', ...(showDesignIds ? ['Design ID'] : []), 'Colour', 'Size', 'Quantity', 'Unit price', 'Line total'].map(column =>
         <th scope="col" key={column}>{column}</th>)}</tr></thead>
       <tbody>{order.items.map((item, index) => {
         const product = productsById[item.productId]
-        const name = item.productName || product?.name || item.productId
+        const name = item.productName || product?.name || (item.kind === 'custom' ? 'Custom print' : item.productId)
         const category = item.category || product?.category
         const path = '/products/' + encodeURIComponent(item.productId)
         return <tr key={index}>
           <td><Link className="table-link" to={path}>{name}</Link>
-            <small className="block"><Link className="text-link" to={path}>{item.productId}</Link>{item.sku && ' · ' + item.sku}</small>
+            {item.kind !== 'custom' && <small className="block"><Link className="text-link" to={path}>{item.productId}</Link>{item.sku && ' · ' + item.sku}</small>}
             {item.kind === 'custom' && <OrderArtwork orderId={order.orderId} index={index} custom={item.custom} />}
           </td>
           <td>{categoryNames[category] || category || '—'}</td>
-          <td><DesignReference id={orderItemDesign(item, product)} numbers={numbers} /></td>
+          {showDesignIds && <td><DesignReference id={orderItemDesign(item, product)} numbers={numbers} /></td>}
           <td>{item.color || '—'}</td><td>{item.size}</td><td>{item.qty}</td>
           <td>{money(item.price)}</td><td>{money(item.price * item.qty)}</td>
         </tr>

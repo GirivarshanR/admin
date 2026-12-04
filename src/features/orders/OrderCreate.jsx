@@ -1,28 +1,23 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import ArtworkGallery from '../../components/ArtworkGallery.jsx'
 import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
-import ImagePreview from '../../components/ImagePreview.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
 import Select from '../../components/Select.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { designs, orders, products } from '../../services/index.js'
-import { artworkFiles, saveArtwork } from '../../services/browserArtwork.js'
-import { orderArtworkUrl, uploadOrderArtwork } from '../../services/operations.js'
+import { orders, products } from '../../services/index.js'
 import { money } from '../../utils/money.js'
 import { localDate } from '../../utils/date.js'
-import { checkFields, makeId, SIZES } from '../../utils/validate.js'
+import { makeId, SIZES } from '../../utils/validate.js'
 import { productSkus, variantPrice } from '../../utils/variants.js'
 import { paymentMethods, sourceOptions } from './orderOptions.js'
 
 const options = (label, values = []) => [{ value: '', label }, ...values]
-const titleOf = { regular: 'Regular', custom: 'Custom print' }
 const blankItem = () => ({
   key: makeId('line'), kind: 'regular', productId: '', variantId: '', size: '',
-  qty: '1', price: '', designId: '', artworkId: '', artworkName: '', instructions: '', placement: '', images: []
+  qty: '1', price: ''
 })
 const start = () => ({
   requestKey: makeId('manual'), source: '', sourceDetail: '', customer: '', phone: '',
@@ -31,7 +26,7 @@ const start = () => ({
   discount: '0', shipping: '0', items: [blankItem()]
 })
 const paise = value => Math.round((Number(value) || 0) * 100)
-const load = () => Promise.all([products.list(), designs.list()])
+const load = products.list
 
 export default function OrderCreate() {
   const [params] = useSearchParams()
@@ -41,18 +36,16 @@ export default function OrderCreate() {
 
 function ManualOrder() {
   const query = useQuery(load)
-  return <ScreenState query={query}>{([catalogue, artwork]) => <OrderForm catalogue={catalogue} artwork={artwork} />}</ScreenState>
+  return <ScreenState query={query}>{catalogue => <OrderForm catalogue={catalogue} />}</ScreenState>
 }
 
-function OrderForm({ catalogue, artwork }) {
+function OrderForm({ catalogue }) {
   const navigate = useNavigate()
   const [initial] = useState(start)
   const [draft, setDraft] = useState(initial)
-  const created = useRef(null)
   const save = useMutation()
-  const upload = useMutation()
   const guard = useUnsaved(draft !== initial)
-  const disabled = save.busy || upload.busy || Boolean(created.current)
+  const disabled = save.busy
   const set = (field, value) => setDraft(previous => ({ ...previous, [field]: value }))
   const updateItem = (key, changes) => setDraft(previous => ({
     ...previous, items: previous.items.map(line => line.key === key ? { ...line, ...changes } : line)
@@ -77,30 +70,8 @@ function OrderForm({ catalogue, artwork }) {
   function submit(event) {
     event.preventDefault()
     const date = new Date(draft.placedAt)
-    save.run(async () => {
-      if (!created.current) {
-        checkFields(Object.fromEntries(draft.items.flatMap((item, index) => item.kind === 'custom' && !item.placement.trim()
-          ? [['items.' + index + '.placement', 'Enter a design placement.']] : [])))
-        const items = []
-        for (const { key, artworkName, images, placement, ...item } of draft.items) {
-          if (item.kind === 'custom') {
-            if (!item.designId && !item.artworkId && images.length) {
-              const primary = await uploadOrderArtwork(images[0].file)
-              item.artworkId = primary.id
-              updateItem(key, { artworkId: primary.id, artworkName: primary.name })
-            }
-            item.instructions = ['Placement: ' + placement.trim(), item.instructions.trim()].filter(Boolean).join('\n')
-          }
-          items.push(item)
-        }
-        created.current = await orders.create({ ...draft, items, placedAt: Number.isNaN(date.getTime()) ? '' : date.toISOString() })
-      }
-      for (const [index, item] of draft.items.entries()) {
-        const extras = item.designId ? item.images : item.images.slice(1)
-        if (item.kind === 'custom' && extras.length) await saveArtwork('order:' + created.current.orderId + ':' + index, extras)
-      }
-      return created.current
-    }, 'Order created.', order => {
+    save.run(() => orders.create({ ...draft, items: draft.items.map(({ key, ...item }) => item),
+      placedAt: Number.isNaN(date.getTime()) ? '' : date.toISOString() }), 'Order created.', order => {
       guard.allow()
       navigate('/orders/' + order.orderId, { replace: true })
     })
@@ -108,6 +79,7 @@ function OrderForm({ catalogue, artwork }) {
 
   return <>
     <form className="grid gap-4" onSubmit={submit} noValidate>
+      <div><Link className="button" to="/orders/custom-drafts/new">New custom draft</Link></div>
       <fieldset className="grid gap-4" disabled={disabled}>
         <FormSection title="Customer and order">
           <div className="form-grid">
@@ -136,9 +108,7 @@ function OrderForm({ catalogue, artwork }) {
           onClick={() => setDraft(previous => ({ ...previous, items: [...previous.items, blankItem()] }))}><Plus size={16} /> Add item</button>}>
           {save.errors.items && <p className="field-error" role="alert">{save.errors.items}</p>}
           <div className="grid gap-3">{draft.items.map((line, index) => <OrderItem key={line.key} line={line} index={index}
-            catalogue={catalogue} artwork={artwork} errors={save.errors} update={changes => updateItem(line.key, changes)}
-            addImages={files => upload.run(() => artworkFiles(files, 5, ['image/png', 'image/jpeg', 'image/webp']), 'Artwork added.', images =>
-              updateItem(line.key, { images: [...line.images, ...images] }))}
+            catalogue={catalogue} errors={save.errors} update={changes => updateItem(line.key, changes)}
             remove={draft.items.length === 1 ? null : () =>
               setDraft(previous => ({ ...previous, items: previous.items.filter(item => item.key !== line.key) }))} />)}</div>
         </FormSection>
@@ -157,14 +127,14 @@ function OrderForm({ catalogue, artwork }) {
       </fieldset>
       <div className="form-actions">
         <Link to="/orders" className="button">Cancel</Link>
-        <button className="button primary" type="submit" disabled={save.busy || upload.busy}>{save.busy ? 'Saving…' : created.current ? 'Finish saving order' : 'Create order'}</button>
+        <button className="button primary" type="submit" disabled={save.busy}>{save.busy ? 'Saving…' : 'Create order'}</button>
       </div>
     </form>
     <UnsavedDialog blocker={guard.blocker} />
   </>
 }
 
-function OrderItem({ line, index, catalogue, artwork, errors, update, addImages, remove }) {
+function OrderItem({ line, index, catalogue, errors, update, remove }) {
   const [search, setSearch] = useState('')
   const product = catalogue.find(item => item.id === line.productId)
   const variant = product?.variants.find(item => item.id === line.variantId)
@@ -181,7 +151,6 @@ function OrderItem({ line, index, catalogue, artwork, errors, update, addImages,
     const next = product?.variants.find(item => item.id === id)
     update({ variantId: id, size: '', price: next ? String(variantPrice(product, next)) : '' })
   }
-  const design = artwork.find(item => item.id === line.designId)
   const matching = catalogue.filter(item => item.id === line.productId || [item.name, item.id, ...productSkus(item)].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
 
   return <article className="grid gap-3 border border-border p-3" aria-label={'Item ' + (index + 1)}>
@@ -190,7 +159,6 @@ function OrderItem({ line, index, catalogue, artwork, errors, update, addImages,
       {remove && <button className="icon-button" type="button" aria-label={'Remove item ' + (index + 1)} onClick={remove}><X size={16} /></button>}
     </div>
     <div className="form-grid">
-      {select('kind', 'Item type', Object.entries(titleOf).map(([value, label]) => ({ value, label })), kind => update({ kind }))}
       <FormField label="Search products" hint="Search by name, product ID, or SKU.">
         <input type="search" value={search} onChange={event => setSearch(event.target.value)} />
       </FormField>
@@ -206,28 +174,5 @@ function OrderItem({ line, index, catalogue, artwork, errors, update, addImages,
         <input type="number" min="0" step=".01" value={line.price} onChange={event => update({ price: event.target.value })} />
       </FormField>
     </div>
-    {line.kind === 'custom' && <div className="grid gap-3">
-      {select('designId', 'Saved design', options('Choose a design', artwork.map(row => ({ value: row.id, label: row.name }))), designId =>
-        update(designId ? { designId, artworkId: '', artworkName: '' } : { designId }), false)}
-      <FormField label="Design placement" required error={fieldError('placement')}>
-        <input value={line.placement} onChange={event => update({ placement: event.target.value })} placeholder="For example, front chest or back" />
-      </FormField>
-      <FormField label="Upload customer artwork" error={fieldError('artwork')} hint="JPG, PNG, or WEBP up to 5 MB each. Additional files stay in this browser.">
-        <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={event => {
-          if (event.target.files.length) addImages(Array.from(event.target.files))
-          event.target.value = ''
-        }} />
-      </FormField>
-      {line.images.length > 0 && <ArtworkGallery images={line.images} onRemove={index => update({
-        images: line.images.filter((_, position) => position !== index), ...(!index && !line.designId && { artworkId: '', artworkName: '' })
-      })} />}
-      {(line.artworkId || design) && <div className="flex items-center gap-2">
-        <ImagePreview src={line.artworkId ? orderArtworkUrl(line.artworkId) : design.imageUrl} alt="Print artwork" />
-        <span className="break-words">{line.artworkName || design?.name}</span>
-      </div>}
-      <FormField label="Print instructions" error={fieldError('instructions')}>
-        <textarea value={line.instructions} maxLength={2000} onChange={event => update({ instructions: event.target.value })} />
-      </FormField>
-    </div>}
   </article>
 }

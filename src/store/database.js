@@ -18,10 +18,14 @@ export const database = createStore(persist(set => ({
   commit: data => set({ data })
 }), {
   name: databaseKey,
-  version: 12,
+  version: 13,
   migrate: (saved, version) => {
-    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(version) || !saved?.data) return { data: createSeed() }
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(version) || !saved?.data) return { data: createSeed() }
     const data = saved.data
+    const requests = data['custom-requests'] ??= []
+    const existingRequests = new Set(requests.map(request => request.id))
+    requests.push(...createSeed()['custom-requests'].filter(request => ['CR7', 'CR8'].includes(request.id) && !existingRequests.has(request.id)))
+    if (version === 12) return { data }
     data.returns ??= []
     delete data.banners
     if (data.content) {

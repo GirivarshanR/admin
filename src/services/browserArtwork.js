@@ -1,19 +1,22 @@
 function openArtwork() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('dripp-admin-artwork', 1)
-    request.onupgradeneeded = () => request.result.createObjectStore('images')
+    const request = indexedDB.open('dripp-admin-artwork', 2)
+    request.onupgradeneeded = event => {
+      if (event.oldVersion < 1) request.result.createObjectStore('images')
+      request.result.createObjectStore('custom-order-drafts')
+    }
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
   })
 }
 
-async function transaction(mode, action) {
+export async function artworkTransaction(mode, action, collection = 'images') {
   let database
   try {
     database = await openArtwork()
     return await new Promise((resolve, reject) => {
-      const transaction = database.transaction('images', mode)
-      const request = action(transaction.objectStore('images'))
+      const transaction = database.transaction(collection, mode)
+      const request = action(transaction.objectStore(collection))
       transaction.oncomplete = () => resolve(request.result)
       transaction.onabort = () => reject(transaction.error)
       transaction.onerror = () => reject(transaction.error)
@@ -26,11 +29,11 @@ async function transaction(mode, action) {
 }
 
 export async function readArtwork(key) {
-  return (await transaction('readonly', store => store.get(key))) ?? []
+  return (await artworkTransaction('readonly', store => store.get(key))) ?? []
 }
 
 export function saveArtwork(key, images) {
-  return transaction('readwrite', store => store.put(images, key))
+  return artworkTransaction('readwrite', store => store.put(images, key))
 }
 
 export function artworkFiles(files, maxSize = 5, formats = ['image/png', 'image/jpeg']) {

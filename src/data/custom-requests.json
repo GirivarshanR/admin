@@ -102,5 +102,38 @@
     "status": "REJECTED",
     "rejectReason": "Customer withdrew the request.",
     "createdAt": "2026-11-26T11:20:00+05:30"
+  },
+  {
+    "id": "CR7",
+    "name": "Demo Pickup Customer",
+    "phone": "9000000007",
+    "category": "regular-fit",
+    "productId": "p1",
+    "color": "Black",
+    "size": "M",
+    "qty": 2,
+    "fulfilment": "pickup",
+    "address": "Demo pickup customer address, Bengaluru",
+    "placement": "Front chest",
+    "images": [{ "url": "/designs/CR1.png", "name": "demo-front.png" }],
+    "notes": [],
+    "quote": 1000,
+    "status": "PRINTING",
+    "rejectReason": "",
+    "createdAt": "2026-12-04T09:00:00+05:30"
+  },
+  {
+    "id": "CR8",
+    "name": "Demo Delivery Customer",
+    "phone": "9000000008",
+    "category": "regular-fit",
+    "size": "M",
+    "qty": 1,
+    "fulfilment": "delivery",
+    "notes": [],
+    "quote": 650,
+    "status": "PRINTING",
+    "rejectReason": "",
+    "createdAt": "2026-12-04T09:15:00+05:30"
   }
 ]
