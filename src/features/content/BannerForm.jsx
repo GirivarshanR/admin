@@ -18,8 +18,8 @@ export default function BannerForm({ banner, errors, disabled, onChange, onSave,
     try { await onSave(banner) } finally { setSaving(false) }
   }
 
-  return <article className="border border-border">
-    <div className="flex items-center justify-between gap-3 px-3 py-2 bg-surface border-b border-border">
+  return <article className="rounded-lg border border-border">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-border bg-surface px-4 py-2">
       <h3>{banner.title || 'New hero banner'}</h3>
       <button className="icon-button subtle" type="button" disabled={disabled || saving}
         aria-label={(banner._id ? 'Delete ' : 'Discard ') + (banner.title || 'new hero banner')} onClick={onDelete}>

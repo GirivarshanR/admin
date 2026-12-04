@@ -9,7 +9,7 @@ export default function CatalogueImages({ records, value, onChange, errors, disa
   return <fieldset className="grid gap-3" disabled={disabled}>
     {[...records].sort((a, b) => a.order - b.order).map(record => {
       const image = value[record.slug]
-      return <article className="grid gap-3 border border-border p-3" key={record.slug}>
+      return <article className="grid gap-4 rounded-lg border border-border p-4" key={record.slug}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3>{record.name}</h3>
           <StatusBadge status={record.status} />

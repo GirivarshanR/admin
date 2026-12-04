@@ -16,7 +16,7 @@ export default function ProductGallery({ images, onChange, error, emptyText, add
     {error && <p className="field-error" role="alert">{error}</p>}
     {images.map((image, index) => {
       const label = index === 0 ? 'Main image' : 'Image ' + (index + 1)
-      return <div key={image.slot} className="border border-border p-3">
+      return <div key={image.slot} className="rounded-lg border border-border p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
           <h3>{label}</h3>
           <button type="button" className="icon-button" aria-label={'Remove image ' + (index + 1)}

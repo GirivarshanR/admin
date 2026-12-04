@@ -73,7 +73,7 @@ function ContentEditor({ contentKey, label, value, mediaKind, records, onSaved }
   }
 
   return <>
-    {mediaKind && <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-white p-3">
+    {mediaKind && <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-(--panel) p-4">
       <p className="muted">Save your edits, then place the exported file in <code className="break-all">storefront/src/data/</code> and rebuild the storefront.</p>
       <button className="button" type="button" disabled={dirty || mutation.busy || publishing.busy}
         onClick={() => publishing.run(async () => downloadJson(await exportStorefrontCatalogue(), 'storefront-catalogue.json'), 'Storefront catalogue exported.')}>

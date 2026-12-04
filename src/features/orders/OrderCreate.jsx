@@ -153,7 +153,7 @@ function OrderItem({ line, index, catalogue, errors, update, remove }) {
   }
   const matching = catalogue.filter(item => item.id === line.productId || [item.name, item.id, ...productSkus(item)].join(' ').toLowerCase().includes(search.trim().toLowerCase()))
 
-  return <article className="grid gap-3 border border-border p-3" aria-label={'Item ' + (index + 1)}>
+  return <article className="grid gap-4 rounded-lg border border-border p-4" aria-label={'Item ' + (index + 1)}>
     <div className="flex items-center justify-between gap-2">
       <h3>Item {index + 1}</h3>
       {remove && <button className="icon-button" type="button" aria-label={'Remove item ' + (index + 1)} onClick={remove}><X size={16} /></button>}

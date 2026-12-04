@@ -11,13 +11,17 @@ import { localDate } from '../../utils/date.js'
 import { downloadJson } from '../../utils/downloadJson.js'
 import { workspaceStatus } from '../../services/operations.js'
 import WorkspaceImport from './WorkspaceImport.jsx'
+import AppearanceSettings from './AppearanceSettings.jsx'
 
 export default function Settings() {
   const workspace = useQuery(workspaceStatus)
-  return <ScreenState query={workspace}>{status => status.ready
-    ? <SharedSettings />
-    : <WorkspaceImport onRefresh={workspace.retry} />
-  }</ScreenState>
+  return <div className="grid gap-4">
+    <AppearanceSettings />
+    <ScreenState query={workspace}>{status => status.ready
+      ? <SharedSettings />
+      : <WorkspaceImport onRefresh={workspace.retry} />
+    }</ScreenState>
+  </div>
 }
 
 function SharedSettings() {
