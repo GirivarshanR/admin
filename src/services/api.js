@@ -1,4 +1,5 @@
 import { FieldError } from '../utils/validate.js'
+import { cataloguePreviewUrl } from '../utils/catalogueImages.js'
 
 export const API_URL = import.meta.env?.VITE_API_URL ?? 'http://localhost:4000'
 const sessionEvents = new EventTarget()
@@ -34,6 +35,8 @@ export async function apiRequest(path, options = {}) {
 
 export const apiGet = path => apiRequest(path)
 export const apiPost = (path, data) => apiRequest(path, { method: 'POST', body: JSON.stringify(data) })
+export const apiPut = (path, data) => apiRequest(path, { method: 'PUT', body: JSON.stringify(data) })
+export const apiDelete = path => apiRequest(path, { method: 'DELETE' })
 
 export async function apiUpload(path, file) {
   const formData = new FormData()
@@ -42,7 +45,9 @@ export async function apiUpload(path, file) {
   return parseResponse(response)
 }
 
+// Uploaded files are served by the backend, while seeded /images/... paths are
+// storefront assets the admin mirrors under its own /demo/ folder for preview.
 export function resolveAssetUrl(url) {
-  if (!url || /^(https?:)?\/\//i.test(url)) return url
-  return API_URL + url
+  if (!url) return url
+  return url.startsWith('/uploads/') ? API_URL + url : cataloguePreviewUrl(url)
 }

@@ -6,7 +6,7 @@ import Toggle from '../../components/Toggle.jsx'
 import { useAdminLayout } from '../../layouts/AdminLayout.jsx'
 import { useQuery } from '../../components/useScreen.js'
 import { categories, categoryContent } from '../../services/index.js'
-import CategoryImageUpload from './CategoryImageUpload.jsx'
+import UploadImageField from '../../components/UploadImageField.jsx'
 
 const load = () => Promise.all([categories.list(), categoryContent.list()])
 
@@ -81,7 +81,7 @@ function CategoryContentRow({ row, errors, onSave }) {
 
   return <div className="grid gap-2 flex-1 min-w-0 py-2">
     <p className="font-bold">{row.name}</p>
-    <CategoryImageUpload value={draft.imageUrl} error={errors.imageUrl} onChange={imageUrl => setDraft(previous => ({ ...previous, imageUrl }))} />
+    <UploadImageField value={draft.imageUrl} error={errors.imageUrl} onChange={imageUrl => setDraft(previous => ({ ...previous, imageUrl }))} />
     <Toggle label="Active" checked={draft.active} onChange={active => setDraft(previous => ({ ...previous, active }))} />
     <button className="button small justify-self-start" type="button" disabled={saving || !dirty} onClick={save}>
       {saving ? 'Saving…' : 'Save'}
