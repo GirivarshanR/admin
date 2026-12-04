@@ -8,7 +8,7 @@ import Select from '../../components/Select.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
 import { artworkFiles } from '../../services/browserArtwork.js'
-import { customOrderPath, getCustomDraft, isPackedCustomOrder, listCustomOrderRecords, saveCustomDraft } from '../../services/customDrafts.js'
+import { customOrderPath, getCustomDraft, isCompletedCustomOrder, listCustomOrderRecords, saveCustomDraft } from '../../services/customDrafts.js'
 import { categories } from '../../services/index.js'
 import { SIZES } from '../../utils/validate.js'
 
@@ -31,12 +31,12 @@ export function CustomDraftEditor() {
   const { id } = useParams()
   const load = useCallback(async () => {
     const draft = id ? await getCustomDraft(id) : blank
-    const packed = await isPackedCustomOrder(draft)
-    return { draft, packed, groups: draft && !packed ? await categories.list() : [] }
+    const completed = await isCompletedCustomOrder(draft)
+    return { draft, completed, groups: draft && !completed ? await categories.list() : [] }
   }, [id])
   const query = useQuery(load)
-  return <ScreenState query={query}>{({ draft, packed, groups }) => draft
-    ? packed ? <Navigate replace to={customOrderPath(draft.id)} /> : <Editor key={id ?? 'new'} initial={draft} groups={groups} />
+  return <ScreenState query={query}>{({ draft, completed, groups }) => draft
+    ? completed ? <Navigate replace to={customOrderPath(draft.id)} /> : <Editor key={id ?? 'new'} initial={draft} groups={groups} />
     : <NotFound title="Draft not found in this browser" back="/orders/custom-drafts" label="Back to custom drafts" />}</ScreenState>
 }
 

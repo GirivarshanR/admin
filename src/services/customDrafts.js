@@ -12,16 +12,41 @@ export async function listCustomOrderRecords() {
   const [records, requests] = await Promise.all([listCustomDrafts(), customRequests.list()])
   const completed = new Set(requests.filter(request => request.status === 'COMPLETED').map(request => request.id))
   const drafts = []
-  const packed = []
+  const completedOrders = []
   for (const record of records) {
-    if (completed.has(record.requestId)) packed.push(record)
+    if (completed.has(record.requestId)) completedOrders.push(record)
     else drafts.push(record)
   }
-  return { drafts, packed }
+  return { drafts, completedOrders }
 }
 
-export async function isPackedCustomOrder(record) {
+export async function isCompletedCustomOrder(record) {
   return Boolean(record?.requestId && (await customRequests.get(record.requestId))?.status === 'COMPLETED')
+}
+
+export async function updateCompletedCustomOrder(id, update) {
+  if (!await isCompletedCustomOrder(await getCustomDraft(id))) throw new Error('Custom order not found.')
+  let failure
+  let result
+  try {
+    await artworkTransaction('readwrite', entries => {
+      const request = entries.get(id)
+      request.onsuccess = () => {
+        try {
+          if (!request.result) throw new Error('Custom order not found.')
+          result = update(request.result)
+          entries.put(request.result, id)
+        } catch (error) {
+          failure = error
+          entries.transaction.abort()
+        }
+      }
+      return request
+    }, store)
+  } catch (error) {
+    throw failure ?? error
+  }
+  return result
 }
 
 export function customDraftProblems(draft, categories) {
@@ -36,6 +61,9 @@ export function customDraftProblems(draft, categories) {
 }
 
 export async function saveCustomDraft(draft, categories) {
+  if (draft.id && await isCompletedCustomOrder(await getCustomDraft(draft.id))) {
+    throw new Error('This draft has already moved to Orders.')
+  }
   checkFields(customDraftProblems(draft, categories))
   const saved = { ...draft, id: draft.id || makeId('draft'), address: clean(draft.address), color: clean(draft.color),
     note: clean(draft.note), updatedAt: new Date().toISOString() }

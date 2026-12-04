@@ -23,6 +23,7 @@ export function orderStatusLabel(order, status = order.status) {
   return status
 }
 export function adminOrderStatus(order) {
+  if (order.local && order.deliveryMode === 'self') return order.status === 'SHIPPED' ? 'Out for delivery' : 'Self-delivered'
   const delivery = order.status === 'PACKED' && order.fulfilment !== 'pickup' && readAdminDetail('delivery:' + order.orderId)
   if (delivery?.deliveredAt) return 'Self-delivered'
   if (delivery?.outAt) return 'Out for delivery'

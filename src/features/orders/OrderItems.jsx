@@ -24,14 +24,18 @@ export default function OrderItems({ order, productsById, categoryNames, numbers
         const category = item.category || product?.category
         const path = '/products/' + encodeURIComponent(item.productId)
         return <tr key={index}>
-          <td><Link className="table-link" to={path}>{name}</Link>
+          <td>{order.local ? <strong>{name}</strong> : <Link className="table-link" to={path}>{name}</Link>}
             {item.kind !== 'custom' && <small className="block"><Link className="text-link" to={path}>{item.productId}</Link>{item.sku && ' · ' + item.sku}</small>}
-            {item.kind === 'custom' && <OrderArtwork orderId={order.orderId} index={index} custom={item.custom} />}
+            {order.local ? <div className="mt-2 whitespace-normal">
+              <p className="mb-2 whitespace-pre-wrap break-words">{item.custom.instructions}</p>
+              <ArtworkGallery images={item.custom.images} />
+            </div> : item.kind === 'custom' && <OrderArtwork orderId={order.orderId} index={index} custom={item.custom} />}
           </td>
           <td>{categoryNames[category] || category || '—'}</td>
           {showDesignIds && <td><DesignReference id={orderItemDesign(item, product)} numbers={numbers} /></td>}
           <td>{item.color || '—'}</td><td>{item.size}</td><td>{item.qty}</td>
-          <td>{money(item.price)}</td><td>{money(item.price * item.qty)}</td>
+          <td>{item.price == null ? '—' : money(item.price)}</td>
+          <td>{item.price == null ? '—' : money(item.lineTotal ?? item.price * item.qty)}</td>
         </tr>
       })}</tbody>
     </table>

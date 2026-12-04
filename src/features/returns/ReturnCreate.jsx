@@ -7,6 +7,7 @@ import Select from '../../components/Select.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
 import { returns } from '../../services/index.js'
+import { customReturnPath, customReturns } from '../../services/customReturns.js'
 
 export function itemVariant(item) {
   return [item.color, 'Size ' + item.size, item.sku].filter(Boolean).join(' · ')
@@ -14,34 +15,45 @@ export function itemVariant(item) {
 
 export default function ReturnCreate() {
   const [params, setParams] = useSearchParams()
+  const customId = params.get('custom') ?? ''
   const orderId = params.get('order') ?? ''
+  const selectedValue = customId ? 'custom=' + customId : orderId ? 'order=' + orderId : ''
   const load = useCallback(() => Promise.all([
-    returns.eligibleOrders(), orderId ? returns.options(orderId) : Promise.resolve(null)
-  ]), [orderId])
+    returns.eligibleOrders(), customReturns.eligibleOrders(),
+    customId ? customReturns.options(customId) : orderId ? returns.options(orderId) : null
+  ]), [customId, orderId])
   const query = useQuery(load)
 
-  return <ScreenState query={query}>{([orders, selected]) => {
-    const options = orders.map(order => ({ value: order.orderId, label: order.orderId + ' · ' + order.customer }))
-    if (orderId && !options.some(option => option.value === orderId)) options.push({ value: orderId, label: orderId })
+  return <ScreenState query={query}>{([orders, customOrders, selected]) => {
+    const options = [...orders, ...customOrders].map(order => ({
+      value: (order.local ? 'custom=' : 'order=') + order.orderId,
+      label: order.orderId + ' · ' + order.customer + (order.local ? ' (this browser only)' : '')
+    }))
+    if (selectedValue && !options.some(option => option.value === selectedValue)) {
+      options.push({ value: selectedValue, label: customId || orderId })
+    }
     const items = selected?.order.status === 'DELIVERED' ? selected.availableItems.filter(item => item.availableQty > 0) : []
 
     return <div className="grid gap-4">
       <FormSection title="Delivered order">
         <FormField label="Order" required>
-          <Select value={orderId} options={[{ value: '', label: 'Choose an order' }, ...options]}
-            onChange={event => setParams(event.target.value ? { order: event.target.value } : {})} />
+          <Select value={selectedValue} options={[{ value: '', label: 'Choose an order' }, ...options]}
+            onChange={event => {
+              const [key, ...value] = event.target.value.split('=')
+              setParams(key ? { [key]: value.join('=') } : {})
+            }} />
         </FormField>
       </FormSection>
-      {items.length ? <RequestForm key={orderId} orderId={orderId} items={items} /> : <div className="card">
-        <EmptyState title={orderId ? 'No items available to return' : orders.length ? 'Choose a delivered order' : 'No eligible orders'}>
-          {orderId ? 'Choose a delivered order with items available for return.' : 'Available quantities appear here when you select an order.'}
+      {items.length ? <RequestForm key={selectedValue} orderId={customId || orderId} local={Boolean(customId)} items={items} /> : <div className="card">
+        <EmptyState title={selectedValue ? 'No items available to return' : options.length ? 'Choose a delivered order' : 'No eligible orders'}>
+          {selectedValue ? 'Choose a delivered order with items available for return.' : 'Available quantities appear here when you select an order.'}
         </EmptyState>
       </div>}
     </div>
   }}</ScreenState>
 }
 
-function RequestForm({ orderId, items }) {
+function RequestForm({ orderId, items, local }) {
   const [quantities, setQuantities] = useState({})
   const [reason, setReason] = useState('')
   const mutation = useMutation()
@@ -51,9 +63,9 @@ function RequestForm({ orderId, items }) {
   return <>
     <form noValidate onSubmit={event => {
       event.preventDefault()
-      mutation.run(() => returns.create({ orderId, reason, quantities }), 'Return created.', record => {
+      mutation.run(() => (local ? customReturns : returns).create({ orderId, reason, quantities }), 'Return created.', record => {
         guard.allow()
-        navigate('/returns/' + record.id)
+        navigate(local ? customReturnPath(record.id) : '/returns/' + record.id)
       })
     }}>
       <FormSection title="Items to return">

@@ -8,6 +8,8 @@ import { useQuery, useUrlFilters } from '../../components/useScreen.js'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
 import { categories, isOpenReturn, orders, products, returns, RETURN_STATUSES } from '../../services/index.js'
 import { loadDesignNumbers } from '../../services/adminDetails.js'
+import { customOrderPath } from '../../services/customDrafts.js'
+import { customReturnPath, customReturns } from '../../services/customReturns.js'
 import { orderItemDesign } from '../orders/OrderItems.jsx'
 import { displayDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
@@ -29,9 +31,10 @@ const statusOptions = [
 
 const columns = [
   { key: 'id', label: 'Return ID', sort: row => row.id,
-    render: row => <Link className="table-link" to={'/returns/' + row.id}>{row.id}</Link> },
+    render: row => <><Link className="table-link" to={row.local ? customReturnPath(row.id) : '/returns/' + row.id}>{row.id}</Link>
+      {row.local && <small className="block muted">This browser only</small>}</> },
   { key: 'orderId', label: 'Order', sort: row => row.orderId,
-    render: row => <Link className="table-link" to={'/orders/' + row.orderId}>{row.orderId}</Link> },
+    render: row => <Link className="table-link" to={row.local ? customOrderPath(row.orderId) : '/orders/' + row.orderId}>{row.orderId}</Link> },
   { key: 'customer', label: 'Customer', sort: row => row.customer },
   { key: 'createdAt', label: 'Requested', sort: row => Date.parse(row.createdAt), render: row => displayDate(row.createdAt) },
   { key: 'status', label: 'Status', sort: row => row.status, render: row => <StatusBadge status={row.status} /> },
@@ -39,7 +42,7 @@ const columns = [
     render: row => row.refund ? money(row.refund.amountPaise / 100) : '—' }
 ]
 
-const load = () => Promise.all([returns.list(), products.list(), categories.list(), orders.list(), loadDesignNumbers()])
+const load = () => Promise.all([returns.list(), products.list(), categories.list(), orders.list(), loadDesignNumbers(), customReturns.list()])
 
 export default function ReturnList() {
   const query = useQuery(load)
@@ -49,7 +52,8 @@ export default function ReturnList() {
   return <>
     <PageAction><Link className="button primary" to="/returns/new"><Plus size={16} /> New return</Link></PageAction>
     <div className="section-intro"><p>Track returned items, restock them on receipt, and record demo refunds.</p></div>
-    <ScreenState query={query}>{([records, catalogue, groups, allOrders, numbers]) => {
+    <ScreenState query={query}>{([shared, catalogue, groups, allOrders, numbers, local]) => {
+      const records = [...shared, ...local]
       const byId = Object.fromEntries(catalogue.map(product => [product.id, product]))
       const orderById = Object.fromEntries(allOrders.map(order => [order.orderId, order]))
       const categoryNames = Object.fromEntries(groups.map(group => [group.slug, group.name]))
@@ -58,7 +62,7 @@ export default function ReturnList() {
         { key: 'product', label: 'Product', render: row => displayValues(row, item => item.name) },
         { key: 'sku', label: 'SKU', render: row => displayValues(row, item => item.sku) },
         { key: 'category', label: 'Category', render: row => displayValues(row, item => {
-          const category = orderById[row.orderId]?.items[item.lineIndex]?.category || byId[item.productId]?.category
+          const category = item.category || orderById[row.orderId]?.items[item.lineIndex]?.category || byId[item.productId]?.category
           return categoryNames[category] || category
         }) },
         { key: 'designId', label: 'Design ID', render: row => {

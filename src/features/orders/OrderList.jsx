@@ -8,6 +8,7 @@ import { useQuery, useUrlFilters } from '../../components/useScreen.js'
 import { canCancel, orders, products, ORDER_FLOW } from '../../services/index.js'
 import { loadDesignNumbers, orderRequestId } from '../../services/adminDetails.js'
 import { customOrderPath, listCustomOrderRecords } from '../../services/customDrafts.js'
+import { asCustomOrder } from '../../services/customOrders.js'
 import { displayDate, localDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
@@ -33,7 +34,7 @@ const sortOptions = [
 
 const load = () => Promise.all([orders.list(), products.list(), loadDesignNumbers(), listCustomOrderRecords()])
 const requestId = row => row.requestId || orderRequestId(row)
-const statusLabel = row => row.local ? 'Packed' : adminOrderStatus(row)
+const statusLabel = adminOrderStatus
 const sourceLabel = row => row.local ? 'Custom request' : orderSource(row)
 
 export default function OrderList() {
@@ -44,14 +45,11 @@ export default function OrderList() {
   const from = filters.get('from')
   const to = filters.get('to')
   const excludeCancelled = filters.get('sales') === '1'
-  return <ScreenState query={query}>{([all, catalogue, numbers, { packed }]) => {
+  return <ScreenState query={query}>{([all, catalogue, numbers, { completedOrders }]) => {
     const byId = Object.fromEntries(catalogue.map(product => [product.id, product]))
     const designIds = order => [...new Set(order.items.map(item => orderItemDesign(item, byId[item.productId])).filter(Boolean))]
     const sharedRequests = new Set(all.map(orderRequestId).filter(Boolean))
-    const local = packed.filter(draft => !sharedRequests.has(draft.requestId)).map(draft => ({
-      ...draft, local: true, orderId: draft.id, status: 'PACKED', placedAt: draft.updatedAt,
-      total: draft.quote ?? null, items: [{ qty: Number(draft.qty) || 0 }]
-    }))
+    const local = completedOrders.filter(draft => !sharedRequests.has(draft.requestId)).map(asCustomOrder)
     const rows = [...all, ...local].filter(order => {
       const date = localDate(order.placedAt)
       return (!from || date >= from) && (!to || date <= to)

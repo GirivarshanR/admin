@@ -54,6 +54,7 @@ const cmsRoutes = [
     { path: 'orders/:id', handle: { title: 'Order details', parent: { label: 'Orders', path: '/orders' } }, element: <OrderDetail /> },
     { path: 'returns', handle: { title: 'Returns & Refunds' }, element: <ReturnList /> },
     { path: 'returns/new', handle: { title: 'New return', parent: returnsParent }, element: <ReturnCreate /> },
+    { path: 'returns/custom/:id', handle: { title: 'Return details', parent: returnsParent }, element: <ReturnDetail local /> },
     { path: 'returns/:id', handle: { title: 'Return details', parent: returnsParent }, element: <ReturnDetail /> },
     { path: 'custom-requests', handle: { title: 'Custom requests' }, element: <CustomRequestList /> },
     { path: 'custom-requests/:id', handle: { title: 'Request details', parent: { label: 'Custom requests', path: '/custom-requests' } }, element: <CustomRequestDetail /> },
