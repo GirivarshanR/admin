@@ -19,8 +19,8 @@ export default function PageEditor({ value, onChange, errors }) {
       </FormField>
       {Object.keys(errors).some(key => key !== page.slug + '.title') && <p className="field-error">Check the titles on the other edited pages.</p>}
     </div>
-    <div className="border border-border bg-surface p-4 self-start">
-      <p className="muted text-xs font-bold uppercase mb-3">Page preview</p>
+    <div className="store-page-preview self-start rounded-lg border p-4">
+      <p className="muted mb-2 text-xs font-semibold">Page preview</p>
       <h3 className="mb-2">{page.title || page.slug}</h3>
       <p className="whitespace-pre-wrap break-words">{page.body}</p>
     </div>

@@ -38,8 +38,8 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
         const suggestion = variant.sku ? '' : suggestVariantSku(baseSku, variant.color, index === 0, reserved)
         if (suggestion) reserved.add(suggestion)
         const image = variantImage(draft, variant)
-        return <fieldset key={variant.id} className="grid min-w-0 gap-4 border border-border p-3">
-          <legend className="px-2 font-bold">{title}</legend>
+        return <fieldset key={variant.id} className="grid min-w-0 gap-4 rounded-lg border border-border p-4">
+          <legend className="px-2 font-semibold">{title}</legend>
           <div className="flex flex-wrap justify-end gap-1">
             <button className="icon-button" type="button" disabled={index === 0} aria-label={'Move ' + title + ' up'}
               onClick={() => move(index, -1)}><ArrowUp size={15} /></button>

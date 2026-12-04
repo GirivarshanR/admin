@@ -4,7 +4,7 @@ import { displayDate } from '../../utils/date.js'
 export default function AdjustmentHistory({ rows, products }) {
   const names = Object.fromEntries(products.map(product => [product.id, product.name]))
   return <section className="grid gap-3" aria-labelledby="adjustment-history">
-    <h2 id="adjustment-history" className="uppercase">Adjustment history</h2>
+    <h2 id="adjustment-history">Adjustment history</h2>
     <DataTable label="Adjustment history" showSearch={false}
       rows={[...rows].reverse().sort((a, b) => Date.parse(b.at) - Date.parse(a.at))}
       getId={row => row.id} emptyTitle="No stock adjustments" emptyText="Stock changes will appear here."

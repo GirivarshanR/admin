@@ -17,7 +17,7 @@ export function CustomDrafts() {
   return <FormSection title="Custom drafts" action={<Link className="button primary" to="/orders/custom-drafts/new">New custom draft</Link>}>
     <p className="muted mb-3">Drafts are saved in this browser and do not reserve stock.</p>
     <ScreenState query={query}>{({ drafts }) => drafts.length ? <ul className="grid gap-2">
-      {[...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(row => <li key={row.id} className="border border-border p-3">
+      {[...drafts].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).map(row => <li key={row.id} className="rounded-lg border border-border p-4">
         <Link className="table-link" to={'/orders/custom-drafts/' + encodeURIComponent(row.id)}>{row.customer || 'Custom print'}</Link>
         <p className="muted">{row.color} · {row.size} · {row.id}</p>
       </li>)}

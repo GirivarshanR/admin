@@ -5,7 +5,7 @@ export default function ArtworkGallery({ images, onRemove, disabled }) {
   if (!images.length) return <p className="muted">No images available.</p>
 
   return <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
-    {images.map((image, index) => <li className="grid content-start gap-2 border border-border p-2" key={index}>
+    {images.map((image, index) => <li className="grid content-start gap-2 rounded-lg border border-border p-2" key={index}>
       <ArtworkImage image={image} />
       {onRemove && <button type="button" className="button small" disabled={disabled}
         onClick={() => onRemove(index)} aria-label={'Remove ' + image.name}>Remove</button>}

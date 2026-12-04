@@ -12,8 +12,8 @@ export default function MenuItemForm({ item, itemType = 'menu link', errors, bus
     try { await onSave(item) } finally { setSaving(false) }
   }
 
-  return <article className="border border-border">
-    <div className="flex items-center justify-between gap-3 px-3 py-2 bg-surface border-b border-border">
+  return <article className="rounded-lg border border-border">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-border bg-surface px-4 py-2">
       <h3>{item.label || 'New ' + itemType}</h3>
       {onDiscard && <button className="icon-button subtle" type="button" aria-label={item._id ? 'Cancel editing' : 'Discard draft'}
         disabled={busy} onClick={onDiscard}>{item._id ? <X size={16} /> : <Trash2 size={16} />}</button>}

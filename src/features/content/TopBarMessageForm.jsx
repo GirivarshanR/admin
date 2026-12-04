@@ -12,8 +12,8 @@ export default function TopBarMessageForm({ message, errors, busy, onChange, onS
     try { await onSave(message) } finally { setSaving(false) }
   }
 
-  return <article className="border border-border">
-    <div className="flex items-center justify-between gap-3 px-3 py-2 bg-surface border-b border-border">
+  return <article className="rounded-lg border border-border">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-border bg-surface px-4 py-2">
       <h3>{message.text || 'New message'}</h3>
       {!message._id && <button className="icon-button subtle" type="button" aria-label="Discard draft" disabled={busy} onClick={onDiscard}><Trash2 size={16} /></button>}
     </div>

@@ -5,6 +5,7 @@ import TopBar from './TopBar.jsx'
 import Modal from '../components/Modal.jsx'
 import Toast from '../components/Toast.jsx'
 import { useAdminSession } from '../features/auth/AdminSession.jsx'
+import AppearanceProvider, { useAppearance } from './AppearanceProvider.jsx'
 
 const LayoutContext = createContext(null)
 export const useAdminLayout = () => useContext(LayoutContext)
@@ -19,10 +20,15 @@ export function PageAction({ children }) {
 }
 
 export default function AdminLayout() {
+  const { user } = useAdminSession()
+  return <AppearanceProvider key={user.id} userId={user.id}><WorkspaceLayout user={user} /></AppearanceProvider>
+}
+
+function WorkspaceLayout({ user }) {
   const [drawer, setDrawer] = useState(false)
   const [action, setAction] = useState(null)
   const [toast, setToast] = useState(null)
-  const { user } = useAdminSession()
+  const { backgroundUrl } = useAppearance()
   const location = useLocation()
   const navigation = useNavigation()
   const submit = useSubmit()
@@ -54,7 +60,8 @@ export default function AdminLayout() {
     <a className="skip-link" href="#main-content">Skip to content</a>
     <div className="admin-shell">
       <div className="desktop-sidebar"><Sidebar user={user} onSignOut={signOut} signingOut={signingOut} /></div>
-      <div className="workspace">
+      <div className={backgroundUrl ? 'workspace workspace-with-background' : 'workspace'}
+        style={backgroundUrl ? { '--workspace-background': 'url("' + backgroundUrl + '")' } : undefined}>
         <TopBar title={title} parent={parent} action={action} onMenu={() => setDrawer(true)} />
         <main id="main-content" className="main-content" tabIndex={-1}><Outlet /></main>
       </div>
