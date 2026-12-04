@@ -3,10 +3,12 @@ import AdminLayout from './layouts/AdminLayout.jsx'
 import { NotFound } from './components/ScreenState.jsx'
 import ProductList from './features/products/ProductList.jsx'
 import ProductForm from './features/products/ProductForm.jsx'
+import ProductDetail from './features/products/ProductDetail.jsx'
 import InventoryTable from './features/inventory/InventoryTable.jsx'
 import CategoryManager from './features/categories/CategoryManager.jsx'
 import CollectionManager from './features/collections/CollectionManager.jsx'
 import DesignList from './features/designs/DesignList.jsx'
+import DesignDetail from './features/designs/DesignDetail.jsx'
 
 import OrderList from './features/orders/OrderList.jsx'
 import OrderCreate from './features/orders/OrderCreate.jsx'
@@ -34,11 +36,13 @@ const cmsRoutes = [
     { index: true, handle: { title: 'Dashboard' }, element: <Dashboard /> },
     { path: 'products', handle: { title: 'Products' }, element: <ProductList /> },
     { path: 'products/new', handle: { title: 'New product', parent: productParent }, element: <ProductForm /> },
-    { path: 'products/:id', handle: { title: 'Edit product', parent: productParent }, element: <ProductForm /> },
+    { path: 'products/:id', handle: { title: 'Product details', parent: productParent }, element: <ProductDetail /> },
+    { path: 'products/:id/edit', handle: { title: 'Edit product', parent: productParent }, element: <ProductForm /> },
     { path: 'inventory', handle: { title: 'Inventory' }, element: <InventoryTable /> },
     { path: 'categories', handle: { title: 'Categories' }, element: <CategoryManager /> },
     { path: 'collections', handle: { title: 'Collections' }, element: <CollectionManager /> },
     { path: 'designs', handle: { title: 'Designs' }, element: <DesignList /> },
+    { path: 'designs/:id', handle: { title: 'Design details', parent: { label: 'Designs', path: '/designs' } }, element: <DesignDetail /> },
     { path: 'orders', handle: { title: 'Orders' }, element: <OrderList /> },
     { path: 'orders/new', handle: { title: 'New order', parent: { label: 'Orders', path: '/orders' } }, element: <OrderCreate /> },
     { path: 'orders/:id', handle: { title: 'Order details', parent: { label: 'Orders', path: '/orders' } }, element: <OrderDetail /> },

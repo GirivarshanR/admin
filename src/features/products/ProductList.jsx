@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { Copy, Pencil, Plus, Trash2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
 import ContinuousTable from '../../components/ContinuousTable.jsx'
+import DesignReference from '../../components/DesignReference.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import { useMutation, useQuery, useUrlFilters } from '../../components/useScreen.js'
 import { categories, designs, products, settings } from '../../services/index.js'
+import { displayDesignId, loadDesignNumbers } from '../../services/adminDetails.js'
 import { isLow, SIZES } from '../../utils/validate.js'
 import { productSkus, totalStock, variantImage, variantMrp, variantPrice } from '../../utils/variants.js'
 import { money } from '../../utils/money.js'
 
-const load = () => Promise.all([products.list(), categories.list(), settings.get(), designs.list()])
+const load = () => Promise.all([products.list(), categories.list(), settings.get(), designs.list(), loadDesignNumbers()])
 
 const sortOptions = [
   { value: 'name-asc', label: 'Name A–Z' },
@@ -26,7 +28,7 @@ const sortOptions = [
   { value: 'stock-desc', label: 'Stock high to low' }
 ]
 
-const sortAccessors = { created: row => Date.parse(row.createdAt) || 0 }
+const sortAccessors = { created: row => Date.parse(row.createdAt) || 0, stock: totalStock }
 
 function range(product, value) {
   const values = product.variants.map(variant => value(product, variant))
@@ -36,6 +38,7 @@ function range(product, value) {
 }
 
 export default function ProductList() {
+  const navigate = useNavigate()
   const query = useQuery(load)
   const filters = useUrlFilters()
   const mutation = useMutation()
@@ -54,7 +57,7 @@ export default function ProductList() {
   return <>
     <PageAction><Link className="button primary" to="/products/new"><Plus size={16} /> New product</Link></PageAction>
     <div className="section-intro"><p>Manage products, availability, and publishing.</p></div>
-    <ScreenState query={query}>{([all, groups, configuration, artwork]) => {
+    <ScreenState query={query}>{([all, groups, configuration, artwork, numbers]) => {
       const category = filters.get('category')
       const requestedDesign = filters.get('design')
       const design = artwork.some(item => item.id === requestedDesign) ? requestedDesign : ''
@@ -69,14 +72,13 @@ export default function ProductList() {
         { key: 'image', label: 'Image', render: row => <ImagePreview src={variantImage(row, row.variants[0])} alt="" /> },
         { key: 'name', label: 'Name', sort: row => row.name, render: row => <Link className="table-link" to={'/products/' + row.id}>{row.name}</Link> },
         { key: 'sku', label: 'SKU', sort: row => row.sku },
-        { key: 'variants', label: 'Colours', sort: row => row.variants.length, render: row => row.variants.map(variant => variant.color).join(', ') },
+        { key: 'designId', label: 'Design ID', sort: row => numbers[row.designId] ?? 0, render: row => <DesignReference id={row.designId} numbers={numbers} /> },
         { key: 'category', label: 'Category', sort: row => names[row.category] ?? '', render: row => names[row.category] ?? '—' },
         { key: 'price', label: 'Price', sort: row => range(row, variantPrice).min, render: row => range(row, variantPrice).label },
         { key: 'mrp', label: 'MRP', sort: row => range(row, variantMrp).min, render: row => range(row, variantMrp).label },
-        { key: 'stock', label: 'Stock', sort: totalStock, render: totalStock },
         { key: 'status', label: 'Status', sort: row => row.status, render: row => <StatusBadge status={row.status} /> },
         { key: 'actions', label: 'Actions', align: 'right', render: row => <div className="inline-flex gap-1">
-          <Link className="icon-button subtle" aria-label={'Edit ' + row.name} title="Edit" to={'/products/' + row.id}><Pencil size={15} /></Link>
+          <Link className="icon-button subtle" aria-label={'Edit ' + row.name} title="Edit" to={'/products/' + row.id + '/edit'}><Pencil size={15} /></Link>
           <button className="icon-button subtle" type="button" aria-label={'Duplicate ' + row.name} title="Duplicate" disabled={mutation.busy}
             onClick={() => mutation.run(() => products.duplicate(row.id), 'Draft copy created.', query.retry)}><Copy size={15} /></button>
           <button className="icon-button subtle" type="button" aria-label={'Delete ' + row.name} title="Delete" disabled={mutation.busy}
@@ -84,9 +86,10 @@ export default function ProductList() {
         </div> }
       ]
       return <ContinuousTable label="Products" rows={rows} columns={columns} getId={row => row.id} resultLabel="product"
+        onRowClick={row => navigate('/products/' + encodeURIComponent(row.id))}
         sortOptions={sortOptions} sortAccessors={sortAccessors}
         search={filters.get('q')} onSearch={value => { setSelected([]); filters.put('q', value) }}
-        searchBy={row => [row.name, ...productSkus(row), ...row.variants.map(variant => variant.color)].join(' ')}
+        searchBy={row => [row.name, row.id, displayDesignId(row.designId, numbers), ...productSkus(row), ...row.variants.map(variant => variant.color)].join(' ')}
         filters={[
           { label: 'Category', options: [{value: '', label: 'All categories'}, ...groups.map(group => ({value: group.slug, label: group.name}))], value: category, onChange: value => { setSelected([]); filters.put('category', value) } },
           { label: 'Print design', options: [{value: '', label: 'All print designs'}, ...artwork.map(item => ({value: item.id, label: item.name}))], value: design, onChange: value => { setSelected([]); filters.put('design', value) } },

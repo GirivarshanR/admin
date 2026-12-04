@@ -1,3 +1,5 @@
+import { readAdminDetail } from '../../services/adminDetails.js'
+
 export const sourceOptions = [
   { value: 'instagram', label: 'Instagram' }, { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'phone', label: 'Phone' }, { value: 'facebook', label: 'Facebook' },
@@ -19,4 +21,10 @@ export function orderStatusLabel(order, status = order.status) {
   if (order.fulfilment === 'pickup' && status === 'PACKED') return 'Ready for pickup'
   if (order.fulfilment === 'pickup' && status === 'DELIVERED') return 'Picked up'
   return status
+}
+export function adminOrderStatus(order) {
+  const delivery = order.status === 'PACKED' && order.fulfilment !== 'pickup' && readAdminDetail('delivery:' + order.orderId)
+  if (delivery?.deliveredAt) return 'Self-delivered'
+  if (delivery?.outAt) return 'Out for delivery'
+  return orderStatusLabel(order)
 }

@@ -1,18 +1,23 @@
 import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import ContinuousTable from '../../components/ContinuousTable.jsx'
+import DesignReference from '../../components/DesignReference.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import { useQuery, useUrlFilters } from '../../components/useScreen.js'
-import { canCancel, orders, ORDER_FLOW } from '../../services/index.js'
+import { canCancel, orders, products, ORDER_FLOW } from '../../services/index.js'
+import { loadDesignNumbers, orderRequestId } from '../../services/adminDetails.js'
 import { displayDate, localDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
-import { orderSource, orderStatusLabel, sourceOptions } from './orderOptions.js'
+import { adminOrderStatus, orderSource, sourceOptions } from './orderOptions.js'
+import { orderItemDesign } from './OrderItems.jsx'
 
 export const orderStatusOptions = [
   { value: '', label: 'All statuses' },
   { value: 'fulfil', label: 'To fulfil' },
+  { value: 'Out for delivery', label: 'Out for delivery (self-delivery)' },
+  { value: 'Self-delivered', label: 'Self-delivered' },
   ...[...ORDER_FLOW, 'CANCELLED'].map(value => ({ value, label: value[0] + value.slice(1).toLowerCase() }))
 ]
 
@@ -25,19 +30,23 @@ const sortOptions = [
   { value: 'total-desc', label: 'Total high to low' }
 ]
 
+const load = () => Promise.all([orders.list(), products.list(), loadDesignNumbers()])
+
 export default function OrderList() {
-  const query = useQuery(orders.list)
+  const query = useQuery(load)
   const filters = useUrlFilters()
   const status = filters.get('status')
   const source = filters.get('source')
   const from = filters.get('from')
   const to = filters.get('to')
   const excludeCancelled = filters.get('sales') === '1'
-  return <ScreenState query={query}>{all => {
+  return <ScreenState query={query}>{([all, catalogue, numbers]) => {
+    const byId = Object.fromEntries(catalogue.map(product => [product.id, product]))
+    const designIds = order => [...new Set(order.items.map(item => orderItemDesign(item, byId[item.productId])).filter(Boolean))]
     const rows = all.filter(order => {
       const date = localDate(order.placedAt)
       return (!from || date >= from) && (!to || date <= to)
-        && (!status || (status === 'fulfil' ? canCancel(order.status) : order.status === status))
+        && (!status || (status === 'fulfil' ? canCancel(order.status) : order.status === status || adminOrderStatus(order) === status))
         && (!excludeCancelled || order.status !== 'CANCELLED')
         && (!source || (order.source || 'unrecorded') === source)
     })
@@ -46,7 +55,7 @@ export default function OrderList() {
       <div className="section-intro"><p>Review orders, manage fulfilment, and track deliveries.</p></div>
       <ContinuousTable label="Orders" rows={rows} getId={row => row.orderId} emptyTitle="No orders found"
         sortOptions={sortOptions} resultLabel="order"
-        search={filters.get('q')} onSearch={value => filters.put('q', value)} searchBy={row => [row.orderId, row.customer, row.phone, orderSource(row)].join(' ')}
+        search={filters.get('q')} onSearch={value => filters.put('q', value)} searchBy={row => [row.orderId, orderRequestId(row), row.customer, row.phone, orderSource(row)].join(' ')}
         filters={[
           { label: 'Status', options: orderStatusOptions, value: status, onChange: value => filters.put('status', value) },
           { label: 'Source', options: [{value: '', label: 'All sources'}, ...sourceOptions, {value: 'unrecorded', label: 'Not recorded'}], value: source, onChange: value => filters.put('source', value) },
@@ -55,13 +64,18 @@ export default function OrderList() {
         ]}
         toolbar={excludeCancelled && <button type="button" className="button small" onClick={() => filters.put('sales', '')}>Include cancelled orders</button>}
         columns={[
-          { key: 'orderId', label: 'Order ID', sort: row => row.orderId, render: row => <Link className="table-link" to={'/orders/' + row.orderId}>{row.orderId}</Link> },
+          { key: 'orderId', label: 'Order ID', sort: row => row.orderId, render: row => <>
+            <Link className="table-link" to={'/orders/' + row.orderId}>{row.orderId}</Link>
+            {orderRequestId(row) && <small className="block muted">{orderRequestId(row)}</small>}
+          </> },
           { key: 'placedAt', label: 'Date', sort: row => Date.parse(row.placedAt), render: row => displayDate(row.placedAt) },
           { key: 'customer', label: 'Customer', sort: row => row.customer },
           { key: 'source', label: 'Source', sort: orderSource, render: orderSource },
           { key: 'items', label: 'Items', sort: countItems, render: countItems },
+          { key: 'designId', label: 'Design ID', render: row => designIds(row).length
+            ? <div className="flex flex-wrap gap-2">{designIds(row).map(id => <DesignReference key={id} id={id} numbers={numbers} />)}</div> : '—' },
           { key: 'total', label: 'Total', sort: row => row.total, render: row => money(row.total) },
-          { key: 'status', label: 'Status', sort: orderStatusLabel, render: row => <StatusBadge status={orderStatusLabel(row)} /> }
+          { key: 'status', label: 'Status', sort: adminOrderStatus, render: row => <StatusBadge status={adminOrderStatus(row)} /> }
         ]}
       />
     </>

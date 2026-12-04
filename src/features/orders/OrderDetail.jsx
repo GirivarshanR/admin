@@ -10,26 +10,28 @@ import Select from '../../components/Select.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { cancelOrder, canCancel, nextOrderStatus, products, recordOrderPayment, returns, settings, updateOrderStatus } from '../../services/index.js'
+import { cancelOrder, canCancel, categories, nextOrderStatus, products, recordOrderPayment, returns, settings, updateOrderStatus } from '../../services/index.js'
+import { loadDesignNumbers, orderRequestId, readAdminDetail, writeAdminDetail } from '../../services/adminDetails.js'
 import { displayDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
-import OrderPrint, { OrderLines, OrderTotals } from './OrderPrint.jsx'
-import { orderSource, orderStatusLabel, paymentMethods } from './orderOptions.js'
+import OrderPrint, { OrderTotals } from './OrderPrint.jsx'
+import OrderItems from './OrderItems.jsx'
+import { adminOrderStatus, orderSource, orderStatusLabel, paymentMethods } from './orderOptions.js'
 
 const actionLabels = { PACKED: 'Mark packed', SHIPPED: 'Mark shipped', DELIVERED: 'Mark delivered' }
 
 export default function OrderDetail() {
   const { id } = useParams()
-  const load = useCallback(() => Promise.all([returns.options(id), products.list(), settings.get()]), [id])
+  const load = useCallback(() => Promise.all([returns.options(id), products.list(), settings.get(), categories.list(), loadDesignNumbers()]), [id])
   const query = useQuery(load)
-  return <DataState query={query}>{([details, catalogue, store]) => details
-    ? <OrderView key={id} initial={details.order} catalogue={catalogue} store={store} orderReturns={details.cases}
+  return <DataState query={query}>{([details, catalogue, store, groups, numbers]) => details
+    ? <OrderView key={id} initial={details.order} catalogue={catalogue} store={store} orderReturns={details.cases} groups={groups} numbers={numbers}
       hasReturnableItems={details.availableItems.some(item => item.availableQty > 0)} />
     : <NotFound title="Order not found" back="/orders" label="Back to orders" />
   }</DataState>
 }
 
-function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems }) {
+function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems, groups, numbers }) {
   const [order, setOrder] = useState(initial)
   const [courier, setCourier] = useState(initial.courier)
   const [tracking, setTracking] = useState(initial.tracking)
@@ -38,15 +40,28 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
   const [paying, setPaying] = useState(false)
   const [method, setMethod] = useState(initial.paymentMethod || '')
   const [printMode, setPrintMode] = useState('')
+  const [delivery, setDelivery] = useState(() => readAdminDetail('delivery:' + initial.orderId) ?? {})
   const dispatch = useMutation()
   const cancellation = useMutation()
   const payment = useMutation()
+  const selfDelivery = useMutation()
   const pickup = order.fulfilment === 'pickup'
   const next = nextOrderStatus(order.status, order.fulfilment)
   const nextLabel = pickup ? (next === 'PACKED' ? 'Mark ready for pickup' : 'Mark picked up') : actionLabels[next]
   const ship = next === 'SHIPPED'
   const guard = useUnsaved((ship && (courier !== order.courier || tracking !== order.tracking)) || (cancel && Boolean(reason)))
   const productsById = Object.fromEntries(catalogue.map(product => [product.id, product]))
+  const categoryNames = Object.fromEntries(groups.map(group => [group.slug, group.name]))
+  const requestId = orderRequestId(order)
+
+  function recordDelivery() {
+    const field = delivery.outAt ? 'deliveredAt' : 'outAt'
+    selfDelivery.run(() => {
+      const nextDelivery = { ...delivery, [field]: new Date().toISOString() }
+      writeAdminDetail('delivery:' + order.orderId, nextDelivery)
+      return nextDelivery
+    }, 'Self-delivery updated.', setDelivery)
+  }
 
   function print(mode) {
     flushSync(() => setPrintMode(mode))
@@ -58,7 +73,8 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
     <div className="detail-heading no-print">
       <div>
         <Link className="inline-flex items-center gap-1 muted" to="/orders"><ArrowLeft size={14} /> Orders</Link>
-        <div className="flex items-center gap-3 mt-2"><h2>{order.orderId}</h2><StatusBadge status={orderStatusLabel(order)} /></div>
+        <div className="flex items-center gap-3 mt-2"><h2>{order.orderId}</h2><StatusBadge status={adminOrderStatus(order)} /></div>
+        {requestId && <p>Custom request <Link className="text-link" to={'/custom-requests/' + encodeURIComponent(requestId)}>{requestId}</Link></p>}
         <p className="muted mt-1">Placed {displayDate(order.placedAt)} · {orderSource(order)}</p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -69,13 +85,18 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
     <div className="detail-grid no-print">
       <div className="grid gap-4 content-start">
         <section className="card"><div className="card-heading"><h2>Items</h2></div>
-          <OrderLines order={order} productsById={productsById} internal /><OrderTotals order={order} />
+          <OrderItems order={order} productsById={productsById} categoryNames={categoryNames} numbers={numbers} /><OrderTotals order={order} />
         </section>
         <FormSection title="Timeline">
           <ol className="timeline">{order.timeline.map((entry, index) => <li key={index}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><StatusBadge status={orderStatusLabel(order, entry.status)} /><time className="muted" dateTime={entry.at}>{displayDate(entry.at)}</time></div>
             {entry.detail && <p>{entry.detail}</p>}
-          </li>)}</ol>
+          </li>)}
+            {[['Out for delivery', delivery.outAt], ['Delivered in person', delivery.deliveredAt]].filter(([, at]) => at).map(([label, at]) => <li key={label}>
+              <div className="flex flex-wrap items-center gap-2"><StatusBadge status={label} /><time className="muted" dateTime={at}>{displayDate(at)}</time></div>
+              <p>This browser only</p>
+            </li>)}
+          </ol>
         </FormSection>
       </div>
       <div className="grid gap-4 content-start">
@@ -115,6 +136,14 @@ function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems
             </div>}
           </form>
         </FormSection>
+        {ship && <FormSection title="Self-delivery">
+          <p className="muted">Self-delivery updates are saved in this browser.</p>
+          {delivery.deliveredAt ? <p>Delivered in person</p> : <div className="form-actions">
+            <button className="button" type="button" onClick={recordDelivery} disabled={selfDelivery.busy || dispatch.busy || cancellation.busy}>
+              {delivery.outAt ? 'Mark delivered in person' : 'Mark out for delivery'}
+            </button>
+          </div>}
+        </FormSection>}
         {order.status === 'DELIVERED' && <FormSection title="Returns &amp; refunds" action={hasReturnableItems &&
           <Link className="button small" to={'/returns/new?order=' + encodeURIComponent(order.orderId)}>Start return</Link>
         }>

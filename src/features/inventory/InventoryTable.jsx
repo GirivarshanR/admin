@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import DataTable from '../../components/DataTable.jsx'
+import DesignReference from '../../components/DesignReference.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
 import Modal from '../../components/Modal.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
@@ -10,11 +11,12 @@ import FormField from '../../components/FormField.jsx'
 import Select from '../../components/Select.jsx'
 import { useMutation, useQuery, useUnsaved, useUrlFilters } from '../../components/useScreen.js'
 import { ADJUSTMENT_REASONS, adjustVariantStock, inventoryLog, products, settings } from '../../services/index.js'
+import { loadDesignNumbers } from '../../services/adminDetails.js'
 import { isLow, SIZES, whole } from '../../utils/validate.js'
 import { variantStock } from '../../utils/variants.js'
 import AdjustmentHistory from './AdjustmentHistory.jsx'
 
-const load = () => Promise.all([products.list(), settings.get(), inventoryLog.list()])
+const load = () => Promise.all([products.list(), settings.get(), inventoryLog.list(), loadDesignNumbers()])
 
 export default function InventoryTable() {
   const query = useQuery(load)
@@ -37,10 +39,10 @@ export default function InventoryTable() {
     query.retry()
   }
 
-  return <ScreenState query={query}>{([all, configuration, history]) => <div className="grid gap-6">
+  return <ScreenState query={query}>{([all, configuration, history, numbers]) => <div className="grid gap-6">
     <div className="section-intro mb-0"><p>Low stock is 1–{configuration.lowStockLimit} units per colour and size.</p></div>
     <DataTable label="Inventory" getId={row => row.productId + '-' + row.id}
-      rows={all.flatMap(product => product.variants.map(variant => ({ ...variant, productId: product.id, name: product.name })))
+      rows={all.flatMap(product => product.variants.map(variant => ({ ...variant, productId: product.id, name: product.name, designId: product.designId })))
         .filter(variant => !low || SIZES.some(size => isLow(variant.stock[size], configuration.lowStockLimit)))}
       searchBy={row => [row.name, row.color, row.sku].join(' ')} search={filters.get('q')} onSearch={value => filters.put('q', value)}
       filters={[{ label: 'Stock level', value: low ? 'low' : '', onChange: value => filters.put('stock', value), options: [{ value: '', label: 'All stock' }, { value: 'low', label: 'Low stock' }] }]}
@@ -49,6 +51,7 @@ export default function InventoryTable() {
         { key: 'name', label: 'Product', sort: row => row.name, render: row => <Link className="table-link" to={'/products/' + row.productId}>{row.name}</Link> },
         { key: 'color', label: 'Colour', sort: row => row.color },
         { key: 'sku', label: 'SKU', sort: row => row.sku },
+        { key: 'designId', label: 'Design ID', sort: row => numbers[row.designId] ?? 0, render: row => <DesignReference id={row.designId} numbers={numbers} /> },
         ...SIZES.map(size => ({ key: size, label: size, sort: row => row.stock[size], render: row => <span className={isLow(row.stock[size], configuration.lowStockLimit) ? 'stock-low' : undefined}>
           {row.stock[size]}{isLow(row.stock[size], configuration.lowStockLimit) && <span className="sr-only">, low stock</span>}
         </span> })),

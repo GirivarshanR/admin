@@ -10,7 +10,7 @@ import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { products, categories, designs } from '../../services/index.js'
+import { products, categories, collections, designs } from '../../services/index.js'
 import { SIZES } from '../../utils/validate.js'
 import { slugify, uniqueValue } from '../../utils/slug.js'
 import { nextProductSku } from '../../utils/sku.js'
@@ -28,29 +28,31 @@ const standardColours = [
   'Navy', 'Olive', 'Orange', 'Pink', 'Purple', 'Red', 'White', 'Yellow'
 ]
 
+function editorProduct(product) {
+  const withSlots = images => images.map((image, index) => ({ ...image, slot: index }))
+  return { ...product, images: withSlots(product.images),
+    variants: product.id ? product.variants.map(variant => ({ ...variant, images: withSlots(variant.images) })) : [blankVariant()] }
+}
+
 export default function ProductForm() {
   const { id } = useParams()
   const load = useCallback(() => Promise.all([
-    id ? products.get(id) : Promise.resolve(blank), categories.list(), products.list(), designs.list()
+    id ? products.get(id) : Promise.resolve(blank), categories.list(), products.list(), designs.list(), collections.list()
   ]), [id])
   const query = useQuery(load)
 
-  return <ScreenState key={id ?? 'new'} query={query}>{([product, groups, all, artwork]) => product
-    ? <Editor key={id ?? 'new'} product={product} groups={groups} all={all} artwork={artwork} />
+  return <ScreenState key={id ?? 'new'} query={query}>{([product, groups, all, artwork, allCollections]) => product
+    ? <Editor key={id ?? 'new'} product={product} groups={groups} all={all} artwork={artwork} allCollections={allCollections} />
     : <NotFound title="Product not found" back="/products" label="Back to products" />
   }</ScreenState>
 }
 
-function Editor({ product, groups, all, artwork }) {
+function Editor({ product, groups, all, artwork, allCollections }) {
   const navigate = useNavigate()
   const initial = useRef(null)
-  if (!initial.current) {
-    const withSlots = images => images.map((image, index) => ({ ...image, slot: index }))
-    initial.current = {
-      ...product, images: withSlots(product.images),
-      variants: product.id ? product.variants.map(variant => ({ ...variant, images: withSlots(variant.images) })) : [blankVariant()]
-    }
-  }
+  if (!initial.current) initial.current = editorProduct(product)
+  const [selectedCollections, setSelectedCollections] = useState(() => allCollections.filter(group => group.productIds.includes(product.id)).map(group => group.slug))
+  const savedCollections = useRef(new Set(selectedCollections))
   const [draft, setDraft] = useState(initial.current)
   const [autoSlug, setAutoSlug] = useState(!product.id)
   const [priceOverridden, setPriceOverridden] = useState(false)
@@ -59,7 +61,8 @@ function Editor({ product, groups, all, artwork }) {
   const mrp = !product.id && draft.mrp === '' ? draft.price : draft.mrp
   const mutation = useMutation()
   const errors = mutation.errors
-  const dirty = JSON.stringify(draft) !== JSON.stringify(initial.current)
+  const collectionChanged = slug => selectedCollections.includes(slug) !== savedCollections.current.has(slug)
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial.current) || allCollections.some(group => collectionChanged(group.slug))
   const guard = useUnsaved(dirty)
   const colours = [...new Set([...standardColours, ...all.flatMap(row => row.variants.map(variant => variant.color))])]
     .filter(Boolean).sort((a, b) => a.localeCompare(b))
@@ -69,6 +72,27 @@ function Editor({ product, groups, all, artwork }) {
   const designOptions = [...artwork].sort((a, b) => a.name.localeCompare(b.name))
     .map(design => ({ value: design.id, label: design.name }))
   const update = (key, value) => setDraft(previous => ({ ...previous, [key]: value }))
+
+  async function saveProduct(status) {
+    let saved = initial.current
+    if (!saved.id) saved = await products.create({ ...draft, status, sku: skuOverridden ? draft.sku : '' })
+    else if (JSON.stringify(saved) !== JSON.stringify(draft) || saved.status !== status) {
+      const { changes, options } = productChanges(saved, draft)
+      saved = await products.update(saved.id, { ...changes, status }, options)
+    }
+    initial.current = editorProduct(saved)
+    setDraft(initial.current)
+
+    for (const { slug } of allCollections.filter(group => collectionChanged(group.slug))) {
+      const collection = await collections.get(slug)
+      if (!collection) throw new Error('A selected collection is no longer available.')
+      const include = selectedCollections.includes(slug)
+      const productIds = include ? [...new Set([...collection.productIds, saved.id])] : collection.productIds.filter(id => id !== saved.id)
+      if (productIds.length !== collection.productIds.length) await collections.update(slug, { productIds })
+      if (include) savedCollections.current.add(slug)
+      else savedCollections.current.delete(slug)
+    }
+  }
 
   function selectCategory(category) {
     const group = groups.find(item => item.slug === category)
@@ -113,11 +137,7 @@ function Editor({ product, groups, all, artwork }) {
     <form className="grid gap-4" noValidate onSubmit={event => {
       event.preventDefault()
       const status = event.nativeEvent.submitter?.value || 'draft'
-      mutation.run(() => {
-        if (!product.id) return products.create({ ...draft, status, sku: skuOverridden ? draft.sku : '' })
-        const { changes, options } = productChanges(initial.current, draft)
-        return products.update(product.id, { ...changes, status }, options)
-      },
+      mutation.run(() => saveProduct(status),
         status === 'published' ? 'Product published.' : 'Draft saved.', () => { guard.allow(); navigate('/products') })
     }}>
       <FormSection title="Basics" action={<StatusBadge status={product.status} />}>
@@ -129,6 +149,18 @@ function Editor({ product, groups, all, artwork }) {
             hint: product.id ? undefined : 'Generated from the category’s SKU prefix when available. You can enter your own.'
           })}
           {!product.id && printDesignField}
+          <fieldset className="col-span-full grid gap-2" disabled={mutation.busy}>
+            <legend className="font-bold">Collections</legend>
+            {allCollections.length ? <div className="grid gap-2 sm:grid-cols-2">
+              {allCollections.map(collection => <label key={collection.slug} className="flex items-center gap-2">
+                <input type="checkbox" checked={selectedCollections.includes(collection.slug)} onChange={event => {
+                  const checked = event.target.checked
+                  setSelectedCollections(previous => checked ? [...previous, collection.slug] : previous.filter(slug => slug !== collection.slug))
+                }} />
+                {collection.name}
+              </label>)}
+            </div> : <p className="muted">No collections available.</p>}
+          </fieldset>
           <FormField label="Description" className="col-span-full" error={errors.description}><textarea value={draft.description} onChange={event => update('description', event.target.value)} /></FormField>
         </div>
       </FormSection>

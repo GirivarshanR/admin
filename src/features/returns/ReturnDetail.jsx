@@ -2,13 +2,18 @@ import { useCallback, useId, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
+import DesignReference from '../../components/DesignReference.jsx'
 import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
+import ImagePreview from '../../components/ImagePreview.jsx'
 import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { returns } from '../../services/index.js'
+import { categories, orders, products, returns } from '../../services/index.js'
+import { loadDesignNumbers } from '../../services/adminDetails.js'
+import { variantImage, variantMrp } from '../../utils/variants.js'
+import { orderItemDesign } from '../orders/OrderItems.jsx'
 import { displayDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
 import { itemVariant } from './ReturnCreate.jsx'
@@ -21,16 +26,21 @@ const actions = {
 
 export default function ReturnDetail() {
   const { id } = useParams()
-  const load = useCallback(() => returns.get(id), [id])
+  const load = useCallback(async () => {
+    const record = await returns.get(id)
+    if (!record) return [null]
+    return Promise.all([record, orders.get(record.orderId), products.list(), categories.list(), loadDesignNumbers()])
+  }, [id])
   const query = useQuery(load)
 
-  return <ScreenState query={query}>{record => record
-    ? <ReturnView key={id} record={record} onSaved={saved => query.replace(() => saved)} />
+  return <ScreenState query={query}>{([record, order, catalogue, groups, numbers]) => record
+    ? <ReturnView key={id} record={record} order={order} catalogue={catalogue} groups={groups} numbers={numbers}
+      onSaved={saved => query.replace(([, ...details]) => [saved, ...details])} />
     : <NotFound title="Return not found" back="/returns" label="Back to returns" />
   }</ScreenState>
 }
 
-function ReturnView({ record, onSaved }) {
+function ReturnView({ record, order, catalogue, groups, numbers, onSaved }) {
   const [action, setAction] = useState('')
   const [reason, setReason] = useState('')
   const [restock, setRestock] = useState([])
@@ -70,14 +80,29 @@ function ReturnView({ record, onSaved }) {
     <div className="detail-grid">
       <div className="grid content-start gap-4">
         <FormSection title="Returned items">
-          <ul className="grid gap-3">
-            {record.items.map(item => <li className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3" key={item.lineIndex}>
-              <div><p className="font-bold">{item.name}</p><p className="muted">{itemVariant(item)}</p>
-                {item.restocked && <small>Restocked</small>}
-              </div>
-              <div>{item.qty} {item.qty === 1 ? 'unit' : 'units'}</div>
-            </li>)}
-          </ul>
+          <div className="table-scroll" role="region" aria-label="Returned items" tabIndex={0}>
+            <table>
+              <thead><tr>{['Image', 'Product', 'SKU', 'Category', 'Design ID', 'Unit price', 'Current MRP', 'Quantity'].map(column =>
+                <th key={column} scope="col">{column}</th>)}</tr></thead>
+              <tbody>{record.items.map(item => {
+                const original = order?.items[item.lineIndex]
+                const product = catalogue.find(row => row.id === item.productId)
+                const variant = product?.variants.find(row => row.id === item.variantId)
+                const category = original?.category || product?.category
+                const price = original?.price
+                const mrp = product && (variant ? variantMrp(product, variant) : product.mrp)
+                return <tr key={item.lineIndex}>
+                  <td><ImagePreview src={product && (variant || product.variants[0]) ? variantImage(product, variant ?? product.variants[0]) : product?.imageUrl} alt="" /></td>
+                  <td>{product ? <Link className="table-link" to={'/products/' + encodeURIComponent(product.id)}>{item.name}</Link> : item.name}
+                    <small className="block muted">{[item.color, item.size, item.restocked && 'Restocked'].filter(Boolean).join(' · ')}</small></td>
+                  <td>{item.sku || '—'}</td>
+                  <td>{groups.find(group => group.slug === category)?.name || category || '—'}</td>
+                  <td><DesignReference id={orderItemDesign(original ?? item, product)} numbers={numbers} /></td>
+                  <td>{price == null ? '—' : money(price)}</td><td>{mrp == null ? '—' : money(mrp)}</td><td>{item.qty}</td>
+                </tr>
+              })}</tbody>
+            </table>
+          </div>
           <p className="mt-3 whitespace-pre-wrap break-words"><strong>Return reason</strong><br />{record.reason}</p>
         </FormSection>
         <FormSection title="Timeline">

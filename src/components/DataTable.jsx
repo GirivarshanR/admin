@@ -26,7 +26,7 @@ export default function DataTable({
   rows, columns, getId, search, searchBy, onSearch, filters = [], selected, onSelection,
   emptyTitle = 'No results', emptyText = 'Try changing or clearing the filters.', label, toolbar,
   showSearch = true, footer = true, paginated = true, scrollRows = paginated, resultLabel = 'result',
-  sort: controlledSort, onSortChange
+  sort: controlledSort, onSortChange, onRowClick
 }) {
   const [query, setQuery] = useState('')
   const [localSort, setLocalSort] = useState(null)
@@ -84,7 +84,9 @@ export default function DataTable({
         </tr></thead>
         <tbody>{visible.map((row, index) => {
           const id = ids[index]
-          return <tr key={id}>
+          return <tr key={id} className={onRowClick ? 'cursor-pointer' : undefined} onClick={onRowClick ? event => {
+            if (!event.target.closest('a,button,input,label,select,textarea')) onRowClick(row)
+          } : undefined}>
             {selected && <td className="selection-cell"><SelectionCheckbox ids={[id]} selected={selectedIds} onSelection={onSelection} label={'Select ' + (row.name ?? row.orderId ?? id)} /></td>}
             {columns.map(column => <td key={column.key} className={column.align === 'right' ? 'align-right' : undefined}>{column.render ? column.render(row) : row[column.key]}</td>)}
           </tr>
