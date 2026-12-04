@@ -219,15 +219,11 @@ tbody tr:last-child td { border-bottom: 0; }
 .content-tab[aria-current] { border-bottom-color: #141414; background: #f7f7f5; }
 .content-tab:hover { background: #efefed; }
 .content-tab:focus-visible { outline-offset: -3px; }
-.menu-section-picker { width: min(100%, 17rem); }
-.menu-section-picker summary { list-style: none; cursor: pointer; }
-.menu-section-picker summary::-webkit-details-marker { display: none; }
-.menu-section-picker[open] summary svg { transform: rotate(180deg); }
-.menu-section-options { margin-top: 6px; background: #141414; color: white; }
+.menu-section-options { width: min(100%, 42rem); background: #141414; color: white; }
 .menu-section-options li + li { border-top: 1px solid #353535; }
-.menu-section-options button { width: 100%; min-height: 44px; padding: 8px 14px; text-align: left; }
-.menu-section-options button:hover { background: #353535; }
-.menu-section-options button:focus-visible { outline-offset: -3px; }
+.menu-section-options .button:focus-visible,
+.menu-section-options .toggle input:focus-visible + .toggle-track { outline-color: white; }
+.menu-section-options .toggle:has(input:disabled) { opacity: .6; cursor: default; }
 .store-top-preview { padding: 12px; text-align: center; background: #141414; color: white; overflow-wrap: anywhere; }
 .banner-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 14px; }
 .banner-preview { display: grid; position: relative; min-height: 210px; align-items: end; background: #141414; color: white; overflow: hidden; overflow-wrap: anywhere; }

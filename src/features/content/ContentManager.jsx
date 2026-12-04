@@ -10,6 +10,7 @@ import { downloadJson } from '../../utils/downloadJson.js'
 import HeroBannerManager from './HeroBannerManager.jsx'
 import TopBarManager from './TopBarManager.jsx'
 import MenuManager from './MenuManager.jsx'
+import SectionManager from './SectionManager.jsx'
 import CategoryContentManager from './CategoryContentManager.jsx'
 import PageEditor from './PageEditor.jsx'
 import FaqEditor from './FaqEditor.jsx'
@@ -18,7 +19,7 @@ import CatalogueImages from './CatalogueImages.jsx'
 const tabs = [
   ['banners', 'Hero banners', 'banners'], ['categories', 'Categories', catalogueMediaKeys.categories],
   ['collections', 'Collections', catalogueMediaKeys.collections], ['top-bar', 'Top bar', 'topBar'], ['menu', 'Menu', 'menu'],
-  ['pages', 'Pages', 'pages'], ['faq', 'FAQ', 'faq']
+  ['section', 'Section', 'section'], ['pages', 'Pages', 'pages'], ['faq', 'FAQ', 'faq']
 ]
 const load = () => Promise.all([content.get(), collections.list()])
 
@@ -36,6 +37,7 @@ export default function ContentManager() {
       : active === 'categories' ? <CategoryContentManager />
       : key === 'topBar' ? <TopBarManager />
       : key === 'menu' ? <MenuManager />
+      : key === 'section' ? <SectionManager />
       : <ContentPanel key={active} active={active} contentKey={key} label={label} />}
   </>
 }
