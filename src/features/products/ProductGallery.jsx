@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
-import ImageField from '../../components/ImageField.jsx'
+import UploadImageField from '../../components/UploadImageField.jsx'
 import { makeId } from '../../utils/validate.js'
 
 export default function ProductGallery({ images, onChange, error, emptyText, addLabel = 'Add image' }) {
@@ -22,8 +22,8 @@ export default function ProductGallery({ images, onChange, error, emptyText, add
           <button type="button" className="icon-button" aria-label={'Remove image ' + (index + 1)}
             onClick={() => setRemoving(image.slot)}><Trash2 size={15} /></button>
         </div>
-        <ImageField label={label} value={image} error={error}
-          onChange={value => onChange(images.map(item => item.slot === image.slot ? { ...value, slot: item.slot } : item))} />
+        <UploadImageField label={label} value={image.url} error={error}
+          onChange={url => onChange(images.map(item => item.slot === image.slot ? { ...item, url, fileName: url.split('/').pop() } : item))} />
       </div>
     })}
     {removing !== null && <ConfirmDialog title="Remove this image?" label="Remove image" onCancel={() => setRemoving(null)}

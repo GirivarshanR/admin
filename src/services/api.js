@@ -41,8 +41,8 @@ export const apiDelete = path => apiRequest(path, { method: 'DELETE' })
 export async function apiUpload(path, file) {
   const formData = new FormData()
   formData.append('file', file)
-  const response = await fetch(API_URL + path, { method: 'POST', body: formData })
-  return parseResponse(response)
+  const response = await fetch(API_URL + path, { method: 'POST', body: formData, credentials: 'include' })
+  return parseResponse(response, path)
 }
 
 // Uploaded files are served by the backend, while seeded /images/... paths are

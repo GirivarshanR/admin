@@ -13,7 +13,6 @@ const service = (name, local, methods = Object.keys(local)) => shared
   ? Object.fromEntries(methods.map(method => [method, remoteMethod(name + '.' + method)]))
   : local
 
-export const products = service('products', catalogue.products)
 export const categories = service('categories', catalogue.categories)
 export const collections = service('collections', catalogue.collections)
 export const inventoryLog = service('inventoryLog', catalogue.inventoryLog, ['list'])
@@ -50,6 +49,7 @@ export async function exportAll() {
 export { localExportAll as exportBrowserData }
 export { customRequests, canCancel, nextOrderStatus, isRequestFinal, nextRequestStatus } from './workflows.js'
 export { coupons, couponStatus } from './marketing.js'
+export { products } from './products.js'
 export { heroBanners } from './heroBanners.js'
 export { topBar } from './topBar.js'
 export { menu } from './menu.js'
