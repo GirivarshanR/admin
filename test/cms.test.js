@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  adjustStock, adjustVariantStock, banners, cancelOrder, categories, collections, content, couponStatus, coupons,
+  adjustStock, adjustVariantStock, cancelOrder, categories, collections, content, couponStatus, coupons,
   customRequests, designs, exportAll, inventoryLog, orders, products, reorder, resetDemoData, settings, updateOrderStatus
 } from '../src/services/index.js'
 import { getDashboard } from '../src/services/dashboard.js'
@@ -183,8 +183,6 @@ test('marketing, dashboard, and settings follow seed and validation rules', asyn
     assert.rejects(coupons.update(sample.code, { end: '2026-11-01' }), /before the start/),
     assert.rejects(settings.update({ lowStockLimit: 51 }), /from 1 to 50/)
   ])
-  const [first, second] = await banners.list()
-  await assert.rejects(banners.replace([first, { ...second, placement: first.placement }]), /one banner/)
   const before = await content.get()
   const saved = await content.update({ topBar: 'New storefront message' })
   assert.deepEqual(saved.pages, before.pages)
@@ -199,7 +197,7 @@ test('marketing, dashboard, and settings follow seed and validation rules', asyn
   assert.ok(day.lowStock.every(row => row.units >= 1 && row.units <= 3))
   await settings.update({ lowStockLimit: 20 })
   const exported = JSON.parse(JSON.stringify(await exportAll()))
-  assert.equal(Object.keys(exported).length, 12)
+  assert.equal(Object.keys(exported).length, 11)
   assert.equal(exported['settings.json'].lowStockLimit, 20)
   await resetDemoData()
   const attention = (await getDashboard()).counts
