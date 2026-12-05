@@ -1,17 +1,28 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import FormField from '../../components/FormField.jsx'
+import Select from '../../components/Select.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import UploadImageField from '../../components/UploadImageField.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import { resolveAssetUrl } from '../../services/api.js'
 
+const positionOptions = [
+  { value: 'left-bottom', label: 'Bottom left' },
+  { value: 'right-bottom', label: 'Bottom right' },
+  { value: 'right-middle', label: 'Middle right' },
+  { value: 'left-middle', label: 'Middle left' }
+]
+
+const colorOptions = [
+  { value: 'white', label: 'White' },
+  { value: 'dark', label: 'Black' },
+  { value: 'outline', label: 'Outline' }
+]
+
 export default function BannerForm({ banner, errors, disabled, onChange, onSave, onDelete }) {
   const [saving, setSaving] = useState(false)
   const change = (key, value) => onChange({ ...banner, [key]: value })
-  const input = (key, label, required) => <FormField label={label} required={required} error={errors[key]}>
-    <input value={banner[key] ?? ''} onChange={event => change(key, event.target.value)} />
-  </FormField>
 
   async function save() {
     setSaving(true)
@@ -20,32 +31,31 @@ export default function BannerForm({ banner, errors, disabled, onChange, onSave,
 
   return <article className="rounded-lg border border-border">
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-border bg-surface px-4 py-2">
-      <h3>{banner.title || 'New hero banner'}</h3>
+      <h3>{banner.buttonLabel || 'New hero banner'}</h3>
       <button className="icon-button subtle" type="button" disabled={disabled || saving}
-        aria-label={(banner._id ? 'Delete ' : 'Discard ') + (banner.title || 'new hero banner')} onClick={onDelete}>
+        aria-label={(banner._id ? 'Delete ' : 'Discard ') + (banner.buttonLabel || 'new hero banner')} onClick={onDelete}>
         <Trash2 size={16} />
       </button>
     </div>
     <div className="banner-editor">
       <div className="grid gap-3">
-        {input('eyebrow', 'Eyebrow')}
-        {input('title', 'Title', true)}
-        <FormField label="Text" error={errors.text}>
-          <textarea value={banner.text ?? ''} onChange={event => change('text', event.target.value)} />
-        </FormField>
-        {input('link', 'Link', true)}
-        <UploadImageField label="Desktop image" required value={banner.imageUrl} error={errors.imageUrl}
+        <UploadImageField label="Photo" required value={banner.imageUrl} error={errors.imageUrl}
           onChange={url => change('imageUrl', url)} />
-        <UploadImageField label="Mobile image" value={banner.imageUrlMobile} error={errors.imageUrlMobile}
-          onChange={url => change('imageUrlMobile', url)} />
-        <div className="form-grid">
-          <FormField label="Order" error={errors.order}>
-            <input type="number" value={banner.order ?? 0} onChange={event => change('order', Number(event.target.value))} />
-          </FormField>
-          <div className="flex items-end">
-            <Toggle label="Active banner" checked={banner.active} onChange={value => change('active', value)} />
-          </div>
-        </div>
+        <FormField label="Link" required error={errors.link}>
+          <input value={banner.link ?? ''} onChange={event => change('link', event.target.value)} />
+        </FormField>
+        <FormField label="Button label" required error={errors.buttonLabel}>
+          <input value={banner.buttonLabel ?? ''} onChange={event => change('buttonLabel', event.target.value)} />
+        </FormField>
+        <FormField label="Button placement" error={errors.buttonPosition}>
+          <Select options={positionOptions} value={banner.buttonPosition ?? 'left-middle'}
+            onChange={event => change('buttonPosition', event.target.value)} />
+        </FormField>
+        <FormField label="Button color" error={errors.buttonColor}>
+          <Select options={colorOptions} value={banner.buttonColor ?? 'white'}
+            onChange={event => change('buttonColor', event.target.value)} />
+        </FormField>
+        <Toggle label="Active banner" checked={banner.active} onChange={value => change('active', value)} />
         <div className="form-actions">
           <button className="button primary" type="button" disabled={disabled || saving} onClick={save}>
             {saving ? 'Saving…' : 'Save hero banner'}
@@ -54,13 +64,15 @@ export default function BannerForm({ banner, errors, disabled, onChange, onSave,
       </div>
       <div className="grid gap-2 content-start">
         <h3>Live preview</h3>
-        <div className="banner-preview">
+        <div className="banner-preview" data-position={banner.buttonPosition ?? 'left-middle'}>
           {banner.imageUrl && <ImagePreview src={resolveAssetUrl(banner.imageUrl)} className="banner-preview-image" />}
           <div className="banner-preview-copy">
-            {banner.eyebrow && <small>{banner.eyebrow}</small>}
-            <h3>{banner.title || 'Banner title'}</h3>
-            {banner.text && <p>{banner.text}</p>}
-            {banner.link && <span className="preview-link">{banner.link}</span>}
+            {banner.buttonLabel && (
+              <span className="hero-button-preview" data-color={banner.buttonColor ?? 'white'}>
+                {banner.buttonLabel}
+              </span>
+            )}
+            {banner.link && <span className="banner-preview-link">{banner.link}</span>}
           </div>
         </div>
       </div>

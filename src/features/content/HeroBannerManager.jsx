@@ -9,7 +9,7 @@ import { heroBanners } from '../../services/index.js'
 import BannerForm from './BannerForm.jsx'
 
 const blankBanner = () => ({
-  eyebrow: '', title: '', text: '', link: '', imageUrl: '', imageUrlMobile: '', order: 0, active: true
+  link: '', imageUrl: '', buttonLabel: 'Shop Now', buttonPosition: 'left-middle', buttonColor: 'white', active: true
 })
 
 export default function HeroBannerManager() {
@@ -75,7 +75,7 @@ export default function HeroBannerManager() {
         </div> : <EmptyState title="No hero banners">Add a banner to feature on your storefront's home page.</EmptyState>}
         {pendingDelete && <ConfirmDialog title="Delete hero banner?" label="Delete banner" busy={deleting}
           onCancel={() => setPendingDelete(null)} onConfirm={confirmDelete}>
-          <p>“{pendingDelete.title}” will be removed from the database and will stop showing on the storefront.</p>
+          <p>“{pendingDelete.buttonLabel}” will be removed from the database and will stop showing on the storefront.</p>
         </ConfirmDialog>}
       </>
     }}</ScreenState>

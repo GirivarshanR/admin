@@ -11,7 +11,7 @@ import SortMenu from '../../components/SortMenu.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved, useUrlFilters } from '../../components/useScreen.js'
-import { categories, collections, products, reorder } from '../../services/index.js'
+import { categories, categoryContent, collections, products, reorder } from '../../services/index.js'
 import { slugify } from '../../utils/slug.js'
 import ProductPicker from '../collections/ProductPicker.jsx'
 
@@ -106,7 +106,18 @@ export default function GroupManager({ type }) {
           query.retry()
         }} />}
       {deleting && <ConfirmDialog title={'Delete ' + label + '?'} label={'Delete ' + label} busy={mutation.busy}
-        onCancel={() => setDeleting(null)} onConfirm={() => mutation.run(() => service.remove(deleting.slug), 'Deleted ' + deleting.name + '.', () => {
+        onCancel={() => setDeleting(null)} onConfirm={() => mutation.run(async () => {
+          await service.remove(deleting.slug)
+          // A category also has a storefront-facing home page entry (its
+          // image/active state); remove that too so a deleted category
+          // actually disappears from the home page instead of lingering
+          // there with no catalog category behind it.
+          if (!isCollection) {
+            await categoryContent.remove(deleting.slug).catch(error => {
+              if (error.status !== 404) throw error
+            })
+          }
+        }, 'Deleted ' + deleting.name + '.', () => {
           setOrdered(manual.filter(row => row.slug !== deleting.slug)); setDeleting(null); query.retry()
         }, () => setDeleting(null))}>
         <p>Delete <strong>{deleting.name}</strong>?</p>
