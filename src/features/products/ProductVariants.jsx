@@ -11,7 +11,7 @@ import { variantImage } from '../../utils/variants.js'
 import ProductGallery from './ProductGallery.jsx'
 
 export function blankVariant(id = makeId('variant')) {
-  return { id, color: '', sku: '', stock: { S: 0, M: 0, L: 0, XL: 0 }, priceOverride: null, mrpOverride: null, images: [] }
+  return { id, color: '', hex: '#141414', sku: '', stock: { S: 0, M: 0, L: 0, XL: 0 }, priceOverride: null, mrpOverride: null, images: [] }
 }
 
 export default function ProductVariants({ draft, colours, reservedSkus, errors, onChange }) {
@@ -52,6 +52,9 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
             <FormField label="Colour" required error={error('color')}>
               <Select options={[{ value: '', label: 'Choose colour' }, ...colours]} value={variant.color}
                 onChange={event => set('color', event.target.value)} />
+            </FormField>
+            <FormField label="Colour swatch" required error={error('hex')} hint="The exact colour shown to shoppers.">
+              <input type="color" value={variant.hex || '#141414'} onChange={event => set('hex', event.target.value)} />
             </FormField>
             <FormField label="Variant SKU" error={error('sku')} hint={suggestion ? 'Automatic SKU ' + suggestion : 'Leave blank to generate a SKU.'}>
               <input value={variant.sku} placeholder={suggestion} onChange={event => set('sku', event.target.value)} />
