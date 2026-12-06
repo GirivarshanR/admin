@@ -45,8 +45,22 @@ export default function ContentManager() {
 function ContentPanel({ active, contentKey: key, label }) {
   const query = useQuery(load)
   const mediaKind = active === 'collections' ? active : null
+  const toggleMutation = useMutation()
+
+  function toggleStatus(slug, status) {
+    toggleMutation.run(
+      () => collections.update(slug, { status }),
+      status === 'active' ? 'Collection set to active.' : 'Collection set to inactive.',
+      saved => query.replace(([previousContent, previousCollections]) => [
+        previousContent,
+        previousCollections.map(row => (row.slug === saved.slug ? saved : row)),
+      ]),
+    )
+  }
+
   return <ScreenState query={query}>{([contentData, collectionRows]) => <ContentEditor contentKey={key} label={label}
       value={contentData[key]} mediaKind={mediaKind} records={collectionRows}
+      onToggleStatus={mediaKind ? toggleStatus : undefined} togglingStatus={toggleMutation.busy}
       onSaved={saved => query.replace(([previousContent, previousCollections]) => [
         mediaKind ? { ...previousContent, [key]: saved } : saved,
         previousCollections
@@ -54,7 +68,7 @@ function ContentPanel({ active, contentKey: key, label }) {
   }</ScreenState>
 }
 
-function ContentEditor({ contentKey, label, value, mediaKind, records, onSaved }) {
+function ContentEditor({ contentKey, label, value, mediaKind, records, onToggleStatus, togglingStatus, onSaved }) {
   const [draft, setDraft] = useState(value)
   const [baseline, setBaseline] = useState(value)
   const mutation = useMutation()
@@ -74,7 +88,7 @@ function ContentEditor({ contentKey, label, value, mediaKind, records, onSaved }
 
   return <>
     {mediaKind && <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-(--panel) p-4">
-      <p className="muted">Save your edits, then place the exported file in <code className="break-all">storefront/src/data/</code> and rebuild the storefront.</p>
+      <p className="muted">Saved edits go live on the storefront immediately — no export or rebuild needed. The button below is just for an offline backup/snapshot.</p>
       <button className="button" type="button" disabled={dirty || mutation.busy || publishing.busy}
         onClick={() => publishing.run(async () => downloadJson(await exportStorefrontCatalogue(), 'storefront-catalogue.json'), 'Storefront catalogue exported.')}>
         <Download size={16} /> Export storefront catalogue
@@ -92,7 +106,8 @@ function ContentEditor({ contentKey, label, value, mediaKind, records, onSaved }
       )
     }}>
       <FormSection title={label}>
-        {mediaKind && <CatalogueImages records={records} {...props} />}
+        {mediaKind && <CatalogueImages records={records} {...props}
+          onToggleStatus={onToggleStatus} togglingStatus={togglingStatus} />}
         {contentKey === 'pages' && <PageEditor {...props} />}
         {contentKey === 'faq' && <FaqEditor {...props} />}
         <div className="form-actions"><button className="button primary" type="submit" disabled={mutation.busy}>{mutation.busy ? 'Saving…' : 'Save ' + (label === 'FAQ' ? label : label.toLowerCase())}</button></div>

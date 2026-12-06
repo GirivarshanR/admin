@@ -14,6 +14,16 @@ export function blankVariant(id = makeId('variant')) {
   return { id, color: '', hex: '#141414', sku: '', stock: { S: 0, M: 0, L: 0, XL: 0 }, priceOverride: null, mrpOverride: null, images: [] }
 }
 
+// Matches the storefront's SWATCH_HEX (storefront/src/lib/swatches.js) so a
+// newly chosen colour gets a swatch that actually looks like that colour,
+// instead of staying at the colour-picker's default black until an admin
+// remembers to also drag the swatch themselves.
+const STANDARD_COLOUR_HEX = {
+  Black: '#141414', White: '#ffffff', Grey: '#9a9a9a', Cream: '#efe7d7', Beige: '#ddceb4',
+  Olive: '#6b6f3c', Brown: '#6d4b32', Navy: '#20283f', Red: '#8f2225', Blue: '#2a3f7c',
+  Green: '#2f6b3f', Maroon: '#6b1f2a', Orange: '#c1611a', Pink: '#d98ea8', Purple: '#5b3a74', Yellow: '#d9b02a',
+}
+
 export default function ProductVariants({ draft, colours, reservedSkus, errors, onChange }) {
   const [removing, setRemoving] = useState(null)
   const { variants } = draft
@@ -33,7 +43,18 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
       {errors.variants && <p className="field-error" role="alert">{errors.variants}</p>}
       {variants.map((variant, index) => {
         const title = variant.color || 'Colour ' + (index + 1)
-        const set = (key, value) => onChange(variants.map(row => row.id === variant.id ? { ...row, [key]: value } : row))
+        const setFields = fields => onChange(variants.map(row => row.id === variant.id ? { ...row, ...fields } : row))
+        const set = (key, value) => setFields({ [key]: value })
+        const chooseColor = color => {
+          const fields = { color }
+          // Only auto-fill the swatch while it still looks untouched (the
+          // blank default, or whatever we last auto-filled for the previous
+          // colour) — an admin who deliberately picked a custom shade keeps it.
+          if (STANDARD_COLOUR_HEX[color] && (!variant.hex || variant.hex === STANDARD_COLOUR_HEX[variant.color] || variant.hex === blankVariant().hex)) {
+            fields.hex = STANDARD_COLOUR_HEX[color]
+          }
+          setFields(fields)
+        }
         const error = key => errors[variant.id + '.' + key]
         const suggestion = variant.sku ? '' : suggestVariantSku(baseSku, variant.color, index === 0, reserved)
         if (suggestion) reserved.add(suggestion)
@@ -51,7 +72,7 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
           <div className="form-grid">
             <FormField label="Colour" required error={error('color')}>
               <Select options={[{ value: '', label: 'Choose colour' }, ...colours]} value={variant.color}
-                onChange={event => set('color', event.target.value)} />
+                onChange={event => chooseColor(event.target.value)} />
             </FormField>
             <FormField label="Colour swatch" required error={error('hex')} hint="The exact colour shown to shoppers.">
               <input type="color" value={variant.hex || '#141414'} onChange={event => set('hex', event.target.value)} />

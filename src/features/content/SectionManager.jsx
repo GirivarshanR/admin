@@ -78,20 +78,10 @@ export default function SectionManager() {
             link: 'Use /shop or /collections for selected products, or clear the selection.'
           })
         })
-        changes = { ...item, label, link: writeSectionLink(link, productIds) }
+        changes = { ...item, label, link: writeSectionLink(link, productIds), section: row.presetId || 'custom' }
       }
-      let presetId = item._id ? menu.moveToSection(item._id, row.presetId) : row.presetId
       const saved = await menu.save(changes)
-      if (!item._id) {
-        try {
-          presetId = menu.moveToSection(saved._id, presetId)
-        } catch (error) {
-          const { link, productIds } = readSectionLink(saved.link)
-          setDraft({ ...row, item: { ...saved, link }, productIds })
-          throw error
-        }
-      }
-      return { item: saved, presetId }
+      return { item: saved, presetId: saved.section === 'custom' ? null : saved.section }
     }, message, entry => {
       rememberSection(entry)
       setDraft(null)
@@ -110,8 +100,8 @@ export default function SectionManager() {
   function move(event, item) {
     event.preventDefault()
     if (!item) return
-    return mutation.run(() => ({ item, presetId: menu.moveToSection(item._id) }), 'Link moved to Section.', entry => {
-      rememberSection(entry)
+    return mutation.run(() => menu.save({ _id: item._id, section: 'custom' }), 'Link moved to Section.', saved => {
+      rememberSection({ item: saved, presetId: null })
       setLinkToMove('')
     })
   }

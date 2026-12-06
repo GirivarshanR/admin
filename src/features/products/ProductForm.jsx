@@ -4,7 +4,6 @@ import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import Select from '../../components/Select.jsx'
-import TagInput from '../../components/TagInput.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
@@ -26,6 +25,20 @@ const blank = {
 const standardColours = [
   'Beige', 'Black', 'Blue', 'Brown', 'Cream', 'Green', 'Grey', 'Maroon',
   'Navy', 'Olive', 'Orange', 'Pink', 'Purple', 'Red', 'White', 'Yellow'
+]
+
+// Matches the storefront's shop-page tag filter (storefront/src/services/
+// productService.js's SHOP_SECTION_TAGS + FilterPanel.jsx's Print entry),
+// minus "offers" — that one isn't a stored tag, it's computed automatically
+// from price vs mrp, so there's nothing to pick here for it.
+const PRODUCT_TAGS = [
+  ['new', 'New Arrivals'],
+  ['bestseller', 'Best Sellers'],
+  ['trending', 'Trending Now'],
+  ['featured', 'Featured Products'],
+  ['limited-edition', 'Limited Edition'],
+  ['back-in-stock', 'Back in Stock'],
+  ['print', 'Print'],
 ]
 
 function editorProduct(product) {
@@ -187,7 +200,19 @@ function Editor({ product, groups, all, artwork, allCollections }) {
       <FormSection title="Organisation">
         <div className="form-grid">
           {product.id && printDesignField}
-          <FormField label="Tags" hint="Press Enter or comma to add a tag."><TagInput value={draft.tags} onChange={value => update('tags', value)} /></FormField>
+          <fieldset className="col-span-full grid gap-2" disabled={mutation.busy}>
+            <legend className="font-bold">Tags</legend>
+            <small className="muted">“Offers” isn’t picked here — it’s automatic whenever the price is below MRP.</small>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {PRODUCT_TAGS.map(([value, label]) => <label key={value} className="flex items-center gap-2">
+                <input type="checkbox" checked={draft.tags.includes(value)}
+                  onChange={event => update('tags', event.target.checked
+                    ? [...draft.tags, value]
+                    : draft.tags.filter(tag => tag !== value))} />
+                {label}
+              </label>)}
+            </div>
+          </fieldset>
         </div>
       </FormSection>
       <div className="form-actions mt-0">
