@@ -1,6 +1,7 @@
 import { readData } from './database.js'
 import { isOpenReturn } from './returns.js'
-import { canCancel, isRequestFinal } from './workflows.js'
+import { canCancel } from './workflows.js'
+import { customRequests } from './customRequests.js'
 import { localDate } from '../utils/date.js'
 import { isLow, SIZES } from '../utils/validate.js'
 import { totalStock } from '../utils/variants.js'
@@ -8,11 +9,11 @@ import { operation } from './operations.js'
 
 export async function getDashboard(day = localDate()) {
   if (typeof window !== 'undefined') {
-    const [dashboard, openRequests] = await Promise.all([
+    const [dashboard, requestRows] = await Promise.all([
       operation('dashboard', day),
-      readData(data => data['custom-requests'].filter(request => !isRequestFinal(request.status)).length)
+      customRequests.list()
     ])
-    return { ...dashboard, counts: { ...dashboard.counts, openRequests } }
+    return { ...dashboard, counts: { ...dashboard.counts, customRequests: requestRows.length } }
   }
   return readData(data => {
     const today = data.orders.filter(order => localDate(order.placedAt) === day)
@@ -24,7 +25,7 @@ export async function getDashboard(day = localDate()) {
         pendingOrders: data.orders.filter(order => order.status === 'PLACED').length,
         toFulfil: data.orders.filter(order => canCancel(order.status)).length,
         cancelledOrders: data.orders.filter(order => order.status === 'CANCELLED').length,
-        openRequests: data['custom-requests'].filter(request => !isRequestFinal(request.status)).length,
+        customRequests: data['custom-requests']?.length ?? 0,
         outOfStockProducts: data.products.filter(product => product.status === 'published' && totalStock(product) === 0).length,
         openReturns: data.returns.filter(record => isOpenReturn(record.status)).length,
         refundsToRecord: data.returns.filter(record => record.status === 'RECEIVED').length

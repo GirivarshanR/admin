@@ -1,5 +1,5 @@
 import { collectionService, findRecord, writeData } from './database.js'
-import { ORDER_FLOW, REQUEST_FLOW } from './seed.js'
+import { ORDER_FLOW } from './seed.js'
 import { changeStock } from './catalog.js'
 import { checkFields, clean, makeId, numeric, SIZES, whole } from '../utils/validate.js'
 import { variantPrice, variantSnapshot } from '../utils/variants.js'
@@ -78,35 +78,8 @@ orders.update = (id, input) => input.status === 'CANCELLED'
   ? cancelOrder(id, input.cancelReason)
   : updateOrderStatus(id, input.status, input)
 
-export const isRequestFinal = status => ['COMPLETED', 'REJECTED'].includes(status)
-export const nextRequestStatus = status => REQUEST_FLOW.includes(status) ? REQUEST_FLOW[REQUEST_FLOW.indexOf(status) + 1] : undefined
-
-function requestRecord(_data, input) {
-  return {
-    id: clean(input.id) || makeId('CR'), name: clean(input.name), phone: clean(input.phone), size: clean(input.size),
-    color: clean(input.color), qty: Number(input.qty ?? 0), designUrl: clean(input.designUrl),
-    notes: [], quote: null, status: 'NEW', rejectReason: '', createdAt: new Date().toISOString()
-  }
-}
-
-export const customRequests = collectionService('custom-requests', 'id', requestRecord)
-
-customRequests.update = (id, input) => writeData(data => {
-  const request = findRecord(data['custom-requests'], 'id', id)
-  if (isRequestFinal(request.status)) throw new Error('This request is final.')
-  const fields = {}
-  const status = input.status
-  if (status && status !== 'REJECTED' && status !== nextRequestStatus(request.status)) throw new Error('This request cannot move to that status.')
-  const hasQuote = Object.hasOwn(input, 'quote')
-  if ((status === 'QUOTED' || hasQuote) && (!numeric(hasQuote ? input.quote : request.quote) || Number(hasQuote ? input.quote : request.quote) <= 0)) {
-    fields.quote = 'Enter a quote above zero.'
-  }
-  if (status === 'REJECTED' && !clean(input.rejectReason)) fields.reason = 'Enter a rejection reason.'
-  if (Object.hasOwn(input, 'note') && !clean(input.note)) fields.note = 'Enter an internal note.'
-  checkFields(fields)
-  if (hasQuote) request.quote = Number(input.quote)
-  if (input.note) request.notes.push({ text: clean(input.note), at: new Date().toISOString() })
-  if (status) request.status = status
-  if (status === 'REJECTED') request.rejectReason = clean(input.rejectReason)
-  return request
-})
+// Custom requests are now a real, backend-fed inbox (see
+// services/customRequests.js, hitting /api/custom-requests) with no
+// quote/status workflow, so the local demo collection above is no longer
+// surfaced anywhere — the 'custom-requests' seed data stays only for the
+// browser-storage migration path in store/database.js.

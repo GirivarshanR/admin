@@ -47,7 +47,7 @@ export async function exportAll() {
 }
 
 export { localExportAll as exportBrowserData }
-export { customRequests, canCancel, nextOrderStatus, isRequestFinal, nextRequestStatus } from './workflows.js'
+export { canCancel, nextOrderStatus } from './workflows.js'
 export { coupons, couponStatus } from './marketing.js'
 export { products } from './products.js'
 export { heroBanners } from './heroBanners.js'
@@ -56,8 +56,9 @@ export { menu } from './menu.js'
 export { pages } from './pages.js'
 export { faq } from './faq.js'
 export { contactMessages } from './contactMessages.js'
-export { customDesignRequests } from './customDesignRequests.js'
+export { customRequests } from './customRequests.js'
+export { customOptions } from './customOptions.js'
 export { RETURN_STATUSES, isOpenReturn } from './returns.js'
 export { resetDemoData, resetBrowserDemoData } from './database.js'
 export { categoryContent } from './categoryContent.js'
-export { ADJUSTMENT_REASONS, ORDER_FLOW, REQUEST_FLOW } from './seed.js'
+export { ADJUSTMENT_REASONS, ORDER_FLOW } from './seed.js'

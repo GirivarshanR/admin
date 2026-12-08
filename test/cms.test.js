@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   adjustStock, adjustVariantStock, cancelOrder, categories, collections, content, couponStatus, coupons,
-  customRequests, designs, exportAll, inventoryLog, orders, products, reorder, resetDemoData, settings, updateOrderStatus
+  designs, exportAll, inventoryLog, orders, products, reorder, resetDemoData, settings, updateOrderStatus
 } from '../src/services/index.js'
 import { getDashboard } from '../src/services/dashboard.js'
 
@@ -158,17 +158,6 @@ test('order transitions are sequential, and concurrent cancellation restores eac
   const shipped = await updateOrderStatus('ORD1003', 'SHIPPED', { courier: 'Courier', tracking: 'ABC' })
   assert.equal(shipped.timeline.at(-1).detail, 'Courier · ABC')
   assert.equal((await updateOrderStatus('ORD1003', 'DELIVERED')).status, 'DELIVERED')
-})
-
-test('custom request transitions validate quote and rejection inputs', async () => {
-  await assert.rejects(customRequests.update('CR1', { status: 'APPROVED' }), /cannot move/)
-  await assert.rejects(customRequests.update('CR1', { status: 'QUOTED' }), /quote/)
-  await assert.rejects(customRequests.update('CR1', { status: 'REJECTED' }), /reason/)
-  const quoted = await customRequests.update('CR1', { status: 'QUOTED', quote: 1000, note: 'Awaiting approval' })
-  assert.equal(quoted.quote, 1000)
-  assert.equal(quoted.notes[0].text, 'Awaiting approval')
-  await customRequests.update('CR1', { status: 'REJECTED', rejectReason: 'Sample reason' })
-  await assert.rejects(customRequests.update('CR1', { note: 'Late update' }), /final/)
 })
 
 test('marketing, dashboard, and settings follow seed and validation rules', async () => {

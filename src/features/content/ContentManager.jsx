@@ -14,12 +14,13 @@ import SectionManager from './SectionManager.jsx'
 import CategoryContentManager from './CategoryContentManager.jsx'
 import PagesManager from './PagesManager.jsx'
 import FaqManager from './FaqManager.jsx'
+import CustomizationManager from './CustomizationManager.jsx'
 import CatalogueImages from './CatalogueImages.jsx'
 
 const tabs = [
   ['banners', 'Hero banners', 'banners'], ['categories', 'Categories', catalogueMediaKeys.categories],
   ['collections', 'Collections', catalogueMediaKeys.collections], ['top-bar', 'Top bar', 'topBar'], ['menu', 'Menu', 'menu'],
-  ['section', 'Section', 'section'], ['pages', 'Pages', 'pages'], ['faq', 'FAQ', 'faq']
+  ['section', 'Section', 'section'], ['pages', 'Pages', 'pages'], ['custom', 'Custom', 'custom'], ['faq', 'FAQ', 'faq']
 ]
 const load = () => Promise.all([content.get(), collections.list()])
 
@@ -39,6 +40,7 @@ export default function ContentManager() {
       : key === 'menu' ? <MenuManager />
       : key === 'section' ? <SectionManager />
       : key === 'pages' ? <PagesManager />
+      : key === 'custom' ? <CustomizationManager />
       : key === 'faq' ? <FaqManager />
       : <ContentPanel key={active} active={active} contentKey={key} label={label} />}
   </>

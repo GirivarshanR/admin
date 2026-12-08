@@ -20,7 +20,8 @@ const sections = [
   { id: 'collections', label: 'Collections', link: '/collections' },
   { id: 'limited-edition', label: 'Limited Edition', link: '/shop?tag=limited-edition' },
   { id: 'back-in-stock', label: 'Back in Stock', link: '/shop?tag=back-in-stock' },
-  { id: 'offers', label: 'Offers', link: '/shop?tag=offers' }
+  { id: 'offers', label: 'Offers', link: '/shop?tag=offers' },
+  { id: 'custom-banner', label: 'Customization Banner', link: '/custom' }
 ]
 
 function sectionRows(savedLinks) {
@@ -134,7 +135,9 @@ export default function SectionManager() {
           onSave={item => save(draft, item, 'Section link saved.')}>
           {supportsSectionProducts(clean(draft.item.link)) || draft.productIds.length > 0
             ? <SectionProducts value={draft.productIds} onChange={productIds => setDraft({ ...draft, productIds })} disabled={mutation.busy} />
-            : <p className="muted">Use a /shop or /collections link to select products.</p>}
+            : draft.presetId === 'custom-banner'
+              ? null
+              : <p className="muted">Use a /shop or /collections link to select products.</p>}
         </MenuItemForm>}
         {menuLinks.length > 0 && <form className="grid max-w-lg gap-2" onSubmit={event => move(event, menuLinks.find(item => item._id === linkToMove))}>
           <FormField label="Move existing link to Section">
