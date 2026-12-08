@@ -100,8 +100,17 @@ export function OrderView({ initial, catalogue, store, orderReturns, hasReturnab
           {quoteMissing ? <p className="muted mt-3">No valid quote is saved for this order.</p> : <OrderTotals order={order} />}
         </section>
         <FormSection title="Timeline">
+          {/* Every entry here already happened (the timeline only logs
+              transitions that occurred) — once a later entry exists, an
+              earlier one (Placed, Packed, ...) is definitely done, so it's
+              shown emphasized regardless of whether its own status word is
+              normally treated as a "success" one. Only the most recent entry
+              keeps StatusBadge's default word-based colouring. */}
           <ol className="timeline">{order.timeline.map((entry, index) => <li key={index}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><StatusBadge status={entry.label || orderStatusLabel(order, entry.status)} /><time className="muted" dateTime={entry.at}>{displayDate(entry.at)}</time></div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <StatusBadge status={entry.label || orderStatusLabel(order, entry.status)} emphasize={index < order.timeline.length - 1} />
+              <time className="muted" dateTime={entry.at}>{displayDate(entry.at)}</time>
+            </div>
             {entry.detail && <p>{entry.detail}</p>}
           </li>)}
             {[['Out for delivery', delivery.outAt], ['Delivered in person', delivery.deliveredAt]].filter(([, at]) => at).map(([label, at]) => <li key={label}>

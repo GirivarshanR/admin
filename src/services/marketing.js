@@ -32,7 +32,7 @@ export function couponStatus(coupon, today = localDate()) {
   return 'Active'
 }
 
-const emptyContent = () => ({ pages: [], faq: [], categoryMedia: {}, collectionMedia: {} })
+const emptyContent = () => ({ categoryMedia: {}, collectionMedia: {} })
 const emptySettings = () => ({ storeName: '', email: '', phone: '', address: '', lowStockLimit: 3 })
 
 function singleton(name, empty, prepare) {
@@ -51,22 +51,9 @@ function singleton(name, empty, prepare) {
   }
 }
 
-export const content = singleton('content', emptyContent, input => {
-  const fields = {}
-  const pages = input.pages.map(page => {
-    if (!clean(page.title)) fields[page.slug + '.title'] = 'Enter a page title.'
-    return { slug: page.slug, title: clean(page.title), body: String(page.body ?? '') }
-  })
-  const faq = input.faq.map(item => {
-    if (!clean(item.question)) fields[item.id + '.question'] = 'Enter a question.'
-    if (!clean(item.answer)) fields[item.id + '.answer'] = 'Enter an answer.'
-    return { id: item.id, question: clean(item.question), answer: clean(item.answer) }
-  })
-  checkFields(fields)
-  return {
-    pages, faq, categoryMedia: input.categoryMedia, collectionMedia: input.collectionMedia
-  }
-})
+export const content = singleton('content', emptyContent, input => ({
+  categoryMedia: input.categoryMedia, collectionMedia: input.collectionMedia
+}))
 
 export const settings = singleton('settings', emptySettings, input => {
   const { storeName, email, phone, address } = Object.fromEntries(['storeName', 'email', 'phone', 'address'].map(key => [key, clean(input[key])]))

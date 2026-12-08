@@ -1,4 +1,4 @@
-import { Archive, ClipboardList, Files, Images, LayoutDashboard, Layers, Palette, RotateCcw, Settings, Shirt, Tag, TicketPercent, Users } from 'lucide-react'
+import { Archive, ClipboardList, Files, Images, Inbox, LayoutDashboard, Layers, Palette, PenTool, RotateCcw, Settings, Shirt, Tag, TicketPercent, Users } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import storeLogo from '../assets/tds-logo.svg'
 import { currentPath } from '../features/auth/AdminSession.jsx'
@@ -7,7 +7,7 @@ const groups = [
   { name: 'Overview', items: [['Dashboard', '/', LayoutDashboard]] },
   { name: 'Catalogue', items: [['Products', '/products', Shirt], ['Inventory', '/inventory', Archive], ['Categories', '/categories', Tag], ['Collections', '/collections', Layers]] },
   { name: 'Operations', items: [['Orders', '/orders', ClipboardList], ['Returns & Refunds', '/returns', RotateCcw], ['Custom requests', '/custom-requests', Palette], ['Designs', '/designs', Images]] },
-  { name: 'Storefront', items: [['Storefront content', '/content', Files], ['Coupons', '/coupons', TicketPercent], ['Settings', '/settings', Settings]] }
+  { name: 'Storefront', items: [['Storefront content', '/content', Files], ['Messages', '/messages', Inbox], ['Custom design requests', '/custom-designs', PenTool], ['Coupons', '/coupons', TicketPercent], ['Settings', '/settings', Settings]] }
 ]
 
 export default function Sidebar({ onNavigate, user, onSignOut, signingOut }) {

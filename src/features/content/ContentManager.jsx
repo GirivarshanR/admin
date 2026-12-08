@@ -12,8 +12,8 @@ import TopBarManager from './TopBarManager.jsx'
 import MenuManager from './MenuManager.jsx'
 import SectionManager from './SectionManager.jsx'
 import CategoryContentManager from './CategoryContentManager.jsx'
-import PageEditor from './PageEditor.jsx'
-import FaqEditor from './FaqEditor.jsx'
+import PagesManager from './PagesManager.jsx'
+import FaqManager from './FaqManager.jsx'
 import CatalogueImages from './CatalogueImages.jsx'
 
 const tabs = [
@@ -38,6 +38,8 @@ export default function ContentManager() {
       : key === 'topBar' ? <TopBarManager />
       : key === 'menu' ? <MenuManager />
       : key === 'section' ? <SectionManager />
+      : key === 'pages' ? <PagesManager />
+      : key === 'faq' ? <FaqManager />
       : <ContentPanel key={active} active={active} contentKey={key} label={label} />}
   </>
 }
@@ -108,8 +110,6 @@ function ContentEditor({ contentKey, label, value, mediaKind, records, onToggleS
       <FormSection title={label}>
         {mediaKind && <CatalogueImages records={records} {...props}
           onToggleStatus={onToggleStatus} togglingStatus={togglingStatus} />}
-        {contentKey === 'pages' && <PageEditor {...props} />}
-        {contentKey === 'faq' && <FaqEditor {...props} />}
         <div className="form-actions"><button className="button primary" type="submit" disabled={mutation.busy}>{mutation.busy ? 'Saving…' : 'Save ' + (label === 'FAQ' ? label : label.toLowerCase())}</button></div>
       </FormSection>
     </form>

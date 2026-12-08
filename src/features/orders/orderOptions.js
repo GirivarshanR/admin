@@ -1,7 +1,7 @@
 import { readAdminDetail } from '../../services/adminDetails.js'
 
 export const sourceOptions = [
-  { value: 'instagram', label: 'Instagram' }, { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'website', label: 'Website' }, { value: 'instagram', label: 'Instagram' }, { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'phone', label: 'Phone' }, { value: 'facebook', label: 'Facebook' },
   { value: 'inPerson', label: 'In person' }, { value: 'other', label: 'Other' }
 ]
@@ -10,7 +10,7 @@ export const paymentMethods = [
   { value: '', label: 'Choose a method' }, { value: 'cash', label: 'Cash' },
   { value: 'upi', label: 'UPI' }, { value: 'bankTransfer', label: 'Bank transfer' },
   { value: 'card', label: 'Card' }, { value: 'cod', label: 'Cash on delivery' },
-  { value: 'other', label: 'Other' }
+  { value: 'online', label: 'Online payment' }, { value: 'other', label: 'Other' }
 ]
 
 export const orderSource = order =>

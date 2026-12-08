@@ -22,6 +22,8 @@ import CustomRequestList from './features/custom-requests/CustomRequestList.jsx'
 import CustomRequestDetail from './features/custom-requests/CustomRequestDetail.jsx'
 
 import ContentManager from './features/content/ContentManager.jsx'
+import ContactMessages from './features/content/ContactMessages.jsx'
+import CustomDesignRequests from './features/content/CustomDesignRequests.jsx'
 import CouponList from './features/coupons/CouponList.jsx'
 import Settings from './features/settings/Settings.jsx'
 import Dashboard from './features/dashboard/Dashboard.jsx'
@@ -59,6 +61,8 @@ const cmsRoutes = [
     { path: 'custom-requests', handle: { title: 'Custom requests' }, element: <CustomRequestList /> },
     { path: 'custom-requests/:id', handle: { title: 'Request details', parent: { label: 'Custom requests', path: '/custom-requests' } }, element: <CustomRequestDetail /> },
     { path: 'content', handle: { title: 'Storefront content' }, element: <ContentManager /> },
+    { path: 'messages', handle: { title: 'Messages' }, element: <ContactMessages /> },
+    { path: 'custom-designs', handle: { title: 'Custom design requests' }, element: <CustomDesignRequests /> },
     { path: 'coupons', handle: { title: 'Coupons' }, element: <CouponList /> },
     { path: 'settings', handle: { title: 'Settings' }, element: <Settings /> },
     { path: 'users', handle: { title: 'Users' }, element: <RequireOwner><AdminUsers /></RequireOwner> },
