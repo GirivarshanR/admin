@@ -3,7 +3,7 @@ import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useUnsaved } from '../../components/useScreen.js'
-import { nextOrderStatus, recordSelfDelivery, updateOrderStatus } from '../../services/index.js'
+import { nextOrderStatus, recordSelfDelivery, setEstimatedDelivery, updateOrderStatus } from '../../services/index.js'
 import { orderStatusLabel } from './orderOptions.js'
 
 const actionLabels = { PACKED: 'Mark packed', SHIPPED: 'Mark shipped', DELIVERED: 'Mark delivered' }
@@ -14,14 +14,17 @@ const actionLabels = { PACKED: 'Mark packed', SHIPPED: 'Mark shipped', DELIVERED
 export default function OrderFulfilmentCard({ order, onUpdated }) {
   const [courier, setCourier] = useState(order.courier)
   const [tracking, setTracking] = useState(order.tracking)
+  const [trackingUrl, setTrackingUrl] = useState(order.trackingUrl ?? '')
+  const [estimatedDeliveryAt, setEstimatedDeliveryAt] = useState(order.estimatedDeliveryAt ?? '')
   const [offerSelfDelivery, setOfferSelfDelivery] = useState(false)
   const dispatch = useMutation()
   const selfDelivery = useMutation()
+  const etaMutation = useMutation()
   const pickup = order.fulfilment === 'pickup'
   const next = nextOrderStatus(order.status, order.fulfilment)
   const ship = next === 'SHIPPED'
   const nextLabel = pickup ? (next === 'PACKED' ? 'Mark ready for pickup' : 'Mark picked up') : actionLabels[next]
-  const guard = useUnsaved(ship && !offerSelfDelivery && (courier !== order.courier || tracking !== order.tracking))
+  const guard = useUnsaved(ship && !offerSelfDelivery && (courier !== order.courier || tracking !== order.tracking || trackingUrl !== (order.trackingUrl ?? '')))
 
   let body
   if (order.status === 'DELIVERED') {
@@ -36,11 +39,12 @@ export default function OrderFulfilmentCard({ order, onUpdated }) {
     body = <FormSection title="Fulfilment & Delivery">
       {!offerSelfDelivery ? <form className="grid gap-3" noValidate onSubmit={event => {
         event.preventDefault()
-        dispatch.run(() => updateOrderStatus(order.orderId, next, { courier, tracking }),
+        dispatch.run(() => updateOrderStatus(order.orderId, next, { courier, tracking, trackingUrl }),
           'Order marked ' + orderStatusLabel(order, next).toLowerCase() + '.', onUpdated)
       }}>
         <FormField label="Courier" required error={dispatch.errors.courier}><input value={courier} onChange={event => setCourier(event.target.value)} /></FormField>
         <FormField label="Tracking number" required error={dispatch.errors.tracking}><input value={tracking} onChange={event => setTracking(event.target.value)} /></FormField>
+        <FormField label="Tracking URL (optional)" error={dispatch.errors.trackingUrl}><input value={trackingUrl} onChange={event => setTrackingUrl(event.target.value)} placeholder="https://…" /></FormField>
         <div className="form-actions" style={{ justifyContent: 'space-between' }}>
           <button type="button" className="button small" disabled={dispatch.busy} onClick={() => setOfferSelfDelivery(true)}>Deliver myself instead</button>
           <button className="button primary" type="submit" disabled={dispatch.busy}>{dispatch.busy ? 'Saving…' : 'Mark shipped'}</button>
@@ -81,5 +85,22 @@ export default function OrderFulfilmentCard({ order, onUpdated }) {
     </FormSection>
   }
 
-  return <>{body}<UnsavedDialog blocker={guard.blocker} /></>
+  const eta = order.status !== 'CANCELLED' && <FormSection title="Estimated delivery">
+    <form className="grid gap-3" noValidate onSubmit={event => {
+      event.preventDefault()
+      etaMutation.run(() => setEstimatedDelivery(order.orderId, estimatedDeliveryAt), 'Estimated delivery date saved.', onUpdated)
+    }}>
+      <FormField label="Estimated delivery date (shown to the customer when set)" error={etaMutation.errors.date}>
+        <input type="date" value={estimatedDeliveryAt ? estimatedDeliveryAt.slice(0, 10) : ''}
+          onChange={event => setEstimatedDeliveryAt(event.target.value)} />
+      </FormField>
+      <div className="form-actions">
+        <button className="button primary" type="submit" disabled={etaMutation.busy || estimatedDeliveryAt === (order.estimatedDeliveryAt ?? '')}>
+          {etaMutation.busy ? 'Saving…' : 'Save estimate'}
+        </button>
+      </div>
+    </form>
+  </FormSection>
+
+  return <>{eta}{body}<UnsavedDialog blocker={guard.blocker} /></>
 }

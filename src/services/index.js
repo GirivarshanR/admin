@@ -26,6 +26,7 @@ export const updateOrderStatus = remote('updateOrderStatus', workflows.updateOrd
 export const recordOrderPayment = remoteMethod('recordOrderPayment')
 export const recordSelfDelivery = remoteMethod('recordSelfDelivery')
 export const addOrderNote = remoteMethod('addOrderNote')
+export const setEstimatedDelivery = remoteMethod('setEstimatedDelivery')
 export const settings = service('settings', localSettings, ['get', 'update'])
 export const designs = service('designs', localDesigns)
 export const returns = service('returns', localReturns)
