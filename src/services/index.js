@@ -24,6 +24,8 @@ export const orders = service('orders', workflows.orders, ['list', 'get', 'creat
 export const cancelOrder = remote('cancelOrder', workflows.cancelOrder)
 export const updateOrderStatus = remote('updateOrderStatus', workflows.updateOrderStatus)
 export const recordOrderPayment = remoteMethod('recordOrderPayment')
+export const recordSelfDelivery = remoteMethod('recordSelfDelivery')
+export const addOrderNote = remoteMethod('addOrderNote')
 export const settings = service('settings', localSettings, ['get', 'update'])
 export const designs = service('designs', localDesigns)
 export const returns = service('returns', localReturns)
@@ -57,7 +59,6 @@ export { menu } from './menu.js'
 export { pages } from './pages.js'
 export { faq } from './faq.js'
 export { contactMessages } from './contactMessages.js'
-export { customRequests } from './customRequests.js'
 export { customOptions } from './customOptions.js'
 export { RETURN_STATUSES, isOpenReturn } from './returns.js'
 export { resetDemoData, resetBrowserDemoData } from './database.js'

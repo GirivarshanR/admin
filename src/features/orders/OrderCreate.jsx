@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
@@ -29,12 +29,6 @@ const paise = value => Math.round((Number(value) || 0) * 100)
 const load = products.list
 
 export default function OrderCreate() {
-  const [params] = useSearchParams()
-  const requestId = params.get('request') ?? ''
-  return requestId ? <Navigate replace to={'/custom-requests/' + encodeURIComponent(requestId)} /> : <ManualOrder />
-}
-
-function ManualOrder() {
   const query = useQuery(load)
   return <ScreenState query={query}>{catalogue => <OrderForm catalogue={catalogue} />}</ScreenState>
 }
@@ -79,13 +73,12 @@ function OrderForm({ catalogue }) {
 
   return <>
     <form className="grid gap-4" onSubmit={submit} noValidate>
-      <div><Link className="button" to="/orders/custom-drafts/new">New custom draft</Link></div>
       <fieldset className="grid gap-4" disabled={disabled}>
         <FormSection title="Customer and order">
           <div className="form-grid">
             {textField('customer', 'Customer name', { required: true, maxLength: 160 })}
             {textField('phone', 'Phone', { required: shippingOrder, type: 'tel', maxLength: 20 })}
-            {selectField('source', 'Source channel', options('Choose a source', sourceOptions), true)}
+            {selectField('source', 'Source channel', options('Choose a source', sourceOptions.filter(option => option.value !== 'customRequest')), true)}
             {draft.source === 'other' && textField('sourceDetail', 'Source name', { required: true, maxLength: 80 })}
             {textField('placedAt', 'Order date and time', { required: true, type: 'datetime-local' })}
             <FormField label="Fulfilment" required error={save.errors.fulfilment}>
@@ -174,5 +167,8 @@ function OrderItem({ line, index, catalogue, errors, update, remove }) {
         <input type="number" min="0" step=".01" value={line.price} onChange={event => update({ price: event.target.value })} />
       </FormField>
     </div>
+    {line.kind === 'custom' && <FormField label="Custom print instructions" error={fieldError('instructions')}>
+      <textarea value={line.instructions ?? ''} onChange={event => update({ instructions: event.target.value })} />
+    </FormField>}
   </article>
 }

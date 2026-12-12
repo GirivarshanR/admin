@@ -3,5 +3,7 @@
   "email": "support@dripp-demo.example",
   "phone": "9000000000",
   "address": "Demo studio, Sample Lane, Bengaluru",
-  "lowStockLimit": 3
+  "lowStockLimit": 3,
+  "shippingFee": 79,
+  "freeShippingThreshold": 999
 }

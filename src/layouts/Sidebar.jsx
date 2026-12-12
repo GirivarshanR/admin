@@ -1,4 +1,4 @@
-import { Archive, Bookmark, ClipboardList, Contact, Files, Images, Inbox, LayoutDashboard, Layers, Palette, RotateCcw, Settings, Shirt, Tag, TicketPercent, Users } from 'lucide-react'
+import { Archive, Bookmark, ClipboardList, Contact, Files, Images, Inbox, LayoutDashboard, Layers, RotateCcw, Settings, Shirt, Tag, TicketPercent, Users } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import storeLogo from '../assets/tds-logo.svg'
 import { currentPath } from '../features/auth/AdminSession.jsx'
@@ -6,7 +6,7 @@ import { currentPath } from '../features/auth/AdminSession.jsx'
 const groups = [
   { name: 'Overview', items: [['Dashboard', '/', LayoutDashboard]] },
   { name: 'Catalogue', items: [['Products', '/products', Shirt], ['Inventory', '/inventory', Archive], ['Categories', '/categories', Tag], ['Collections', '/collections', Layers], ['Sections', '/sections', Bookmark]] },
-  { name: 'Operations', items: [['Orders', '/orders', ClipboardList], ['Returns & Refunds', '/returns', RotateCcw], ['Custom requests', '/custom-requests', Palette], ['Designs', '/designs', Images], ['Customers', '/customers', Contact]] },
+  { name: 'Operations', items: [['Orders', '/orders', ClipboardList], ['Returns & Refunds', '/returns', RotateCcw], ['Designs', '/designs', Images], ['Customers', '/customers', Contact]] },
   { name: 'Storefront', items: [['Storefront content', '/content', Files], ['Messages', '/messages', Inbox], ['Coupons', '/coupons', TicketPercent], ['Settings', '/settings', Settings]] }
 ]
 

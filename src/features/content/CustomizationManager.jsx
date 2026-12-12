@@ -34,7 +34,8 @@ export default function CustomizationManager() {
     <div className="section-intro">
       <p>Choose which garment categories customers can upload a custom design for on the storefront's /custom page,
         and which colours and sizes are offered for each. Every change below saves immediately.
-        A category stays hidden from /custom until it's added and enabled here.</p>
+        A category stays hidden from /custom until it's added and enabled here — each submission is then instantly
+        turned into an order, priced from that category's Default price (set under Catalogue → Categories).</p>
     </div>
     <ScreenState query={query}>{([categoryRows, savedRows]) => {
       // Rows saved before categoryName existed on the model have none in the

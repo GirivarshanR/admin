@@ -33,7 +33,7 @@ export function couponStatus(coupon, today = localDate()) {
 }
 
 const emptyContent = () => ({ categoryMedia: {}, collectionMedia: {} })
-const emptySettings = () => ({ storeName: '', email: '', phone: '', address: '', lowStockLimit: 3 })
+const emptySettings = () => ({ storeName: '', email: '', phone: '', address: '', lowStockLimit: 3, shippingFee: 79, freeShippingThreshold: 999 })
 
 function singleton(name, empty, prepare) {
   const get = () => readData(data => data[name])
@@ -58,12 +58,16 @@ export const content = singleton('content', emptyContent, input => ({
 export const settings = singleton('settings', emptySettings, input => {
   const { storeName, email, phone, address } = Object.fromEntries(['storeName', 'email', 'phone', 'address'].map(key => [key, clean(input[key])]))
   const limit = Number(input.lowStockLimit)
+  const shippingFee = Number(input.shippingFee)
+  const freeShippingThreshold = Number(input.freeShippingThreshold)
   checkFields({
     ...(!storeName && { storeName: 'Enter the store name.' }),
     ...(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && { email: 'Enter a valid email address.' }),
     ...(!/^[+\d][\d\s()-]{6,19}$/.test(phone) && { phone: 'Enter a valid phone number.' }),
     ...(!address && { address: 'Enter the store address.' }),
-    ...((!whole(input.lowStockLimit) || limit < 1 || limit > 50) && { lowStockLimit: 'Enter a whole number from 1 to 50.' })
+    ...((!whole(input.lowStockLimit) || limit < 1 || limit > 50) && { lowStockLimit: 'Enter a whole number from 1 to 50.' }),
+    ...((!numeric(input.shippingFee) || shippingFee < 0) && { shippingFee: 'Enter a delivery charge of 0 or more.' }),
+    ...((!numeric(input.freeShippingThreshold) || freeShippingThreshold < 0) && { freeShippingThreshold: 'Enter an order value of 0 or more.' })
   })
-  return { storeName, email, phone, address, lowStockLimit: limit }
+  return { storeName, email, phone, address, lowStockLimit: limit, shippingFee, freeShippingThreshold }
 })

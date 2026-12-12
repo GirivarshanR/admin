@@ -78,8 +78,8 @@ orders.update = (id, input) => input.status === 'CANCELLED'
   ? cancelOrder(id, input.cancelReason)
   : updateOrderStatus(id, input.status, input)
 
-// Custom requests are now a real, backend-fed inbox (see
-// services/customRequests.js, hitting /api/custom-requests) with no
-// quote/status workflow, so the local demo collection above is no longer
-// surfaced anywhere — the 'custom-requests' seed data stays only for the
-// browser-storage migration path in store/database.js.
+// A submitted custom request becomes a real order immediately (see
+// backend/src/operations/services/customRequestOrders.js), priced from its
+// category's Default price — it's just another row in `orders` above, with
+// no separate inbox or workflow of its own. The 'custom-requests' seed data
+// stays only for the browser-storage migration path in store/database.js.

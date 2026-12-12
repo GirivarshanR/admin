@@ -10,7 +10,7 @@ export default function StatCards({ counts, day }) {
     ['Pending orders', counts.pendingOrders, '/orders?status=PLACED', Clock],
     ['Orders to fulfil', counts.toFulfil, '/orders?status=fulfil', Package],
     ['Total cancelled orders', counts.cancelledOrders, '/orders?status=CANCELLED', CircleX],
-    ['Custom requests', counts.customRequests, '/custom-requests', Palette]
+    ['Custom print orders', counts.customRequestOrders, '/orders?source=customRequest', Palette]
   ]
   const attentionCards = [
     ['Out-of-stock products', counts.outOfStockProducts, '/products?status=published&stock=out', PackageX],

@@ -18,7 +18,7 @@ export function blankVariant(id = makeId('variant')) {
 // newly chosen colour gets a swatch that actually looks like that colour,
 // instead of staying at the colour-picker's default black until an admin
 // remembers to also drag the swatch themselves.
-const STANDARD_COLOUR_HEX = {
+export const STANDARD_COLOUR_HEX = {
   Black: '#141414', White: '#ffffff', Grey: '#9a9a9a', Cream: '#efe7d7', Beige: '#ddceb4',
   Olive: '#6b6f3c', Brown: '#6d4b32', Navy: '#20283f', Red: '#8f2225', Blue: '#2a3f7c',
   Green: '#2f6b3f', Maroon: '#6b1f2a', Orange: '#c1611a', Pink: '#d98ea8', Purple: '#5b3a74', Yellow: '#d9b02a',

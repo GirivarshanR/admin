@@ -24,9 +24,16 @@ export default function Settings() {
   </div>
 }
 
+// Settings saved before the delivery charge fields existed won't have them —
+// default to the values the checkout calculation used to hardcode, so the
+// form always shows a valid number and saving any other field doesn't fail.
+function withDefaults(config) {
+  return { shippingFee: 79, freeShippingThreshold: 999, ...config }
+}
+
 function SharedSettings() {
   const query = useQuery(settings.get)
-  return <ScreenState query={query}>{config => <SettingsForm initial={config} />}</ScreenState>
+  return <ScreenState query={query}>{config => <SettingsForm initial={withDefaults(config)} />}</ScreenState>
 }
 
 function SettingsForm({ initial }) {
@@ -57,6 +64,18 @@ function SettingsForm({ initial }) {
         <div className="form-grid">
           {field('storeName', 'Store name')}{field('email', 'Email', 'email')}{field('phone', 'Phone', 'tel')}
           <FormField label="Address" required error={write.errors.address}><textarea value={draft.address} onChange={event => set('address', event.target.value)} /></FormField>
+        </div>
+      </FormSection>
+      <FormSection title="Delivery charge">
+        <div className="form-grid">
+          <FormField label="Delivery charge (Rs)" required error={write.errors.shippingFee}
+            hint="Charged on website orders that don't reach the free-delivery order value below.">
+            <input type="number" min="0" step=".01" value={draft.shippingFee} onChange={event => set('shippingFee', event.target.value)} />
+          </FormField>
+          <FormField label="Free delivery over (Rs)" required error={write.errors.freeShippingThreshold}
+            hint="Orders at or above this value (after discount) get free delivery. Set to 0 to always charge the delivery charge.">
+            <input type="number" min="0" step=".01" value={draft.freeShippingThreshold} onChange={event => set('freeShippingThreshold', event.target.value)} />
+          </FormField>
         </div>
       </FormSection>
       <FormSection title="Inventory">
