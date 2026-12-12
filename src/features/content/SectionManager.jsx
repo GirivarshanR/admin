@@ -6,27 +6,31 @@ import Select from '../../components/Select.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { menu, products } from '../../services/index.js'
+import { menu, products, sections as catalogueSections } from '../../services/index.js'
 import { checkFields, clean } from '../../utils/validate.js'
 import ProductPicker from '../collections/ProductPicker.jsx'
 import MenuItemForm from './MenuItemForm.jsx'
 import { readSectionLink, supportsSectionProducts, writeSectionLink } from './sectionLinks.js'
 
-const sections = [
-  { id: 'new-arrivals', label: 'New Arrivals', link: '/shop?tag=new' },
-  { id: 'best-sellers', label: 'Best Sellers', link: '/shop?tag=bestseller' },
-  { id: 'trending-now', label: 'Trending Now', link: '/shop?tag=trending' },
-  { id: 'featured-products', label: 'Featured Products', link: '/shop?tag=featured' },
+// "Offers", "Collections" and "Customization Banner" stay as fixed special
+// presets — Offers is a computed price<mrp discount (not a stored tag),
+// Collections/Customization Banner are special routes, neither is managed
+// by the Sections catalogue (Catalogue > Sections). Every other preset is
+// now generated from that catalogue instead of being hardcoded here, so
+// creating/renaming/deleting a Section there is reflected here with no
+// further code change.
+const specialPresets = [
   { id: 'collections', label: 'Collections', link: '/collections' },
-  { id: 'limited-edition', label: 'Limited Edition', link: '/shop?tag=limited-edition' },
-  { id: 'back-in-stock', label: 'Back in Stock', link: '/shop?tag=back-in-stock' },
   { id: 'offers', label: 'Offers', link: '/shop?tag=offers' },
   { id: 'custom-banner', label: 'Customization Banner', link: '/custom' }
 ]
 
-function sectionRows(savedLinks) {
+function sectionRows(savedLinks, tagSections) {
   const remaining = new Set(savedLinks)
-  const presets = sections.map(({ id, label, link }) => {
+  const tagPresets = [...tagSections].sort((a, b) => a.order - b.order).map(section => ({
+    id: 'tag:' + section.slug, label: section.name, link: '/shop?tag=' + section.slug
+  }))
+  const presets = [...tagPresets, ...specialPresets].map(({ id, label, link }) => {
     const assigned = savedLinks.find(saved => saved.presetId === id)
     const matches = savedLinks.filter(saved => !saved.presetId && clean(saved.item.label).toLowerCase() === label.toLowerCase())
     const saved = assigned ?? (matches.length === 1 ? matches[0] : null)
@@ -36,8 +40,10 @@ function sectionRows(savedLinks) {
   return presets.concat(Array.from(remaining, ({ item, presetId }) => ({ key: item._id, presetId, name: item.label, item })))
 }
 
+const load = () => Promise.all([menu.listBySection(), catalogueSections.list()])
+
 export default function SectionManager() {
-  const query = useQuery(menu.listBySection)
+  const query = useQuery(load)
   const [draft, setDraft] = useState(null)
   const [linkToMove, setLinkToMove] = useState('')
   const selectedButton = useRef(null)
@@ -58,11 +64,11 @@ export default function SectionManager() {
 
   function rememberSection(entry) {
     const { _id } = entry.item
-    query.replace(previous => ({
+    query.replace(([previous, tagSections]) => [{
       menuLinks: previous.menuLinks.filter(item => item._id !== _id),
       sectionLinks: [...previous.sectionLinks.filter(saved => saved.item._id !== _id), entry]
         .sort((first, second) => first.item.order - second.item.order)
-    }))
+    }, tagSections])
   }
 
   function save(row, item, message, statusOnly = false) {
@@ -108,10 +114,10 @@ export default function SectionManager() {
   }
 
   return <FormSection title="Section">
-    <ScreenState query={query}>{({ menuLinks, sectionLinks }) => <>
+    <ScreenState query={query}>{([{ menuLinks, sectionLinks }, tagSections]) => <>
       <div className="space-y-6">
         <ul className="menu-section-options" aria-label="Storefront sections">
-          {sectionRows(sectionLinks).map(row => {
+          {sectionRows(sectionLinks, tagSections).map(row => {
             const { link, productIds } = readSectionLink(row.item.link)
             return <li key={row.key} className="flex items-center justify-between gap-3 p-3">
               <div className="min-w-0">

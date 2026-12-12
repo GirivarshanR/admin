@@ -200,9 +200,15 @@ export const categories = collectionService('categories', 'slug', (...args) => g
 export const collections = collectionService('collections', 'slug', (...args) => groupingRecord('collections', ...args), (data, collection) => {
   delete data.content[catalogueMediaKeys.collections][collection.slug]
 })
+// Mirrors backend/src/operations/services/catalog.js's sections export —
+// only exercised outside the browser (services/index.js's `shared` is true
+// whenever window exists, so the real admin always dispatches to the
+// backend instead), kept here so Object.keys(catalogue.sections) doesn't
+// throw at module load.
+export const sections = collectionService('sections', 'slug', (...args) => groupingRecord('sections', ...args))
 
 export const reorder = (type, ids) => writeData(data => {
-  if (!['categories', 'collections'].includes(type)) throw new Error('This list cannot be reordered here.')
+  if (!['categories', 'collections', 'sections'].includes(type)) throw new Error('This list cannot be reordered here.')
   if (new Set(ids).size !== data[type].length || ids.length !== data[type].length) throw new Error('The list changed. Reload it and try reordering again.')
   data[type] = ids.map((id, order) => ({ ...findRecord(data[type], 'slug', id), order }))
   return data[type]

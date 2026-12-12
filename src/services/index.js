@@ -15,6 +15,7 @@ const service = (name, local, methods = Object.keys(local)) => shared
 
 export const categories = service('categories', catalogue.categories)
 export const collections = service('collections', catalogue.collections)
+export const sections = service('sections', catalogue.sections)
 export const inventoryLog = service('inventoryLog', catalogue.inventoryLog, ['list'])
 export const adjustStock = remote('adjustStock', catalogue.adjustStock)
 export const adjustVariantStock = remote('adjustVariantStock', catalogue.adjustVariantStock)

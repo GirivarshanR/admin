@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './api.js'
+import { apiDelete, apiGet, apiPost } from './api.js'
 
 async function listBySection() {
   const rows = await apiGet('/api/menu')
@@ -10,5 +10,6 @@ async function listBySection() {
 export const menu = {
   list: async () => (await listBySection()).menuLinks,
   listBySection,
-  save: item => apiPost('/api/menu', item)
+  save: item => apiPost('/api/menu', item),
+  removeBySection: sectionId => apiDelete('/api/menu/section/' + encodeURIComponent(sectionId))
 }

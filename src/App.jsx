@@ -7,6 +7,7 @@ import ProductDetail from './features/products/ProductDetail.jsx'
 import InventoryTable from './features/inventory/InventoryTable.jsx'
 import CategoryManager from './features/categories/CategoryManager.jsx'
 import CollectionManager from './features/collections/CollectionManager.jsx'
+import SectionsManager from './features/sections/SectionsManager.jsx'
 import DesignList from './features/designs/DesignList.jsx'
 import DesignDetail from './features/designs/DesignDetail.jsx'
 
@@ -19,6 +20,8 @@ import ReturnList from './features/returns/ReturnList.jsx'
 import ReturnCreate from './features/returns/ReturnCreate.jsx'
 import ReturnDetail from './features/returns/ReturnDetail.jsx'
 import CustomRequestList from './features/custom-requests/CustomRequestList.jsx'
+import CustomerList from './features/customers/CustomerList.jsx'
+import CustomerDetail from './features/customers/CustomerDetail.jsx'
 
 import ContentManager from './features/content/ContentManager.jsx'
 import ContactMessages from './features/content/ContactMessages.jsx'
@@ -43,6 +46,7 @@ const cmsRoutes = [
     { path: 'inventory', handle: { title: 'Inventory' }, element: <InventoryTable /> },
     { path: 'categories', handle: { title: 'Categories' }, element: <CategoryManager /> },
     { path: 'collections', handle: { title: 'Collections' }, element: <CollectionManager /> },
+    { path: 'sections', handle: { title: 'Sections' }, element: <SectionsManager /> },
     { path: 'designs', handle: { title: 'Designs' }, element: <DesignList /> },
     { path: 'designs/:id', handle: { title: 'Design details', parent: { label: 'Designs', path: '/designs' } }, element: <DesignDetail /> },
     { path: 'orders', handle: { title: 'Orders' }, element: <OrderList /> },
@@ -57,6 +61,8 @@ const cmsRoutes = [
     { path: 'returns/custom/:id', handle: { title: 'Return details', parent: returnsParent }, element: <ReturnDetail local /> },
     { path: 'returns/:id', handle: { title: 'Return details', parent: returnsParent }, element: <ReturnDetail /> },
     { path: 'custom-requests', handle: { title: 'Custom requests' }, element: <CustomRequestList /> },
+    { path: 'customers', handle: { title: 'Customers' }, element: <CustomerList /> },
+    { path: 'customers/:id', handle: { title: 'Customer details', parent: { label: 'Customers', path: '/customers' } }, element: <CustomerDetail /> },
     { path: 'content', handle: { title: 'Storefront content' }, element: <ContentManager /> },
     { path: 'messages', handle: { title: 'Messages' }, element: <ContactMessages /> },
     { path: 'coupons', handle: { title: 'Coupons' }, element: <CouponList /> },

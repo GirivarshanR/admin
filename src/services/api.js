@@ -36,6 +36,7 @@ export async function apiRequest(path, options = {}) {
 export const apiGet = path => apiRequest(path)
 export const apiPost = (path, data) => apiRequest(path, { method: 'POST', body: JSON.stringify(data) })
 export const apiPut = (path, data) => apiRequest(path, { method: 'PUT', body: JSON.stringify(data) })
+export const apiPatch = (path, data) => apiRequest(path, { method: 'PATCH', body: JSON.stringify(data) })
 export const apiDelete = path => apiRequest(path, { method: 'DELETE' })
 
 export async function apiUpload(path, file) {

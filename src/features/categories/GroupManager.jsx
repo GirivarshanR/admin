@@ -11,13 +11,14 @@ import SortMenu from '../../components/SortMenu.jsx'
 import Toggle from '../../components/Toggle.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved, useUrlFilters } from '../../components/useScreen.js'
-import { categories, categoryContent, collections, products, reorder } from '../../services/index.js'
+import { categories, categoryContent, collections, menu, products, reorder, sections } from '../../services/index.js'
 import { slugify } from '../../utils/slug.js'
 import ProductPicker from '../collections/ProductPicker.jsx'
 
 const kinds = {
   categories: { service: categories, label: 'category', load: () => Promise.all([categories.list(), products.list()]) },
-  collections: { service: collections, label: 'collection', load: () => Promise.all([collections.list(), products.list()]) }
+  collections: { service: collections, label: 'collection', load: () => Promise.all([collections.list(), products.list()]) },
+  sections: { service: sections, label: 'section', load: () => Promise.all([sections.list(), products.list()]) }
 }
 const blank = { name: '', slug: '', description: '', status: 'active', productIds: [] }
 const statusOptions = [{ value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }]
@@ -41,6 +42,8 @@ export default function GroupManager({ type }) {
   const [deleting, setDeleting] = useState(null)
   const [ordered, setOrdered] = useState(null)
   const isCollection = type === 'collections'
+  const isCategory = type === 'categories'
+  const isSection = type === 'sections'
   const requestedSort = filters.get('sort')
   const sort = sortOptions.some(option => option.value === requestedSort) ? requestedSort : 'manual'
   const manualSort = sort === 'manual'
@@ -48,10 +51,14 @@ export default function GroupManager({ type }) {
   return <ScreenState query={query}>{([groups, allProducts]) => {
     const manual = ordered ?? [...groups].sort((a, b) => a.order - b.order)
     const categoryCounts = new Map()
-    if (!isCollection) {
+    if (isCategory) {
       for (const { category } of allProducts) categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1)
     }
-    const productCount = row => isCollection ? row.productIds.length : categoryCounts.get(row.slug) ?? 0
+    const productCount = row => {
+      if (isCollection) return row.productIds.length
+      if (isSection) return allProducts.filter(product => product.tags?.includes(row.slug)).length
+      return categoryCounts.get(row.slug) ?? 0
+    }
     const sortComparators = {
       'name-asc': (a, b) => collator.compare(a.name, b.name),
       'name-desc': (a, b) => collator.compare(b.name, a.name),
@@ -61,16 +68,21 @@ export default function GroupManager({ type }) {
       'status-desc': (a, b) => Number(a.status === 'active') - Number(b.status === 'active')
     }
     const visible = manualSort ? manual : [...manual].sort(sortComparators[sort])
+    const countLabel = count => isSection ? (count === 1 ? 'product tagged' : 'products tagged') : (count === 1 ? 'product' : 'products')
     return <>
       <PageAction><button className="button primary" type="button" onClick={add}><Plus size={16} /> New {label}</button></PageAction>
-      <div className="section-intro"><p>{isCollection ? 'Curate products and set the order of collections.' : 'Organise products and set the order of categories.'}</p></div>
+      <div className="section-intro"><p>{
+        isCollection ? 'Curate products and set the order of collections.'
+          : isSection ? 'Manage the tags products can be assigned, used for storefront sections and homepage placement.'
+            : 'Organise products and set the order of categories.'
+      }</p></div>
       <section className="card section-body" aria-label={type}>
         <div className="mb-3 flex flex-wrap items-center gap-3">
           <SortMenu options={sortOptions} value={sort} disabled={mutation.busy} onChange={value => filters.put('sort', value === 'manual' ? '' : value)} />
           {!manualSort && <small className="muted">Choose Manual order to reorder.</small>}
         </div>
         {visible.length ? <>
-          <div className="catalogue-columns catalogue-heading"><span>{isCollection ? 'Collection' : 'Category'}</span><span>Status</span><span>Actions</span></div>
+          <div className="catalogue-columns catalogue-heading"><span>{isCollection ? 'Collection' : isSection ? 'Section' : 'Category'}</span><span>Status</span><span>Actions</span></div>
           <ReorderList items={visible} getId={row => row.slug} getLabel={row => row.name} disabled={mutation.busy || !manualSort}
           onReorder={next => {
             mutation.run(() => reorder(type, next.map(row => row.slug)), 'Display order updated.', setOrdered, () => setOrdered(null))
@@ -80,7 +92,7 @@ export default function GroupManager({ type }) {
             return <div className="catalogue-columns">
               <div className="min-w-0">
                 <p className="font-bold break-words">{row.name}</p>
-                <small className="muted break-words">{row.slug} · {count} {count === 1 ? 'product' : 'products'}</small>
+                <small className="muted break-words">{row.slug} · {count} {countLabel(count)}</small>
               </div>
               <Toggle label={active ? 'Active' : 'Inactive'} accessibleLabel={row.name + ' active'}
                 checked={active} disabled={mutation.busy} onChange={checked => {
@@ -98,7 +110,7 @@ export default function GroupManager({ type }) {
         /></> : <EmptyState title={'No ' + type} action={<button className="button primary" type="button" onClick={add}>Add {label}</button>}>Create a {label} to organise your catalogue.</EmptyState>}
         <p className="muted mt-3 text-xs" role="status">{visible.length} {visible.length === 1 ? label : type}</p>
       </section>
-      {editing && <GroupForm key={editing.slug || 'new'} item={editing} service={service} label={label} collectionsMode={isCollection} products={allProducts}
+      {editing && <GroupForm key={editing.slug || 'new'} item={editing} service={service} label={label} type={type} products={allProducts}
         onClose={() => setEditing(null)} onSaved={saved => {
           const exists = manual.some(row => row.slug === saved.slug)
           setOrdered(exists ? manual.map(row => row.slug === saved.slug ? saved : row) : [...manual, saved])
@@ -109,11 +121,16 @@ export default function GroupManager({ type }) {
         onCancel={() => setDeleting(null)} onConfirm={() => mutation.run(async () => {
           await service.remove(deleting.slug)
           // A category also has a storefront-facing home page entry (its
-          // image/active state); remove that too so a deleted category
-          // actually disappears from the home page instead of lingering
-          // there with no catalog category behind it.
-          if (!isCollection) {
+          // image/active state); a section also has a possible homepage
+          // Section-tab placement (MenuItem) — remove those too so a
+          // deleted category/section actually disappears from the home
+          // page instead of lingering there with nothing behind it.
+          if (isCategory) {
             await categoryContent.remove(deleting.slug).catch(error => {
+              if (error.status !== 404) throw error
+            })
+          } else if (isSection) {
+            await menu.removeBySection('tag:' + deleting.slug).catch(error => {
               if (error.status !== 404) throw error
             })
           }
@@ -126,8 +143,10 @@ export default function GroupManager({ type }) {
   }}</ScreenState>
 }
 
-function GroupForm({ item, service, label, collectionsMode, products, onClose, onSaved }) {
+function GroupForm({ item, service, label, type, products, onClose, onSaved }) {
   const isExisting = Boolean(item.slug)
+  const isCollection = type === 'collections'
+  const isCategory = type === 'categories'
   const [draft, setDraft] = useState(item)
   const [autoSlug, setAutoSlug] = useState(!isExisting)
   const [discard, setDiscard] = useState(false)
@@ -155,8 +174,8 @@ function GroupForm({ item, service, label, collectionsMode, products, onClose, o
               <Select options={statusOptions} value={draft.status} onChange={event => set('status', event.target.value)} />
             </FormField>
           </div>
-          {collectionsMode && <FormField label="Description"><textarea value={draft.description} onChange={event => set('description', event.target.value)} /></FormField>}
-          {!collectionsMode && <div className="form-grid">
+          {isCollection && <FormField label="Description"><textarea value={draft.description} onChange={event => set('description', event.target.value)} /></FormField>}
+          {isCategory && <div className="form-grid">
             <FormField label="Default price (Rs)" error={mutation.errors.defaultPrice}
               hint="Used as the starting price for new products in this category. Leave blank to enter prices manually.">
               <input type="number" min=".01" step=".01" value={draft.defaultPrice ?? ''}
@@ -168,7 +187,7 @@ function GroupForm({ item, service, label, collectionsMode, products, onClose, o
                 onChange={event => set('skuPrefix', event.target.value.toUpperCase())} />
             </FormField>
           </div>}
-          {collectionsMode && <ProductPicker products={products} value={draft.productIds} onChange={value => set('productIds', value)}
+          {isCollection && <ProductPicker products={products} value={draft.productIds} onChange={value => set('productIds', value)}
             error={mutation.errors.productIds} disabled={mutation.busy} />}
         </div>
         <div className="form-actions">

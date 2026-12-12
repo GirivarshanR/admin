@@ -9,7 +9,7 @@ import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { products, categories, collections, designs } from '../../services/index.js'
+import { products, categories, collections, designs, sections } from '../../services/index.js'
 import { SIZES } from '../../utils/validate.js'
 import { slugify, uniqueValue } from '../../utils/slug.js'
 import { nextProductSku } from '../../utils/sku.js'
@@ -27,20 +27,6 @@ const standardColours = [
   'Navy', 'Olive', 'Orange', 'Pink', 'Purple', 'Red', 'White', 'Yellow'
 ]
 
-// Matches the storefront's shop-page tag filter (storefront/src/services/
-// productService.js's SHOP_SECTION_TAGS + FilterPanel.jsx's Print entry),
-// minus "offers" — that one isn't a stored tag, it's computed automatically
-// from price vs mrp, so there's nothing to pick here for it.
-const PRODUCT_TAGS = [
-  ['new', 'New Arrivals'],
-  ['bestseller', 'Best Sellers'],
-  ['trending', 'Trending Now'],
-  ['featured', 'Featured Products'],
-  ['limited-edition', 'Limited Edition'],
-  ['back-in-stock', 'Back in Stock'],
-  ['print', 'Print'],
-]
-
 function editorProduct(product) {
   const withSlots = images => images.map((image, index) => ({ ...image, slot: index }))
   return { ...product, images: withSlots(product.images),
@@ -50,17 +36,17 @@ function editorProduct(product) {
 export default function ProductForm() {
   const { id } = useParams()
   const load = useCallback(() => Promise.all([
-    id ? products.get(id) : Promise.resolve(blank), categories.list(), products.list(), designs.list(), collections.list()
+    id ? products.get(id) : Promise.resolve(blank), categories.list(), products.list(), designs.list(), collections.list(), sections.list()
   ]), [id])
   const query = useQuery(load)
 
-  return <ScreenState key={id ?? 'new'} query={query}>{([product, groups, all, artwork, allCollections]) => product
-    ? <Editor key={id ?? 'new'} product={product} groups={groups} all={all} artwork={artwork} allCollections={allCollections} />
+  return <ScreenState key={id ?? 'new'} query={query}>{([product, groups, all, artwork, allCollections, allSections]) => product
+    ? <Editor key={id ?? 'new'} product={product} groups={groups} all={all} artwork={artwork} allCollections={allCollections} allSections={allSections} />
     : <NotFound title="Product not found" back="/products" label="Back to products" />
   }</ScreenState>
 }
 
-function Editor({ product, groups, all, artwork, allCollections }) {
+function Editor({ product, groups, all, artwork, allCollections, allSections }) {
   const navigate = useNavigate()
   const initial = useRef(null)
   if (!initial.current) initial.current = editorProduct(product)
@@ -204,12 +190,12 @@ function Editor({ product, groups, all, artwork, allCollections }) {
             <legend className="font-bold">Tags</legend>
             <small className="muted">“Offers” isn’t picked here — it’s automatic whenever the price is below MRP.</small>
             <div className="grid gap-2 sm:grid-cols-2">
-              {PRODUCT_TAGS.map(([value, label]) => <label key={value} className="flex items-center gap-2">
-                <input type="checkbox" checked={draft.tags.includes(value)}
+              {allSections.filter(section => section.status === 'active').map(section => <label key={section.slug} className="flex items-center gap-2">
+                <input type="checkbox" checked={draft.tags.includes(section.slug)}
                   onChange={event => update('tags', event.target.checked
-                    ? [...draft.tags, value]
-                    : draft.tags.filter(tag => tag !== value))} />
-                {label}
+                    ? [...draft.tags, section.slug]
+                    : draft.tags.filter(tag => tag !== section.slug))} />
+                {section.name}
               </label>)}
             </div>
           </fieldset>
