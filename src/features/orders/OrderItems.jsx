@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import DesignReference from '../../components/DesignReference.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
+import TableScroll from '../../components/TableScroll.jsx'
 import { STANDARD_COLOUR_HEX } from '../products/ProductVariants.jsx'
 import { resolveAssetUrl } from '../../services/api.js'
 import { variantImage } from '../../utils/variants.js'
@@ -35,7 +36,7 @@ function ColourSwatch({ item, product }) {
 export default function OrderItems({ order, productsById, categoryNames, numbers }) {
   const showDesignIds = order.items.some(item => item.kind !== 'custom')
   const showCustomCharge = order.items.some(item => item.kind === 'custom')
-  return <div className="table-scroll" tabIndex={0} role="region" aria-label="Order items">
+  return <TableScroll label="Order items">
     <table>
       <thead><tr>{['Image', 'Product', 'Category', ...(showDesignIds ? ['Design ID'] : []), 'Colour', 'Size', 'Quantity',
         'Unit price', ...(showCustomCharge ? ['Customization'] : []), 'Line total'].map(column =>
@@ -59,5 +60,5 @@ export default function OrderItems({ order, productsById, categoryNames, numbers
         </tr>
       })}</tbody>
     </table>
-  </div>
+  </TableScroll>
 }

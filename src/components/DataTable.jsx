@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import Select from './Select.jsx'
 import { EmptyState } from './ScreenState.jsx'
+import TableScroll from './TableScroll.jsx'
 
 const size = 10
 const collator = new Intl.Collator('en-IN', { numeric: true, sensitivity: 'base' })
@@ -10,7 +11,7 @@ function SelectionCheckbox({ ids, selected, onSelection, label }) {
   const all = ids.length > 0 && ids.every(id => selected.has(id))
   const some = ids.some(id => selected.has(id))
 
-  return <input type="checkbox" checked={all} disabled={!ids.length} aria-label={label}
+  return <label className="selection-target"><input type="checkbox" checked={all} disabled={!ids.length} aria-label={label}
     ref={input => { if (input) input.indeterminate = some && !all }}
     onChange={() => {
       const next = new Set(selected)
@@ -19,7 +20,7 @@ function SelectionCheckbox({ ids, selected, onSelection, label }) {
         else next.add(id)
       }
       onSelection([...next])
-    }} />
+    }} /></label>
 }
 
 export default function DataTable({
@@ -66,7 +67,7 @@ export default function DataTable({
         : <label key={filter.label} className="inline-filter"><span>{filter.label}</span><input type={filter.type} value={filter.value} onChange={event => { filter.onChange(event.target.value); setPage(0) }} /></label>)}
       {toolbar}
     </div>}
-    <div className={scrollRows ? 'table-scroll' : 'table-scroll table-scroll-with-page'} tabIndex={0} role="region" aria-label={label + ' table scroll area'}>
+    <TableScroll label={label + ' table scroll area'} scrollRows={scrollRows}>
       <table>
         <thead><tr>
           {selected && <th className="selection-cell" scope="col"><SelectionCheckbox ids={ids} selected={selectedIds} onSelection={onSelection}
@@ -92,7 +93,7 @@ export default function DataTable({
           </tr>
         })}</tbody>
       </table>
-    </div>
+    </TableScroll>
     {!data.length && <EmptyState title={emptyTitle}>{emptyText}</EmptyState>}
     {footer && !paginated && <div className="table-footer" role="status">
       {data.length} {resultLabel}{data.length === 1 ? '' : 's'}

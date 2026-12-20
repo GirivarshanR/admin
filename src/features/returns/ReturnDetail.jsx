@@ -15,6 +15,7 @@ import { categories, orders, products, returns } from '../../services/index.js'
 import { loadDesignNumbers } from '../../services/adminDetails.js'
 import { variantImage, variantMrp } from '../../utils/variants.js'
 import { orderItemDesign } from '../orders/OrderItems.jsx'
+import TableScroll from '../../components/TableScroll.jsx'
 import { money } from '../../utils/money.js'
 import { itemVariant } from './ReturnCreate.jsx'
 
@@ -80,7 +81,7 @@ function ReturnView({ record, order, catalogue, groups, numbers, onSaved }) {
     <div className="detail-grid">
       <div className="grid content-start gap-4">
         <FormSection title="Returned items">
-          <div className="table-scroll" role="region" aria-label="Returned items" tabIndex={0}>
+          <TableScroll label="Returned items">
             <table>
               <thead><tr>{['Image', 'Product', 'SKU', 'Category', 'Design ID', 'Unit price', 'Current MRP', 'Quantity'].map(column =>
                 <th key={column} scope="col">{column}</th>)}</tr></thead>
@@ -102,7 +103,7 @@ function ReturnView({ record, order, catalogue, groups, numbers, onSaved }) {
                 </tr>
               })}</tbody>
             </table>
-          </div>
+          </TableScroll>
           <p className="mt-3 whitespace-pre-wrap break-words"><strong>Return reason</strong><br />{record.reason}</p>
         </FormSection>
         <FormSection title="Timeline">

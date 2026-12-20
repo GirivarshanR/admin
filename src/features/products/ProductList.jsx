@@ -97,7 +97,7 @@ export default function ProductList() {
           { label: 'Stock', options: [{value: '', label: 'All stock'}, {value: 'in', label: 'In stock'}, {value: 'low', label: 'Low stock'}, {value: 'out', label: 'Out of stock'}], value: stock, onChange: value => { setSelected([]); filters.put('stock', value) } }
         ]}
         selected={selected} onSelection={setSelected} emptyTitle="No products found"
-        toolbar={selected.length > 0 && <div className="flex items-center gap-2 ml-auto">
+        toolbar={selected.length > 0 && <div className="table-bulk-actions flex items-center gap-2 ml-auto">
           <span className="muted" aria-live="polite">{selected.length} selected</span>
           <button className="button small primary" type="button" disabled={mutation.busy} onClick={() => changeStatus(selected, 'published')}>Publish</button>
           <button className="button small" type="button" disabled={mutation.busy} onClick={() => changeStatus(selected, 'draft')}>Unpublish</button>

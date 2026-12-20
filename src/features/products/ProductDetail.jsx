@@ -5,6 +5,7 @@ import FormSection from '../../components/FormSection.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
+import TableScroll from '../../components/TableScroll.jsx'
 import { useQuery } from '../../components/useScreen.js'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
 import { loadDesignNumbers } from '../../services/adminDetails.js'
@@ -30,7 +31,7 @@ export default function ProductDetail() {
       {product.description && <p className="mt-3 whitespace-pre-wrap">{product.description}</p>}
     </FormSection>
     <FormSection title="Available colours">
-      <div className="table-scroll" role="region" aria-label="Available colours" tabIndex={0}>
+      <TableScroll label="Available colours">
         <table>
           <thead><tr>{['Image', 'Colour', 'SKU', 'Price', 'MRP', ...SIZES].map(column => <th scope="col" key={column}>{column}</th>)}</tr></thead>
           <tbody>{product.variants.map(variant => <tr key={variant.id}>
@@ -39,7 +40,7 @@ export default function ProductDetail() {
             {SIZES.map(size => <td key={size}>{variant.stock[size]}</td>)}
           </tr>)}</tbody>
         </table>
-      </div>
+      </TableScroll>
     </FormSection>
   </div> : <NotFound title="Product not found" back="/products" label="Back to products" />}</ScreenState>
 }

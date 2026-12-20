@@ -22,7 +22,12 @@ const colorOptions = [
 
 export default function BannerForm({ banner, errors, disabled, onChange, onSave, onDelete }) {
   const [saving, setSaving] = useState(false)
-  const change = (key, value) => onChange({ ...banner, [key]: value })
+  const [uploading, setUploading] = useState(false)
+  const [preview, setPreview] = useState('desktop')
+  const busy = disabled || saving || uploading
+  const mobilePreview = preview === 'mobile'
+  const previewImage = (mobilePreview && banner.imageUrlMobile) || banner.imageUrl
+  const change = (key, value) => onChange(current => ({ ...current, [key]: value }))
 
   async function save() {
     setSaving(true)
@@ -32,15 +37,19 @@ export default function BannerForm({ banner, errors, disabled, onChange, onSave,
   return <article className="rounded-lg border border-border">
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-border bg-surface px-4 py-2">
       <h3>{banner.buttonLabel || 'New hero banner'}</h3>
-      <button className="icon-button subtle" type="button" disabled={disabled || saving}
+      <button className="icon-button subtle" type="button" disabled={busy}
         aria-label={(banner._id ? 'Delete ' : 'Discard ') + (banner.buttonLabel || 'new hero banner')} onClick={onDelete}>
         <Trash2 size={16} />
       </button>
     </div>
     <div className="banner-editor">
-      <div className="grid gap-3">
-        <UploadImageField label="Photo" required value={banner.imageUrl} error={errors.imageUrl}
-          onChange={url => change('imageUrl', url)} />
+      <fieldset className="grid min-w-0 gap-3" disabled={busy} aria-label="Banner settings">
+        <UploadImageField label="Main photo" required value={banner.imageUrl} error={errors.imageUrl}
+          onChange={url => change('imageUrl', url)} onUploadingChange={setUploading} />
+        <UploadImageField label="Mobile photo (optional)" value={banner.imageUrlMobile} error={errors.imageUrlMobile}
+          onChange={url => change('imageUrlMobile', url)} onUploadingChange={setUploading} />
+        {banner.imageUrlMobile && <button className="button small justify-self-start" type="button"
+          onClick={() => change('imageUrlMobile', '')}>Remove mobile photo</button>}
         <FormField label="Link" required error={errors.link}>
           <input value={banner.link ?? ''} onChange={event => change('link', event.target.value)} />
         </FormField>
@@ -57,15 +66,22 @@ export default function BannerForm({ banner, errors, disabled, onChange, onSave,
         </FormField>
         <Toggle label="Active banner" checked={banner.active} onChange={value => change('active', value)} />
         <div className="form-actions">
-          <button className="button primary" type="button" disabled={disabled || saving} onClick={save}>
+          <button className="button primary" type="button" onClick={save}>
             {saving ? 'Saving…' : 'Save hero banner'}
           </button>
         </div>
-      </div>
-      <div className="grid gap-2 content-start">
+      </fieldset>
+      <div className="grid min-w-0 gap-2 content-start">
         <h3>Live preview</h3>
-        <div className="banner-preview" data-position={banner.buttonPosition ?? 'left-middle'}>
-          {banner.imageUrl && <ImagePreview src={resolveAssetUrl(banner.imageUrl)} className="banner-preview-image" />}
+        <div className="banner-preview-switch" role="group" aria-label="Preview size">
+          <button className="button small" type="button" aria-pressed={!mobilePreview}
+            onClick={() => setPreview('desktop')}>Desktop</button>
+          <button className="button small" type="button" aria-pressed={mobilePreview}
+            onClick={() => setPreview('mobile')}>Mobile</button>
+        </div>
+        <div className="banner-preview" data-position={banner.buttonPosition ?? 'left-middle'}
+          data-viewport={preview} data-image={mobilePreview && banner.imageUrlMobile ? 'mobile' : 'main'}>
+          {previewImage && <ImagePreview src={resolveAssetUrl(previewImage)} className="banner-preview-image" />}
           <div className="banner-preview-copy">
             {banner.buttonLabel && (
               <span className="hero-button-preview" data-color={banner.buttonColor ?? 'white'}>

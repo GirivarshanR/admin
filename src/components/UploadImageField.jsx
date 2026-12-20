@@ -3,7 +3,7 @@ import FormField from './FormField.jsx'
 import ImagePreview from './ImagePreview.jsx'
 import { apiUpload, resolveAssetUrl } from '../services/api.js'
 
-export default function UploadImageField({ label = 'Image', value, onChange, error, required }) {
+export default function UploadImageField({ label = 'Image', value, onChange, error, required, onUploadingChange }) {
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
@@ -12,6 +12,7 @@ export default function UploadImageField({ label = 'Image', value, onChange, err
     event.target.value = ''
     if (!file) return
     setUploading(true)
+    onUploadingChange?.(true)
     setUploadError('')
     try {
       const { url } = await apiUpload('/api/uploads', file)
@@ -20,6 +21,7 @@ export default function UploadImageField({ label = 'Image', value, onChange, err
       setUploadError(uploadErr.message)
     } finally {
       setUploading(false)
+      onUploadingChange?.(false)
     }
   }
 

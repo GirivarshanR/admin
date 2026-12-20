@@ -8,8 +8,21 @@ export default function Modal({ title, onClose, children, className = '', busy =
   useEffect(() => {
     const dialog = ref.current
     const previous = document.activeElement
+    const viewport = window.visualViewport
+    function fitViewport() {
+      dialog.style.setProperty('--dialog-viewport-height', viewport.height + 'px')
+      dialog.style.setProperty('--dialog-viewport-top', viewport.offsetTop + 'px')
+    }
+
     dialog.showModal()
+    if (viewport) {
+      fitViewport()
+      viewport.addEventListener('resize', fitViewport)
+      viewport.addEventListener('scroll', fitViewport)
+    }
     return () => {
+      viewport?.removeEventListener('resize', fitViewport)
+      viewport?.removeEventListener('scroll', fitViewport)
       dialog.close()
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus()
     }

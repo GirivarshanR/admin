@@ -6,11 +6,14 @@ import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import { useAdminLayout } from '../../layouts/AdminLayout.jsx'
 import { useQuery } from '../../components/useScreen.js'
 import { heroBanners } from '../../services/index.js'
+import { makeId } from '../../utils/validate.js'
 import BannerForm from './BannerForm.jsx'
 
 const blankBanner = () => ({
-  link: '', imageUrl: '', buttonLabel: 'Shop Now', buttonPosition: 'left-middle', buttonColor: 'white', active: true
+  draftId: makeId('banner'), link: '', imageUrl: '', imageUrlMobile: '',
+  buttonLabel: 'Shop Now', buttonPosition: 'left-middle', buttonColor: 'white', active: true
 })
+const key = row => row._id ?? row.draftId
 
 export default function HeroBannerManager() {
   const query = useQuery(heroBanners.list)
@@ -24,34 +27,34 @@ export default function HeroBannerManager() {
     onClick={() => setDrafts(previous => [...previous, blankBanner()])}><Plus size={15} /> Add hero banner</button>}>
     <ScreenState query={query}>{saved => {
       const rows = [...saved, ...drafts]
-      const key = row => row._id ?? drafts.indexOf(row)
 
       async function save(row) {
         const rowKey = key(row)
+        const { draftId, ...banner } = row
         setErrorsById(previous => ({ ...previous, [rowKey]: {} }))
         try {
-          const result = await heroBanners.save(row)
+          const result = await heroBanners.save(banner)
           notify('Hero banner saved.')
           if (row._id) query.replace(previous => previous.map(item => item._id === result._id ? result : item))
           else {
             query.replace(previous => [...previous, result])
-            setDrafts(previous => previous.filter(item => item !== row))
+            setDrafts(previous => previous.filter(item => item.draftId !== draftId))
           }
         } catch (error) {
           setErrorsById(previous => ({ ...previous, [rowKey]: error.fields ?? {} }))
           notify(error.message, 'error')
-          throw error
         }
       }
 
-      function change(row, next) {
-        if (row._id) query.replace(previous => previous.map(item => item === row ? next : item))
-        else setDrafts(previous => previous.map(item => item === row ? next : item))
+      function change(row, update) {
+        const updateRow = item => key(item) === key(row) ? update(item) : item
+        if (row._id) query.replace(previous => previous.map(updateRow))
+        else setDrafts(previous => previous.map(updateRow))
       }
 
       function requestDelete(row) {
         if (row._id) setPendingDelete(row)
-        else setDrafts(previous => previous.filter(item => item !== row))
+        else setDrafts(previous => previous.filter(item => item.draftId !== row.draftId))
       }
 
       async function confirmDelete() {
