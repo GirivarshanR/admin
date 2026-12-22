@@ -539,6 +539,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .overview-label svg { flex-shrink: 0; }
   .overview-sub { overflow-wrap: anywhere; }
   .artwork-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .zoomed-design { width: min(900px, 86vw); height: min(900px, 86vw); }
 }
 @media (max-width: 600px) {
   .dashboard { gap: 16px; }
