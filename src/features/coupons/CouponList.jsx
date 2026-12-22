@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
-import DataTable from '../../components/DataTable.jsx'
+import ContinuousTable from '../../components/ContinuousTable.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import { useMutation, useQuery, useUrlFilters } from '../../components/useScreen.js'
@@ -10,6 +10,18 @@ import { couponStatus, coupons } from '../../services/index.js'
 import { displayDate, localDate } from '../../utils/date.js'
 import { money } from '../../utils/money.js'
 import CouponForm from './CouponForm.jsx'
+
+const sortOptions = [
+  { value: 'code-asc', label: 'Code A–Z' },
+  { value: 'code-desc', label: 'Code Z–A' },
+  { value: 'dates-desc', label: 'Latest start first' },
+  { value: 'end-asc', label: 'Earliest expiry first' },
+  { value: 'minOrder-asc', label: 'Minimum low to high' },
+  { value: 'minOrder-desc', label: 'Minimum high to low' },
+  { value: 'limit-asc', label: 'Usage limit low to high' },
+  { value: 'limit-desc', label: 'Usage limit high to low' }
+]
+const sortAccessors = { end: row => row.end }
 
 export default function CouponList() {
   const query = useQuery(coupons.list)
@@ -24,7 +36,8 @@ export default function CouponList() {
     <PageAction><button type="button" className="button primary" onClick={() => setEditing({})}><Plus size={16} /> New coupon</button></PageAction>
     <ScreenState query={query}>{all => <>
       <div className="section-intro"><p>Manage discount codes, validity dates, and usage limits.</p></div>
-      <DataTable label="Coupons" rows={all.filter(row => !status || status === derived(row))} getId={row => row.code} emptyTitle="No coupons found"
+      <ContinuousTable label="Coupons" rows={all.filter(row => !status || status === derived(row))} getId={row => row.code} emptyTitle="No coupons found"
+        sortOptions={sortOptions} sortAccessors={sortAccessors} resultLabel="coupon"
         search={filters.get('q')} onSearch={value => filters.put('q', value)} searchBy={row => row.code}
         filters={[{ label: 'Coupon status', value: status, onChange: value => filters.put('status', value), options: [
           { value: '', label: 'All statuses' }, 'Scheduled', 'Active', 'Expired', 'Off'

@@ -1,72 +1,82 @@
 [
   {
+    "status": "active",
     "slug": "oversized",
     "name": "Oversized T-Shirts",
-    "imageUrl": "https://placehold.co/600x600/png?text=Oversized%20T-Shirts",
-    "order": 0,
-    "imageFileName": ""
+    "skuPrefix": "OVS",
+    "defaultPrice": 699,
+    "order": 0
   },
   {
+    "status": "active",
     "slug": "regular-fit",
     "name": "Regular Fit T-Shirts",
-    "imageUrl": "https://placehold.co/600x600/png?text=Regular%20Fit%20T-Shirts",
-    "order": 1,
-    "imageFileName": ""
+    "skuPrefix": "REG",
+    "defaultPrice": 449,
+    "order": 1
   },
   {
+    "status": "active",
     "slug": "hoodies",
     "name": "Hoodies",
-    "imageUrl": "https://placehold.co/600x600/png?text=Hoodies",
-    "order": 2,
-    "imageFileName": ""
+    "skuPrefix": "HOOD",
+    "defaultPrice": 1299,
+    "order": 2
   },
   {
+    "status": "active",
     "slug": "football-jerseys",
     "name": "Football Jerseys",
-    "imageUrl": "https://placehold.co/600x600/png?text=Football%20Jerseys",
-    "order": 3,
-    "imageFileName": ""
+    "skuPrefix": "JER",
+    "defaultPrice": 899,
+    "order": 3
   },
   {
+    "status": "active",
     "slug": "graphic-tees",
     "name": "Graphic Tees",
-    "imageUrl": "https://placehold.co/600x600/png?text=Graphic%20Tees",
-    "order": 4,
-    "imageFileName": ""
+    "skuPrefix": "GFX",
+    "defaultPrice": 649,
+    "order": 4
   },
   {
+    "status": "active",
     "slug": "polos",
     "name": "Polo T-Shirts",
-    "imageUrl": "https://placehold.co/600x600/png?text=Polo%20T-Shirts",
-    "order": 5,
-    "imageFileName": ""
+    "skuPrefix": "POLO",
+    "defaultPrice": 799,
+    "order": 5
   },
   {
+    "status": "active",
     "slug": "sweatshirts",
     "name": "Sweatshirts",
-    "imageUrl": "https://placehold.co/600x600/png?text=Sweatshirts",
-    "order": 6,
-    "imageFileName": ""
+    "skuPrefix": "SWT",
+    "defaultPrice": 1049,
+    "order": 6
   },
   {
+    "status": "active",
     "slug": "long-sleeves",
     "name": "Long Sleeves",
-    "imageUrl": "https://placehold.co/600x600/png?text=Long%20Sleeves",
-    "order": 7,
-    "imageFileName": ""
+    "skuPrefix": "LS",
+    "defaultPrice": 699,
+    "order": 7
   },
   {
+    "status": "active",
     "slug": "tank-tops",
     "name": "Tank Tops",
-    "imageUrl": "https://placehold.co/600x600/png?text=Tank%20Tops",
-    "order": 8,
-    "imageFileName": ""
+    "skuPrefix": "TANK",
+    "defaultPrice": 349,
+    "order": 8
   },
   {
+    "status": "active",
     "slug": "joggers",
     "name": "Joggers",
-    "imageUrl": "https://placehold.co/600x600/png?text=Joggers",
-    "order": 9,
-    "imageFileName": ""
+    "skuPrefix": "JOG",
+    "defaultPrice": 949,
+    "order": 9
   }
 ]

@@ -2,14 +2,14 @@ import { useId, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import ReorderList from '../../components/ReorderList.jsx'
 
-export default function ProductPicker({ products, value, onChange, error, disabled }) {
+export default function ProductPicker({ products, value, onChange, error, disabled, title = 'Collection products' }) {
   const [query, setQuery] = useState('')
   const inputId = useId()
   const selected = value.map(id => products.find(product => product.id === id) ?? { id, name: id, sku: '' })
   const matching = products.filter(product => (product.name + ' ' + product.sku).toLowerCase().includes(query.trim().toLowerCase()))
 
   return <section className="grid gap-3">
-    <h3>Collection products</h3>
+    <h3>{title}</h3>
     <label className="search-input" htmlFor={inputId}><Search size={17} aria-hidden="true" /><span className="sr-only">Search available products</span>
       <input id={inputId} type="search" placeholder="Search name or SKU" value={query} onChange={event => setQuery(event.target.value)} /></label>
     <div className="picker-results">

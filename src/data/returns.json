@@ -1,0 +1,201 @@
+[
+  {
+    "id": "RET-1001",
+    "orderId": "ORD1009",
+    "customer": "Vihaan Das",
+    "reason": "One of the two black tees was too loose.",
+    "items": [
+      {
+        "lineIndex": 0,
+        "productId": "p2",
+        "variantId": "p2-black",
+        "name": "Oversized White Tee",
+        "color": "Black",
+        "sku": "DS-P2-BLACK",
+        "size": "M",
+        "qty": 1,
+        "restocked": true,
+        "maxRefundPaise": 72400
+      }
+    ],
+    "maxRefundPaise": 72400,
+    "refund": {
+      "amountPaise": 72400,
+      "at": "2026-11-29T04:40:00.000Z",
+      "reference": "DEMO-RET-1001"
+    },
+    "createdAt": "2026-11-22T04:50:00.000Z",
+    "timeline": [
+      {
+        "status": "REQUESTED",
+        "detail": "",
+        "at": "2026-11-22T04:50:00.000Z"
+      },
+      {
+        "status": "APPROVED",
+        "detail": "",
+        "at": "2026-11-23T08:00:00.000Z"
+      },
+      {
+        "status": "RECEIVED",
+        "detail": "",
+        "at": "2026-11-28T06:00:00.000Z"
+      },
+      {
+        "status": "REFUNDED",
+        "detail": "",
+        "at": "2026-11-29T04:40:00.000Z"
+      }
+    ],
+    "status": "REFUNDED",
+    "updatedAt": "2026-11-29T04:40:00.000Z"
+  },
+  {
+    "id": "RET-1002",
+    "orderId": "ORD1008",
+    "customer": "Tara Singh",
+    "reason": "White tee had a print mark on arrival.",
+    "items": [
+      {
+        "lineIndex": 0,
+        "productId": "p5",
+        "variantId": "p5-white",
+        "name": "Wing Print Oversized Tee",
+        "color": "White",
+        "sku": "DS-P5-WHITE",
+        "size": "L",
+        "qty": 1,
+        "restocked": false,
+        "maxRefundPaise": 89900
+      }
+    ],
+    "maxRefundPaise": 89900,
+    "refund": null,
+    "createdAt": "2026-11-26T09:45:00.000Z",
+    "timeline": [
+      {
+        "status": "REQUESTED",
+        "detail": "",
+        "at": "2026-11-26T09:45:00.000Z"
+      },
+      {
+        "status": "APPROVED",
+        "detail": "",
+        "at": "2026-11-27T04:30:00.000Z"
+      },
+      {
+        "status": "RECEIVED",
+        "detail": "",
+        "at": "2026-12-01T10:15:00.000Z"
+      }
+    ],
+    "status": "RECEIVED",
+    "updatedAt": "2026-12-01T10:15:00.000Z"
+  },
+  {
+    "id": "RET-1003",
+    "orderId": "ORD1007",
+    "customer": "Rohan Patel",
+    "reason": "One cream tee was the wrong size.",
+    "items": [
+      {
+        "lineIndex": 0,
+        "productId": "p8",
+        "variantId": "p8-default",
+        "name": "Botanical Print Tee",
+        "color": "Cream",
+        "sku": "DS-P8",
+        "size": "XL",
+        "qty": 1,
+        "restocked": false,
+        "maxRefundPaise": 59900
+      }
+    ],
+    "maxRefundPaise": 59900,
+    "refund": null,
+    "createdAt": "2026-11-28T08:30:00.000Z",
+    "timeline": [
+      {
+        "status": "REQUESTED",
+        "detail": "",
+        "at": "2026-11-28T08:30:00.000Z"
+      },
+      {
+        "status": "APPROVED",
+        "detail": "",
+        "at": "2026-11-29T04:30:00.000Z"
+      }
+    ],
+    "status": "APPROVED",
+    "updatedAt": "2026-11-29T04:30:00.000Z"
+  },
+  {
+    "id": "RET-1004",
+    "orderId": "ORD1010",
+    "customer": "Zoya Khan",
+    "reason": "Customer first asked to return the jersey.",
+    "items": [
+      {
+        "lineIndex": 0,
+        "productId": "p14",
+        "variantId": "p14-default",
+        "name": "Number 08 Jersey",
+        "color": "Black",
+        "sku": "DS-P14",
+        "size": "XL",
+        "qty": 1,
+        "restocked": false,
+        "maxRefundPaise": 99900
+      }
+    ],
+    "maxRefundPaise": 99900,
+    "refund": null,
+    "createdAt": "2026-11-29T11:20:00.000Z",
+    "timeline": [
+      {
+        "status": "REQUESTED",
+        "detail": "",
+        "at": "2026-11-29T11:20:00.000Z"
+      },
+      {
+        "status": "REJECTED",
+        "detail": "Customer confirmed they are keeping the jersey.",
+        "at": "2026-11-30T04:10:00.000Z"
+      }
+    ],
+    "status": "REJECTED",
+    "updatedAt": "2026-11-30T04:10:00.000Z"
+  },
+  {
+    "id": "RET-1005",
+    "orderId": "ORD1006",
+    "customer": "Nila Thomas",
+    "reason": "One white wing-print tee was too loose.",
+    "items": [
+      {
+        "lineIndex": 1,
+        "productId": "p5",
+        "variantId": "p5-white",
+        "name": "Wing Print Oversized Tee",
+        "color": "White",
+        "sku": "DS-P5-WHITE",
+        "size": "M",
+        "qty": 1,
+        "restocked": false,
+        "maxRefundPaise": 90828
+      }
+    ],
+    "maxRefundPaise": 90828,
+    "refund": null,
+    "createdAt": "2026-12-02T04:00:00.000Z",
+    "timeline": [
+      {
+        "status": "REQUESTED",
+        "detail": "",
+        "at": "2026-12-02T04:00:00.000Z"
+      }
+    ],
+    "status": "REQUESTED",
+    "updatedAt": "2026-12-02T04:00:00.000Z"
+  }
+]

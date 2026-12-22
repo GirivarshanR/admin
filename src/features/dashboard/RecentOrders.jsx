@@ -12,7 +12,7 @@ export default function RecentOrders({ rows }) {
       columns={[
         { key: 'orderId', label: 'Order', render: row => <><Link className="table-link" to={'/orders/' + row.orderId}>{row.orderId}</Link><small className="block muted">{row.customer}</small></> },
         { key: 'date', label: 'Date', render: row => displayDate(row.placedAt) },
-        { key: 'total', label: 'Total', render: row => money(row.total) },
+        { key: 'total', label: 'Total', align: 'right', render: row => money(row.total) },
         { key: 'status', label: 'Status', align: 'right', render: row => <StatusBadge status={row.status} /> }
       ]}
     />

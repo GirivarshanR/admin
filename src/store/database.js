@@ -1,6 +1,8 @@
 import { createStore } from 'zustand/vanilla'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createSeed } from '../services/seed.js'
+import { migrateVariants } from '../utils/variants.js'
+import { migrateCatalogueMedia } from '../utils/catalogueImages.js'
 
 export const databaseKey = 'dripp-admin-cms-v1'
 
@@ -16,17 +18,44 @@ export const database = createStore(persist(set => ({
   commit: data => set({ data })
 }), {
   name: databaseKey,
-  version: 2,
+  version: 13,
   migrate: (saved, version) => {
-    if (version !== 1 || !saved?.data) return { data: createSeed() }
+    if (![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(version) || !saved?.data) return { data: createSeed() }
     const data = saved.data
-    for (const key of ['categories', 'collections', 'banners']) {
-      data[key] = data[key].map(row => ({ imageFileName: '', ...row }))
+    const requests = data['custom-requests'] ??= []
+    const existingRequests = new Set(requests.map(request => request.id))
+    requests.push(...createSeed()['custom-requests'].filter(request => ['CR7', 'CR8'].includes(request.id) && !existingRequests.has(request.id)))
+    if (version === 12) return { data }
+    data.returns ??= []
+    delete data.banners
+    if (data.content) {
+      delete data.content.topBar
+      delete data.content.menu
     }
-    data['inventory-log'] = data['inventory-log'].map((row, index) => ({
-      id: 'adjustment-migrated-' + index, ...row
-    }))
-    return { data }
+    if (version >= 8) return { data: migrateCatalogueMedia(data) }
+    const seedData = createSeed()
+    if (version === 1) {
+      for (const key of ['categories', 'collections']) {
+        data[key] = data[key].map(row => ({ imageFileName: '', ...row }))
+      }
+      data['inventory-log'] = data['inventory-log'].map((row, index) => ({
+        id: 'adjustment-migrated-' + index, ...row
+      }))
+    }
+    data.designs ??= []
+    const savedDesignIds = new Set(data.designs.map(design => design.id))
+    data.designs.push(...seedData.designs.filter(design => !savedDesignIds.has(design.id)))
+    if (version < 5) {
+      const seedCategories = new Map(seedData.categories.map(category => [category.slug, category]))
+      data.categories = data.categories.map(category => {
+        const seed = seedCategories.get(category.slug)
+        return { defaultPrice: seed?.defaultPrice ?? null, skuPrefix: seed?.skuPrefix ?? '', ...category }
+      })
+    }
+    if (version < 6) {
+      data.products = data.products.map(product => ({ ...product, designId: product.designId ?? null }))
+    }
+    return { data: migrateCatalogueMedia(migrateVariants(data)) }
   },
   storage,
   partialize: state => ({ data: state.data })

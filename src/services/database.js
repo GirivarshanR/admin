@@ -79,3 +79,10 @@ export const exportAll = () => readData(data => Object.fromEntries(
 ))
 
 export const resetDemoData = () => writeData(data => Object.assign(data, createSeed()))
+
+export const resetBrowserDemoData = () => writeData(data => {
+  const seed = createSeed()
+  data.coupons = seed.coupons
+  data['custom-requests'] = seed['custom-requests']
+  data.content = { ...data.content, pages: seed.content.pages, faq: seed.content.faq }
+})

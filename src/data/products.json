@@ -4,17 +4,11 @@
     "slug": "classic-black-tee",
     "sku": "DS-P1",
     "name": "Classic Black Tee",
-    "description": "Sample description",
+    "description": "An everyday black tee with a classic cut and a clean crew neck.",
     "category": "regular-fit",
-    "color": "Black",
+    "designId": null,
     "price": 499,
     "mrp": 799,
-    "stock": {
-      "S": 5,
-      "M": 12,
-      "L": 0,
-      "XL": 4
-    },
     "tags": [
       "bestseller"
     ],
@@ -27,24 +21,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Classic%20Black%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p1-default",
+        "color": "Black",
+        "sku": "DS-P1",
+        "stock": {
+          "S": 5,
+          "M": 12,
+          "L": 0,
+          "XL": 4
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p2",
     "slug": "oversized-white-tee",
     "sku": "DS-P2",
     "name": "Oversized White Tee",
-    "description": "Sample description",
+    "description": "A relaxed oversized tee with dropped shoulders, available in white and black.",
     "category": "oversized",
-    "color": "White",
+    "designId": null,
     "price": 699,
     "mrp": 999,
-    "stock": {
-      "S": 3,
-      "M": 8,
-      "L": 10,
-      "XL": 2
-    },
     "tags": [
       "new"
     ],
@@ -57,24 +61,48 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Oversized%20White%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p2-default",
+        "color": "White",
+        "sku": "DS-P2",
+        "stock": {
+          "S": 3,
+          "M": 8,
+          "L": 10,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      },
+      {
+        "id": "p2-black",
+        "color": "Black",
+        "sku": "DS-P2-BLACK",
+        "stock": {
+          "S": 3,
+          "M": 7,
+          "L": 3,
+          "XL": 1
+        },
+        "priceOverride": 749,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p3",
     "slug": "washed-grey-hoodie",
     "sku": "DS-P3",
     "name": "Washed Grey Hoodie",
-    "description": "Sample description",
+    "description": "A pullover hoodie with a faded grey finish and a roomy front pocket.",
     "category": "hoodies",
-    "color": "Grey",
+    "designId": null,
     "price": 1299,
     "mrp": 1799,
-    "stock": {
-      "S": 0,
-      "M": 0,
-      "L": 0,
-      "XL": 0
-    },
     "tags": [
       "new"
     ],
@@ -87,24 +115,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Washed%20Grey%20Hoodie",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p3-default",
+        "color": "Grey",
+        "sku": "DS-P3",
+        "stock": {
+          "S": 0,
+          "M": 0,
+          "L": 0,
+          "XL": 0
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p4",
     "slug": "striped-football-jersey",
     "sku": "DS-P4",
     "name": "Striped Football Jersey",
-    "description": "Sample description",
+    "description": "A black football jersey with bold stripes and a relaxed match-day fit.",
     "category": "football-jerseys",
-    "color": "Black",
+    "designId": null,
     "price": 899,
     "mrp": 1199,
-    "stock": {
-      "S": 6,
-      "M": 9,
-      "L": 7,
-      "XL": 3
-    },
     "tags": [
       "bestseller"
     ],
@@ -117,24 +155,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Striped%20Football%20Jersey",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p4-default",
+        "color": "Black",
+        "sku": "DS-P4",
+        "stock": {
+          "S": 6,
+          "M": 9,
+          "L": 7,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p5",
     "slug": "wing-print-oversized-tee",
     "sku": "DS-P5",
     "name": "Wing Print Oversized Tee",
-    "description": "Sample description",
+    "description": "A wing-print oversized tee in black and white, with a dropped shoulder.",
     "category": "oversized",
-    "color": "Black",
+    "designId": "demo-wing-print",
     "price": 899,
     "mrp": 1299,
-    "stock": {
-      "S": 4,
-      "M": 10,
-      "L": 8,
-      "XL": 5
-    },
     "tags": [
       "print",
       "bestseller"
@@ -148,24 +196,48 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Wing%20Print%20Oversized%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p5-default",
+        "color": "Black",
+        "sku": "DS-P5",
+        "stock": {
+          "S": 4,
+          "M": 10,
+          "L": 8,
+          "XL": 5
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      },
+      {
+        "id": "p5-white",
+        "color": "White",
+        "sku": "DS-P5-WHITE",
+        "stock": {
+          "S": 2,
+          "M": 4,
+          "L": 3,
+          "XL": 1
+        },
+        "priceOverride": 949,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p6",
     "slug": "statue-graphic-tee",
     "sku": "DS-P6",
     "name": "Statue Graphic Tee",
-    "description": "Sample description",
+    "description": "A black oversized tee featuring a classical statue graphic.",
     "category": "oversized",
-    "color": "Black",
+    "designId": null,
     "price": 849,
     "mrp": 1199,
-    "stock": {
-      "S": 2,
-      "M": 6,
-      "L": 6,
-      "XL": 0
-    },
     "tags": [
       "print",
       "new"
@@ -179,24 +251,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Statue%20Graphic%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p6-default",
+        "color": "Black",
+        "sku": "DS-P6",
+        "stock": {
+          "S": 2,
+          "M": 6,
+          "L": 6,
+          "XL": 0
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p7",
     "slug": "sand-oversized-tee",
     "sku": "DS-P7",
     "name": "Sand Oversized Tee",
-    "description": "Sample description",
+    "description": "A neutral sand tee with an oversized cut for easy layering.",
     "category": "oversized",
-    "color": "Beige",
+    "designId": null,
     "price": 749,
     "mrp": 1099,
-    "stock": {
-      "S": 7,
-      "M": 7,
-      "L": 5,
-      "XL": 5
-    },
     "tags": [],
     "images": [
       {
@@ -207,24 +289,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Sand%20Oversized%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p7-default",
+        "color": "Beige",
+        "sku": "DS-P7",
+        "stock": {
+          "S": 7,
+          "M": 7,
+          "L": 5,
+          "XL": 5
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p8",
     "slug": "botanical-print-tee",
     "sku": "DS-P8",
     "name": "Botanical Print Tee",
-    "description": "Sample description",
+    "description": "A cream everyday tee with a fine botanical print.",
     "category": "regular-fit",
-    "color": "Cream",
+    "designId": "demo-botanical-print",
     "price": 599,
     "mrp": 899,
-    "stock": {
-      "S": 5,
-      "M": 8,
-      "L": 4,
-      "XL": 2
-    },
     "tags": [
       "print",
       "new"
@@ -238,24 +330,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Botanical%20Print%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p8-default",
+        "color": "Cream",
+        "sku": "DS-P8",
+        "stock": {
+          "S": 5,
+          "M": 8,
+          "L": 4,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p9",
     "slug": "olive-essential-tee",
     "sku": "DS-P9",
     "name": "Olive Essential Tee",
-    "description": "Sample description",
+    "description": "A regular-fit olive tee for everyday wear.",
     "category": "regular-fit",
-    "color": "Olive",
+    "designId": null,
     "price": 449,
     "mrp": 699,
-    "stock": {
-      "S": 9,
-      "M": 11,
-      "L": 9,
-      "XL": 6
-    },
     "tags": [],
     "images": [
       {
@@ -266,24 +368,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Olive%20Essential%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p9-default",
+        "color": "Olive",
+        "sku": "DS-P9",
+        "stock": {
+          "S": 9,
+          "M": 11,
+          "L": 9,
+          "XL": 6
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p10",
     "slug": "sunburst-print-tee",
     "sku": "DS-P10",
     "name": "Sunburst Print Tee",
-    "description": "Sample description",
+    "description": "A white crew-neck tee with a bright sunburst print.",
     "category": "regular-fit",
-    "color": "White",
+    "designId": null,
     "price": 549,
     "mrp": 799,
-    "stock": {
-      "S": 0,
-      "M": 4,
-      "L": 6,
-      "XL": 3
-    },
     "tags": [
       "print"
     ],
@@ -296,24 +408,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Sunburst%20Print%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p10-default",
+        "color": "White",
+        "sku": "DS-P10",
+        "stock": {
+          "S": 0,
+          "M": 4,
+          "L": 6,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p11",
     "slug": "black-pullover-hoodie",
     "sku": "DS-P11",
     "name": "Black Pullover Hoodie",
-    "description": "Sample description",
+    "description": "A classic pullover hoodie with a front pocket in black or grey.",
     "category": "hoodies",
-    "color": "Black",
+    "designId": null,
     "price": 1399,
     "mrp": 1899,
-    "stock": {
-      "S": 3,
-      "M": 5,
-      "L": 5,
-      "XL": 2
-    },
     "tags": [
       "bestseller"
     ],
@@ -326,24 +448,48 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Black%20Pullover%20Hoodie",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p11-default",
+        "color": "Black",
+        "sku": "DS-P11",
+        "stock": {
+          "S": 3,
+          "M": 5,
+          "L": 5,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      },
+      {
+        "id": "p11-grey",
+        "color": "Grey",
+        "sku": "DS-P11-GREY",
+        "stock": {
+          "S": 0,
+          "M": 2,
+          "L": 4,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": 1799,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p12",
     "slug": "cream-print-hoodie",
     "sku": "DS-P12",
     "name": "Cream Print Hoodie",
-    "description": "Sample description",
+    "description": "A cream pullover hoodie with statement print artwork.",
     "category": "hoodies",
-    "color": "Cream",
+    "designId": null,
     "price": 1499,
     "mrp": 1999,
-    "stock": {
-      "S": 2,
-      "M": 4,
-      "L": 3,
-      "XL": 1
-    },
     "tags": [
       "print",
       "new"
@@ -357,24 +503,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Cream%20Print%20Hoodie",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p12-default",
+        "color": "Cream",
+        "sku": "DS-P12",
+        "stock": {
+          "S": 2,
+          "M": 4,
+          "L": 3,
+          "XL": 1
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p13",
     "slug": "brown-zip-hoodie",
     "sku": "DS-P13",
     "name": "Brown Zip Hoodie",
-    "description": "Sample description",
+    "description": "A brown zip hoodie for layering over tees and jerseys.",
     "category": "hoodies",
-    "color": "Brown",
+    "designId": null,
     "price": 1599,
     "mrp": 2199,
-    "stock": {
-      "S": 4,
-      "M": 4,
-      "L": 4,
-      "XL": 4
-    },
     "tags": [],
     "images": [
       {
@@ -385,24 +541,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Brown%20Zip%20Hoodie",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p13-default",
+        "color": "Brown",
+        "sku": "DS-P13",
+        "stock": {
+          "S": 4,
+          "M": 4,
+          "L": 4,
+          "XL": 4
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p14",
     "slug": "number-08-jersey",
     "sku": "DS-P14",
     "name": "Number 08 Jersey",
-    "description": "Sample description",
+    "description": "A black football jersey with a bold number 08 print.",
     "category": "football-jerseys",
-    "color": "Black",
+    "designId": "demo-number-08",
     "price": 999,
     "mrp": 1399,
-    "stock": {
-      "S": 5,
-      "M": 7,
-      "L": 6,
-      "XL": 2
-    },
     "tags": [
       "new"
     ],
@@ -415,24 +581,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Number%2008%20Jersey",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p14-default",
+        "color": "Black",
+        "sku": "DS-P14",
+        "stock": {
+          "S": 5,
+          "M": 7,
+          "L": 6,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p15",
     "slug": "white-retro-jersey",
     "sku": "DS-P15",
     "name": "White Retro Jersey",
-    "description": "Sample description",
+    "description": "A white jersey with retro football styling and contrast trim.",
     "category": "football-jerseys",
-    "color": "White",
+    "designId": null,
     "price": 949,
     "mrp": 1299,
-    "stock": {
-      "S": 3,
-      "M": 6,
-      "L": 0,
-      "XL": 3
-    },
     "tags": [],
     "images": [
       {
@@ -443,24 +619,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=White%20Retro%20Jersey",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p15-default",
+        "color": "White",
+        "sku": "DS-P15",
+        "stock": {
+          "S": 3,
+          "M": 6,
+          "L": 0,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p16",
     "slug": "red-street-jersey",
     "sku": "DS-P16",
     "name": "Red Street Jersey",
-    "description": "Sample description",
+    "description": "A red streetwear jersey with contrast accents.",
     "category": "football-jerseys",
-    "color": "Red",
+    "designId": null,
     "price": 999,
     "mrp": 1499,
-    "stock": {
-      "S": 4,
-      "M": 8,
-      "L": 8,
-      "XL": 4
-    },
     "tags": [
       "bestseller"
     ],
@@ -473,24 +659,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Red%20Street%20Jersey",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p16-default",
+        "color": "Red",
+        "sku": "DS-P16",
+        "stock": {
+          "S": 4,
+          "M": 8,
+          "L": 8,
+          "XL": 4
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p17",
     "slug": "tiger-graphic-tee",
     "sku": "DS-P17",
     "name": "Tiger Graphic Tee",
-    "description": "Sample description",
+    "description": "A black crew-neck tee with a bold tiger graphic.",
     "category": "graphic-tees",
-    "color": "Black",
+    "designId": null,
     "price": 699,
     "mrp": 999,
-    "stock": {
-      "S": 4,
-      "M": 8,
-      "L": 6,
-      "XL": 2
-    },
     "tags": [
       "print",
       "new"
@@ -504,24 +700,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Tiger%20Graphic%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p17-default",
+        "color": "Black",
+        "sku": "DS-P17",
+        "stock": {
+          "S": 4,
+          "M": 8,
+          "L": 6,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p18",
     "slug": "skyline-graphic-tee",
     "sku": "DS-P18",
     "name": "Skyline Graphic Tee",
-    "description": "Sample description",
+    "description": "A white everyday tee with a city skyline print.",
     "category": "graphic-tees",
-    "color": "White",
+    "designId": "demo-skyline-print",
     "price": 649,
     "mrp": 899,
-    "stock": {
-      "S": 5,
-      "M": 5,
-      "L": 5,
-      "XL": 5
-    },
     "tags": [
       "print"
     ],
@@ -534,24 +740,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Skyline%20Graphic%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p18-default",
+        "color": "White",
+        "sku": "DS-P18",
+        "stock": {
+          "S": 5,
+          "M": 5,
+          "L": 5,
+          "XL": 5
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p19",
     "slug": "flame-graphic-tee",
     "sku": "DS-P19",
     "name": "Flame Graphic Tee",
-    "description": "Sample description",
+    "description": "A grey graphic tee with a flame print across the chest.",
     "category": "graphic-tees",
-    "color": "Grey",
+    "designId": null,
     "price": 749,
     "mrp": 1099,
-    "stock": {
-      "S": 2,
-      "M": 7,
-      "L": 7,
-      "XL": 3
-    },
     "tags": [
       "print",
       "bestseller"
@@ -565,24 +781,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Flame%20Graphic%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p19-default",
+        "color": "Grey",
+        "sku": "DS-P19",
+        "stock": {
+          "S": 2,
+          "M": 7,
+          "L": 7,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p20",
     "slug": "black-classic-polo",
     "sku": "DS-P20",
     "name": "Black Classic Polo",
-    "description": "Sample description",
+    "description": "A black polo with a classic collar and clean finish.",
     "category": "polos",
-    "color": "Black",
+    "designId": null,
     "price": 799,
     "mrp": 1199,
-    "stock": {
-      "S": 6,
-      "M": 9,
-      "L": 8,
-      "XL": 4
-    },
     "tags": [
       "bestseller"
     ],
@@ -595,24 +821,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Black%20Classic%20Polo",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p20-default",
+        "color": "Black",
+        "sku": "DS-P20",
+        "stock": {
+          "S": 6,
+          "M": 9,
+          "L": 8,
+          "XL": 4
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p21",
     "slug": "white-tipped-polo",
     "sku": "DS-P21",
     "name": "White Tipped Polo",
-    "description": "Sample description",
+    "description": "A white polo with contrast tipping at the collar and sleeves.",
     "category": "polos",
-    "color": "White",
+    "designId": null,
     "price": 849,
     "mrp": 1199,
-    "stock": {
-      "S": 3,
-      "M": 6,
-      "L": 4,
-      "XL": 0
-    },
     "tags": [
       "new"
     ],
@@ -625,24 +861,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=White%20Tipped%20Polo",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p21-default",
+        "color": "White",
+        "sku": "DS-P21",
+        "stock": {
+          "S": 3,
+          "M": 6,
+          "L": 4,
+          "XL": 0
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p22",
     "slug": "navy-knit-polo",
     "sku": "DS-P22",
     "name": "Navy Knit Polo",
-    "description": "Sample description",
+    "description": "A knit polo with a textured finish, available in navy and charcoal.",
     "category": "polos",
-    "color": "Navy",
+    "designId": null,
     "price": 999,
     "mrp": 1399,
-    "stock": {
-      "S": 2,
-      "M": 4,
-      "L": 4,
-      "XL": 2
-    },
     "tags": [],
     "images": [
       {
@@ -653,24 +899,48 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Navy%20Knit%20Polo",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p22-default",
+        "color": "Navy",
+        "sku": "DS-P22",
+        "stock": {
+          "S": 2,
+          "M": 4,
+          "L": 4,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      },
+      {
+        "id": "p22-charcoal",
+        "color": "Charcoal",
+        "sku": "DS-P22-CHARCOAL",
+        "stock": {
+          "S": 2,
+          "M": 0,
+          "L": 3,
+          "XL": 2
+        },
+        "priceOverride": 1099,
+        "mrpOverride": 1499,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p23",
     "slug": "grey-crew-sweatshirt",
     "sku": "DS-P23",
     "name": "Grey Crew Sweatshirt",
-    "description": "Sample description",
+    "description": "A grey crew-neck sweatshirt with a relaxed fit.",
     "category": "sweatshirts",
-    "color": "Grey",
+    "designId": null,
     "price": 1099,
     "mrp": 1599,
-    "stock": {
-      "S": 4,
-      "M": 6,
-      "L": 6,
-      "XL": 3
-    },
     "tags": [
       "bestseller"
     ],
@@ -683,24 +953,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Grey%20Crew%20Sweatshirt",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p23-default",
+        "color": "Grey",
+        "sku": "DS-P23",
+        "stock": {
+          "S": 4,
+          "M": 6,
+          "L": 6,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p24",
     "slug": "black-print-sweatshirt",
     "sku": "DS-P24",
     "name": "Black Print Sweatshirt",
-    "description": "Sample description",
+    "description": "A black sweatshirt with a graphic print across the front.",
     "category": "sweatshirts",
-    "color": "Black",
+    "designId": null,
     "price": 1199,
     "mrp": 1699,
-    "stock": {
-      "S": 3,
-      "M": 5,
-      "L": 5,
-      "XL": 1
-    },
     "tags": [
       "print",
       "new"
@@ -714,24 +994,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Black%20Print%20Sweatshirt",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p24-default",
+        "color": "Black",
+        "sku": "DS-P24",
+        "stock": {
+          "S": 3,
+          "M": 5,
+          "L": 5,
+          "XL": 1
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p25",
     "slug": "cream-sweatshirt",
     "sku": "DS-P25",
     "name": "Cream Sweatshirt",
-    "description": "Sample description",
+    "description": "A cream crew-neck sweatshirt for simple everyday layering.",
     "category": "sweatshirts",
-    "color": "Cream",
+    "designId": null,
     "price": 1049,
     "mrp": 1499,
-    "stock": {
-      "S": 0,
-      "M": 3,
-      "L": 5,
-      "XL": 2
-    },
     "tags": [],
     "images": [
       {
@@ -742,24 +1032,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Cream%20Sweatshirt",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p25-default",
+        "color": "Cream",
+        "sku": "DS-P25",
+        "stock": {
+          "S": 0,
+          "M": 3,
+          "L": 5,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p26",
     "slug": "black-long-sleeve",
     "sku": "DS-P26",
     "name": "Black Long Sleeve Tee",
-    "description": "Sample description",
+    "description": "A black everyday tee with long sleeves and a crew neck.",
     "category": "long-sleeves",
-    "color": "Black",
+    "designId": null,
     "price": 699,
     "mrp": 999,
-    "stock": {
-      "S": 7,
-      "M": 9,
-      "L": 7,
-      "XL": 5
-    },
     "tags": [],
     "images": [
       {
@@ -770,24 +1070,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Black%20Long%20Sleeve%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p26-default",
+        "color": "Black",
+        "sku": "DS-P26",
+        "stock": {
+          "S": 7,
+          "M": 9,
+          "L": 7,
+          "XL": 5
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p27",
     "slug": "olive-long-sleeve",
     "sku": "DS-P27",
     "name": "Olive Long Sleeve Tee",
-    "description": "Sample description",
+    "description": "An olive long-sleeve tee with a relaxed streetwear fit.",
     "category": "long-sleeves",
-    "color": "Olive",
+    "designId": null,
     "price": 729,
     "mrp": 1049,
-    "stock": {
-      "S": 4,
-      "M": 6,
-      "L": 6,
-      "XL": 2
-    },
     "tags": [
       "new"
     ],
@@ -800,24 +1110,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Olive%20Long%20Sleeve%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p27-default",
+        "color": "Olive",
+        "sku": "DS-P27",
+        "stock": {
+          "S": 4,
+          "M": 6,
+          "L": 6,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p28",
     "slug": "sleeve-print-tee",
     "sku": "DS-P28",
     "name": "Sleeve Print Tee",
-    "description": "Sample description",
+    "description": "A white long-sleeve tee with graphic artwork down the sleeve.",
     "category": "long-sleeves",
-    "color": "White",
+    "designId": "demo-wing-print",
     "price": 799,
     "mrp": 1099,
-    "stock": {
-      "S": 3,
-      "M": 5,
-      "L": 4,
-      "XL": 2
-    },
     "tags": [
       "print"
     ],
@@ -830,24 +1150,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Sleeve%20Print%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p28-default",
+        "color": "White",
+        "sku": "DS-P28",
+        "stock": {
+          "S": 3,
+          "M": 5,
+          "L": 4,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p29",
     "slug": "white-rib-tank",
     "sku": "DS-P29",
     "name": "White Rib Tank",
-    "description": "Sample description",
+    "description": "A fitted white tank with a ribbed finish.",
     "category": "tank-tops",
-    "color": "White",
+    "designId": null,
     "price": 349,
     "mrp": 499,
-    "stock": {
-      "S": 8,
-      "M": 10,
-      "L": 8,
-      "XL": 6
-    },
     "tags": [],
     "images": [
       {
@@ -858,24 +1188,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=White%20Rib%20Tank",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p29-default",
+        "color": "White",
+        "sku": "DS-P29",
+        "stock": {
+          "S": 8,
+          "M": 10,
+          "L": 8,
+          "XL": 6
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p30",
     "slug": "black-gym-tank",
     "sku": "DS-P30",
     "name": "Black Gym Tank",
-    "description": "Sample description",
+    "description": "A black tank with a comfortable cut for training or layering.",
     "category": "tank-tops",
-    "color": "Black",
+    "designId": null,
     "price": 399,
     "mrp": 599,
-    "stock": {
-      "S": 5,
-      "M": 8,
-      "L": 8,
-      "XL": 4
-    },
     "tags": [
       "bestseller"
     ],
@@ -888,24 +1228,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Black%20Gym%20Tank",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p30-default",
+        "color": "Black",
+        "sku": "DS-P30",
+        "stock": {
+          "S": 5,
+          "M": 8,
+          "L": 8,
+          "XL": 4
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p31",
     "slug": "washed-print-tank",
     "sku": "DS-P31",
     "name": "Washed Print Tank",
-    "description": "Sample description",
+    "description": "A washed grey tank with a graphic print.",
     "category": "tank-tops",
-    "color": "Grey",
+    "designId": null,
     "price": 449,
     "mrp": 649,
-    "stock": {
-      "S": 0,
-      "M": 0,
-      "L": 0,
-      "XL": 0
-    },
     "tags": [
       "print"
     ],
@@ -918,24 +1268,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Washed%20Print%20Tank",
     "status": "draft",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p31-default",
+        "color": "Grey",
+        "sku": "DS-P31",
+        "stock": {
+          "S": 0,
+          "M": 0,
+          "L": 0,
+          "XL": 0
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p32",
     "slug": "black-joggers",
     "sku": "DS-P32",
     "name": "Black Joggers",
-    "description": "Sample description",
+    "description": "Black joggers with a tapered leg and cuffed ankles.",
     "category": "joggers",
-    "color": "Black",
+    "designId": null,
     "price": 999,
     "mrp": 1499,
-    "stock": {
-      "S": 5,
-      "M": 9,
-      "L": 9,
-      "XL": 5
-    },
     "tags": [
       "bestseller"
     ],
@@ -948,24 +1308,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Black%20Joggers",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p32-default",
+        "color": "Black",
+        "sku": "DS-P32",
+        "stock": {
+          "S": 5,
+          "M": 9,
+          "L": 9,
+          "XL": 5
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p33",
     "slug": "grey-joggers",
     "sku": "DS-P33",
     "name": "Grey Joggers",
-    "description": "Sample description",
+    "description": "Grey joggers with a relaxed fit and tapered leg.",
     "category": "joggers",
-    "color": "Grey",
+    "designId": null,
     "price": 949,
     "mrp": 1399,
-    "stock": {
-      "S": 3,
-      "M": 7,
-      "L": 6,
-      "XL": 3
-    },
     "tags": [],
     "images": [
       {
@@ -976,24 +1346,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Grey%20Joggers",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p33-default",
+        "color": "Grey",
+        "sku": "DS-P33",
+        "stock": {
+          "S": 3,
+          "M": 7,
+          "L": 6,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p34",
     "slug": "cargo-joggers",
     "sku": "DS-P34",
     "name": "Cargo Joggers",
-    "description": "Sample description",
+    "description": "Olive cargo joggers with utility pockets and a tapered fit.",
     "category": "joggers",
-    "color": "Olive",
+    "designId": null,
     "price": 1199,
     "mrp": 1699,
-    "stock": {
-      "S": 2,
-      "M": 5,
-      "L": 5,
-      "XL": 2
-    },
     "tags": [
       "new"
     ],
@@ -1006,24 +1386,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Cargo%20Joggers",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p34-default",
+        "color": "Olive",
+        "sku": "DS-P34",
+        "stock": {
+          "S": 2,
+          "M": 5,
+          "L": 5,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p35",
     "slug": "graffiti-graphic-tee",
     "sku": "DS-P35",
     "name": "Graffiti Graphic Tee",
-    "description": "Sample description",
+    "description": "A black tee with a graffiti-inspired graphic.",
     "category": "graphic-tees",
-    "color": "Black",
+    "designId": null,
     "price": 799,
     "mrp": 1199,
-    "stock": {
-      "S": 3,
-      "M": 6,
-      "L": 6,
-      "XL": 3
-    },
     "tags": [
       "print",
       "new"
@@ -1037,24 +1427,34 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Graffiti%20Graphic%20Tee",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p35-default",
+        "color": "Black",
+        "sku": "DS-P35",
+        "stock": {
+          "S": 3,
+          "M": 6,
+          "L": 6,
+          "XL": 3
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   },
   {
     "id": "p36",
     "slug": "beige-pocket-polo",
     "sku": "DS-P36",
     "name": "Beige Pocket Polo",
-    "description": "Sample description",
+    "description": "A beige polo with a front pocket and understated styling.",
     "category": "polos",
-    "color": "Beige",
+    "designId": null,
     "price": 899,
     "mrp": 1299,
-    "stock": {
-      "S": 4,
-      "M": 5,
-      "L": 5,
-      "XL": 2
-    },
     "tags": [],
     "images": [
       {
@@ -1065,6 +1465,22 @@
     "imageUrl": "https://placehold.co/800x1000/png?text=Beige%20Pocket%20Polo",
     "status": "published",
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "variants": [
+      {
+        "id": "p36-default",
+        "color": "Beige",
+        "sku": "DS-P36",
+        "stock": {
+          "S": 4,
+          "M": 5,
+          "L": 5,
+          "XL": 2
+        },
+        "priceOverride": null,
+        "mrpOverride": null,
+        "images": []
+      }
+    ]
   }
 ]

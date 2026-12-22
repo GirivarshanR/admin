@@ -1,84 +1,129 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Download } from 'lucide-react'
 import FormSection from '../../components/FormSection.jsx'
-import ScreenState, { EmptyState } from '../../components/ScreenState.jsx'
-import ConfirmDialog from '../../components/ConfirmDialog.jsx'
+import ScreenState from '../../components/ScreenState.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved, useUrlFilters } from '../../components/useScreen.js'
-import { banners, content } from '../../services/index.js'
-import { makeId } from '../../utils/validate.js'
-import BannerForm from './BannerForm.jsx'
+import { collections, content, exportStorefrontCatalogue, saveCatalogueMedia } from '../../services/index.js'
+import { catalogueMediaKeys } from '../../utils/catalogueImages.js'
+import { downloadJson } from '../../utils/downloadJson.js'
 import HeroBannerManager from './HeroBannerManager.jsx'
-import TopBarForm from './TopBarForm.jsx'
-import MenuEditor from './MenuEditor.jsx'
-import PageEditor from './PageEditor.jsx'
-import FaqEditor from './FaqEditor.jsx'
+import TopBarManager from './TopBarManager.jsx'
+import MenuManager from './MenuManager.jsx'
+import SectionManager from './SectionManager.jsx'
+import CategoryContentManager from './CategoryContentManager.jsx'
+import FaqManager from './FaqManager.jsx'
+import CustomizationManager from './CustomizationManager.jsx'
+import CatalogueImages from './CatalogueImages.jsx'
 
 const tabs = [
-  ['hero-banner', 'Hero banner', 'heroBanner'], ['banners', 'Banners', 'banners'], ['top-bar', 'Top bar', 'topBar'],
-  ['menu', 'Menu', 'menu'], ['pages', 'Pages', 'pages'], ['faq', 'FAQ', 'faq']
+  ['banners', 'Hero banners', 'banners'], ['categories', 'Categories', catalogueMediaKeys.categories],
+  ['collections', 'Collections', catalogueMediaKeys.collections], ['top-bar', 'Top bar', 'topBar'], ['menu', 'Menu', 'menu'],
+  ['section', 'Section', 'section'], ['custom', 'Custom', 'custom'], ['faq', 'FAQ', 'faq']
 ]
-const load = () => Promise.all([banners.list(), content.get()])
+const load = () => Promise.all([content.get(), collections.list()])
 
 export default function ContentManager() {
-  const query = useQuery(load)
   const filters = useUrlFilters()
   const [active, label, key] = tabs.find(([slug]) => slug === filters.get('tab')) ?? tabs[0]
 
   return <>
-    <div className="section-intro"><p>Manage storefront banners, navigation, and policy content.</p></div>
-    <nav className="content-tabs" aria-label="Content sections">
+    <div className="section-intro"><p>Edit hero banners, catalogue images, navigation, and FAQ.</p></div>
+    <nav className="content-tabs" aria-label="Storefront content sections">
       {tabs.map(([slug, text]) => <button key={slug} className="content-tab" aria-current={active === slug ? 'page' : undefined}
-        type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'hero-banner' ? '' : slug) }}>{text}</button>)}
+        type="button" onClick={() => { if (slug !== active) filters.put('tab', slug === 'banners' ? '' : slug) }}>{text}</button>)}
     </nav>
-    {key === 'heroBanner' ? <HeroBannerManager /> : <ScreenState query={query}>{([bannerData, contentData]) => <ContentEditor
-      key={active} contentKey={key} label={label} value={key === 'banners' ? bannerData : contentData[key]}
-      onSaved={saved => query.replace(([previousBanners, previousContent]) => key === 'banners' ? [saved, previousContent] : [previousBanners, saved])} />}</ScreenState>}
+    {active === 'banners' ? <HeroBannerManager />
+      : active === 'categories' ? <CategoryContentManager />
+      : key === 'topBar' ? <TopBarManager />
+      : key === 'menu' ? <MenuManager />
+      : key === 'section' ? <SectionManager />
+      : key === 'custom' ? <CustomizationManager />
+      : key === 'faq' ? <FaqManager />
+      : <ContentPanel key={active} active={active} contentKey={key} label={label} />}
   </>
 }
 
-function ContentEditor({ contentKey, label, value, onSaved }) {
+function ContentPanel({ active, contentKey: key, label }) {
+  const query = useQuery(load)
+  const mediaKind = active === 'collections' ? active : null
+  const toggleMutation = useMutation()
+
+  function toggleStatus(slug, status) {
+    toggleMutation.run(
+      () => collections.update(slug, { status }),
+      status === 'active' ? 'Collection set to active.' : 'Collection set to inactive.',
+      saved => query.replace(([previousContent, previousCollections]) => [
+        previousContent,
+        previousCollections.map(row => (row.slug === saved.slug ? saved : row)),
+      ]),
+    )
+  }
+
+  return <ScreenState query={query}>{([contentData, collectionRows]) => <ContentEditor contentKey={key} label={label}
+      value={contentData[key]} mediaKind={mediaKind} records={collectionRows}
+      onToggleStatus={mediaKind ? toggleStatus : undefined} togglingStatus={toggleMutation.busy}
+      onSaved={saved => query.replace(([previousContent, previousCollections]) => [
+        mediaKind ? { ...previousContent, [key]: saved } : saved,
+        previousCollections
+      ])} />
+  }</ScreenState>
+}
+
+function ContentEditor({ contentKey, label, value, mediaKind, records, onToggleStatus, togglingStatus, onSaved }) {
   const [draft, setDraft] = useState(value)
   const [baseline, setBaseline] = useState(value)
-  const [pendingDelete, setPendingDelete] = useState(null)
   const mutation = useMutation()
+  const publishing = useMutation()
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline)
   const guard = useUnsaved(dirty)
-  const props = { value: draft, onChange: setDraft, errors: mutation.errors, disabled: mutation.busy }
-  const bannerTab = contentKey === 'banners'
-  const addBanner = () => setDraft(previous => [...previous, {
-    id: makeId('banner'), placement: '', eyebrow: '', title: '', text: '', link: '', imageUrl: '', active: false
-  }])
+
+  // An uploaded/removed collection image is already persisted server-side by
+  // its own dedicated endpoint (CollectionImageField) — this only keeps the
+  // on-screen draft/baseline in sync so the unrelated "Save Collections"
+  // button never goes dirty from an image change and re-sends stale media
+  // over the generic saveCatalogueMedia RPC, which doesn't know about the
+  // uploaded image id and would clobber it. Same immediate-mutation pattern
+  // as toggleStatus above.
+  function syncMedia(slug, patch) {
+    setDraft(previous => ({ ...previous, [slug]: { ...previous[slug], ...patch } }))
+    setBaseline(previous => ({ ...previous, [slug]: { ...previous[slug], ...patch } }))
+  }
+
+  function save() {
+    if (mediaKind) {
+      const changes = Object.fromEntries(Object.entries(draft).filter(([slug, image]) =>
+        JSON.stringify(image) !== JSON.stringify(baseline[slug])))
+      return saveCatalogueMedia(mediaKind, changes)
+    }
+    return content.update({ [contentKey]: draft })
+  }
 
   return <>
+    {mediaKind && <div className="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-(--panel) p-4">
+      <p className="muted">Saved edits go live on the storefront immediately — no export or rebuild needed. The button below is just for an offline backup/snapshot.</p>
+      <button className="button" type="button" disabled={dirty || mutation.busy || publishing.busy}
+        onClick={() => publishing.run(async () => downloadJson(await exportStorefrontCatalogue(), 'storefront-catalogue.json'), 'Storefront catalogue exported.')}>
+        <Download size={16} /> Export storefront catalogue
+      </button>
+    </div>}
     <form noValidate onSubmit={event => {
       event.preventDefault()
       mutation.run(
-        () => bannerTab ? banners.replace(draft) : content.update({ [contentKey]: draft }),
+        save,
         label + ' saved.',
         saved => {
-          const next = bannerTab ? saved : saved[contentKey]
+          const next = mediaKind ? saved : saved[contentKey]
           setBaseline(next); setDraft(next); onSaved(saved)
         }
       )
     }}>
-      <FormSection title={label} action={bannerTab && <button className="button small" type="button" disabled={mutation.busy} onClick={addBanner}><Plus size={15} /> Add banner</button>}>
-        {bannerTab && <div className="grid gap-4">
-          {draft.length ? draft.map(banner => <BannerForm key={banner.id} banner={banner} errors={mutation.errors} disabled={mutation.busy}
-            onDelete={() => setPendingDelete(banner)} onChange={next => setDraft(previous => previous.map(item => item.id === next.id ? next : item))} />)
-            : <EmptyState title="No banners">Add a banner to feature on your storefront.</EmptyState>}
-        </div>}
-        {contentKey === 'topBar' && <TopBarForm {...props} />}
-        {contentKey === 'menu' && <MenuEditor {...props} />}
-        {contentKey === 'pages' && <PageEditor {...props} />}
-        {contentKey === 'faq' && <FaqEditor {...props} />}
+      <FormSection title={label}>
+        {mediaKind && <CatalogueImages records={records} value={draft} onImageSynced={syncMedia} disabled={mutation.busy}
+          onToggleStatus={onToggleStatus} togglingStatus={togglingStatus} />}
         <div className="form-actions"><button className="button primary" type="submit" disabled={mutation.busy}>{mutation.busy ? 'Saving…' : 'Save ' + (label === 'FAQ' ? label : label.toLowerCase())}</button></div>
       </FormSection>
     </form>
-    {pendingDelete && <ConfirmDialog title="Delete banner?" label="Delete banner" onCancel={() => setPendingDelete(null)}
-      onConfirm={() => { setDraft(previous => previous.filter(item => item.id !== pendingDelete.id)); setPendingDelete(null) }}>
-      <p>The banner will be removed when you save the tab.</p>
-    </ConfirmDialog>}
     <UnsavedDialog blocker={guard.blocker} />
   </>
 }

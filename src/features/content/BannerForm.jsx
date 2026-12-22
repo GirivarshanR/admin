@@ -1,42 +1,94 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import FormField from '../../components/FormField.jsx'
-import ImageField from '../../components/ImageField.jsx'
-import ImagePreview from '../../components/ImagePreview.jsx'
+import Select from '../../components/Select.jsx'
 import Toggle from '../../components/Toggle.jsx'
-import { imageUrlAllowed } from '../../utils/validate.js'
+import UploadImageField from '../../components/UploadImageField.jsx'
+import ImagePreview from '../../components/ImagePreview.jsx'
+import { resolveAssetUrl } from '../../services/api.js'
 
-export default function BannerForm({ banner, errors, onChange, onDelete, disabled }) {
-  const [temporary, setTemporary] = useState('')
-  const change = (key, value) => onChange({ ...banner, [key]: value })
-  const input = (key, label, required) => <FormField label={label} required={required} error={errors[banner.id + '.' + key] ?? (key === 'placement' && banner.active ? errors.placement : undefined)}>
-    <input value={banner[key]} onChange={event => change(key, event.target.value)} />
-  </FormField>
-  const source = temporary || (imageUrlAllowed(banner.imageUrl) ? banner.imageUrl : '')
-  return <article className="border border-border">
-    <div className="flex items-center justify-between gap-3 px-3 py-2 bg-surface border-b border-border">
-      <h3>{banner.title || 'New banner'}</h3>
-      <button className="icon-button subtle" type="button" aria-label={'Delete ' + (banner.title || 'new banner')} disabled={disabled} onClick={onDelete}><Trash2 size={16} /></button>
+const positionOptions = [
+  { value: 'left-bottom', label: 'Bottom left' },
+  { value: 'right-bottom', label: 'Bottom right' },
+  { value: 'right-middle', label: 'Middle right' },
+  { value: 'left-middle', label: 'Middle left' }
+]
+
+const colorOptions = [
+  { value: 'white', label: 'White' },
+  { value: 'dark', label: 'Black' },
+  { value: 'outline', label: 'Outline' }
+]
+
+export default function BannerForm({ banner, errors, disabled, onChange, onSave, onDelete }) {
+  const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [preview, setPreview] = useState('desktop')
+  const busy = disabled || saving || uploading
+  const mobilePreview = preview === 'mobile'
+  const previewImage = (mobilePreview && banner.imageUrlMobile) || banner.imageUrl
+  const change = (key, value) => onChange(current => ({ ...current, [key]: value }))
+
+  async function save() {
+    setSaving(true)
+    try { await onSave(banner) } finally { setSaving(false) }
+  }
+
+  return <article className="rounded-lg border border-border">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg border-b border-border bg-surface px-4 py-2">
+      <h3>{banner.buttonLabel || 'New hero banner'}</h3>
+      <button className="icon-button subtle" type="button" disabled={busy}
+        aria-label={(banner._id ? 'Delete ' : 'Discard ') + (banner.buttonLabel || 'new hero banner')} onClick={onDelete}>
+        <Trash2 size={16} />
+      </button>
     </div>
     <div className="banner-editor">
-      <div className="grid gap-3">
-        <div className="form-grid">{input('placement', 'Placement', true)}{input('eyebrow', 'Eyebrow')}</div>
-        {input('title', 'Title', true)}
-        <FormField label="Text"><textarea value={banner.text} onChange={event => change('text', event.target.value)} /></FormField>
-        {input('link', 'Link')}
-        <ImageField value={{ url: banner.imageUrl, fileName: banner.imageFileName ?? '' }} onPreview={setTemporary}
-          error={errors[banner.id + '.imageUrl']} onChange={({url, fileName}) => onChange({ ...banner, imageUrl: url, imageFileName: fileName })} />
+      <fieldset className="grid min-w-0 gap-3" disabled={busy} aria-label="Banner settings">
+        <UploadImageField label="Main photo" required value={banner.imageUrl} error={errors.imageUrl}
+          onChange={url => change('imageUrl', url)} onUploadingChange={setUploading} />
+        <UploadImageField label="Mobile photo (optional)" value={banner.imageUrlMobile} error={errors.imageUrlMobile}
+          onChange={url => change('imageUrlMobile', url)} onUploadingChange={setUploading} />
+        {banner.imageUrlMobile && <button className="button small justify-self-start" type="button"
+          onClick={() => change('imageUrlMobile', '')}>Remove mobile photo</button>}
+        <FormField label="Link" required error={errors.link}>
+          <input value={banner.link ?? ''} onChange={event => change('link', event.target.value)} />
+        </FormField>
+        <FormField label="Button label" required error={errors.buttonLabel}>
+          <input value={banner.buttonLabel ?? ''} onChange={event => change('buttonLabel', event.target.value)} />
+        </FormField>
+        <FormField label="Button placement" error={errors.buttonPosition}>
+          <Select options={positionOptions} value={banner.buttonPosition ?? 'left-middle'}
+            onChange={event => change('buttonPosition', event.target.value)} />
+        </FormField>
+        <FormField label="Button color" error={errors.buttonColor}>
+          <Select options={colorOptions} value={banner.buttonColor ?? 'white'}
+            onChange={event => change('buttonColor', event.target.value)} />
+        </FormField>
         <Toggle label="Active banner" checked={banner.active} onChange={value => change('active', value)} />
-      </div>
-      <div className="grid gap-2 content-start">
+        <div className="form-actions">
+          <button className="button primary" type="button" onClick={save}>
+            {saving ? 'Saving…' : 'Save hero banner'}
+          </button>
+        </div>
+      </fieldset>
+      <div className="grid min-w-0 gap-2 content-start">
         <h3>Live preview</h3>
-        <div className="banner-preview">
-          {source && <ImagePreview src={source} className="banner-preview-image" />}
+        <div className="banner-preview-switch" role="group" aria-label="Preview size">
+          <button className="button small" type="button" aria-pressed={!mobilePreview}
+            onClick={() => setPreview('desktop')}>Desktop</button>
+          <button className="button small" type="button" aria-pressed={mobilePreview}
+            onClick={() => setPreview('mobile')}>Mobile</button>
+        </div>
+        <div className="banner-preview" data-position={banner.buttonPosition ?? 'left-middle'}
+          data-viewport={preview} data-image={mobilePreview && banner.imageUrlMobile ? 'mobile' : 'main'}>
+          {previewImage && <ImagePreview src={resolveAssetUrl(previewImage)} className="banner-preview-image" />}
           <div className="banner-preview-copy">
-            {banner.eyebrow && <small>{banner.eyebrow}</small>}
-            <h3>{banner.title || 'Banner title'}</h3>
-            {banner.text && <p>{banner.text}</p>}
-            {banner.link && <span className="preview-link">{banner.link}</span>}
+            {banner.buttonLabel && (
+              <span className="hero-button-preview" data-color={banner.buttonColor ?? 'white'}>
+                {banner.buttonLabel}
+              </span>
+            )}
+            {banner.link && <span className="banner-preview-link">{banner.link}</span>}
           </div>
         </div>
       </div>

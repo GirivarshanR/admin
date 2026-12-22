@@ -6,23 +6,34 @@ import FormSection from '../../components/FormSection.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { exportAll, resetDemoData, settings } from '../../services/index.js'
+import { exportAll, resetBrowserDemoData, settings } from '../../services/index.js'
 import { localDate } from '../../utils/date.js'
+import { downloadJson } from '../../utils/downloadJson.js'
+import { workspaceStatus } from '../../services/operations.js'
+import WorkspaceImport from './WorkspaceImport.jsx'
+import AppearanceSettings from './AppearanceSettings.jsx'
 
 export default function Settings() {
-  const query = useQuery(settings.get)
-  return <ScreenState query={query}>{config => <SettingsForm initial={config} />}</ScreenState>
+  const workspace = useQuery(workspaceStatus)
+  return <div className="grid gap-4">
+    <AppearanceSettings />
+    <ScreenState query={workspace}>{status => status.ready
+      ? <SharedSettings />
+      : <WorkspaceImport onRefresh={workspace.retry} />
+    }</ScreenState>
+  </div>
 }
 
-function downloadJson(documentData) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(documentData, null, 2) + '\n'], { type: 'application/json' }))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = 'dripp-store-demo-' + localDate() + '.json'
-  document.body.append(anchor)
-  anchor.click()
-  anchor.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+// Settings saved before the delivery charge fields existed won't have them —
+// default to the values the checkout calculation used to hardcode, so the
+// form always shows a valid number and saving any other field doesn't fail.
+function withDefaults(config) {
+  return { shippingFee: 79, freeShippingThreshold: 999, ...config }
+}
+
+function SharedSettings() {
+  const query = useQuery(settings.get)
+  return <ScreenState query={query}>{config => <SettingsForm initial={withDefaults(config)} />}</ScreenState>
 }
 
 function SettingsForm({ initial }) {
@@ -44,7 +55,7 @@ function SettingsForm({ initial }) {
   }
 
   return <div className="grid gap-4">
-    <div className="section-intro mb-0"><p>Update store information, inventory thresholds, and demo data.</p></div>
+    <div className="section-intro mb-0"><p>Update shared store information and inventory thresholds.</p></div>
     <form className="grid gap-4" noValidate onSubmit={event => {
       event.preventDefault()
       write.run(() => settings.update(draft), 'Settings saved.', apply)
@@ -53,6 +64,18 @@ function SettingsForm({ initial }) {
         <div className="form-grid">
           {field('storeName', 'Store name')}{field('email', 'Email', 'email')}{field('phone', 'Phone', 'tel')}
           <FormField label="Address" required error={write.errors.address}><textarea value={draft.address} onChange={event => set('address', event.target.value)} /></FormField>
+        </div>
+      </FormSection>
+      <FormSection title="Delivery charge">
+        <div className="form-grid">
+          <FormField label="Delivery charge (Rs)" required error={write.errors.shippingFee}
+            hint="Charged on website orders that don't reach the free-delivery order value below.">
+            <input type="number" min="0" step=".01" value={draft.shippingFee} onChange={event => set('shippingFee', event.target.value)} />
+          </FormField>
+          <FormField label="Free delivery over (Rs)" required error={write.errors.freeShippingThreshold}
+            hint="Orders at or above this value (after discount) get free delivery. Set to 0 to always charge the delivery charge.">
+            <input type="number" min="0" step=".01" value={draft.freeShippingThreshold} onChange={event => set('freeShippingThreshold', event.target.value)} />
+          </FormField>
         </div>
       </FormSection>
       <FormSection title="Inventory">
@@ -64,18 +87,21 @@ function SettingsForm({ initial }) {
         <div className="form-actions"><button className="button primary" type="submit" disabled={busy}>{write.busy ? 'Saving…' : 'Save settings'}</button></div>
       </FormSection>
     </form>
-    <FormSection title="Demo data">
+    <FormSection title="Workspace data">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="muted">Download a copy of the CMS data or restore the supplied demo records.</p>
+        <p className="muted">Export shared records and this browser’s settings for demo features. Private artwork files are stored with the server database.</p>
         <div className="flex flex-wrap gap-2">
-          <button className="button" type="button" disabled={busy} onClick={() => demo.run(async () => downloadJson(await exportAll()), 'Demo data exported.')}><Download size={16} /> Export JSON</button>
-          <button className="button" type="button" disabled={busy} onClick={() => setReset(true)}><RotateCcw size={16} /> Reset demo data</button>
+          <button className="button" type="button" disabled={busy}
+            onClick={() => demo.run(async () => downloadJson(await exportAll(), 'dripp-store-workspace-' + localDate() + '.json'), 'Workspace data exported.')}>
+            <Download size={16} /> Export JSON
+          </button>
+          <button className="button" type="button" disabled={busy} onClick={() => setReset(true)}><RotateCcw size={16} /> Reset browser demo data</button>
         </div>
       </div>
     </FormSection>
     {reset && <ConfirmDialog title="Reset demo data?" label="Confirm reset" busy={demo.busy} onCancel={() => setReset(false)}
-      onConfirm={() => demo.run(resetDemoData, 'Demo data reset.', data => { apply(data.settings); setReset(false) })}>
-      <p>This replaces all saved CMS changes in this browser with the original demo records.</p>
+      onConfirm={() => demo.run(resetBrowserDemoData, 'Browser demo data reset.', () => setReset(false))}>
+      <p>This restores the browser’s demo content, coupons, and custom requests.</p>
     </ConfirmDialog>}
     <UnsavedDialog blocker={guard.blocker} />
   </div>

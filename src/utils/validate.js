@@ -13,7 +13,6 @@ export const clean = value => String(value ?? '').trim()
 export const numeric = value => clean(value) !== '' && Number.isFinite(Number(value))
 export const whole = value => numeric(value) && Number.isSafeInteger(Number(value))
 export const SIZES = ['S', 'M', 'L', 'XL']
-export const totalStock = product => SIZES.reduce((sum, size) => sum + product.stock[size], 0)
 export const isLow = (units, limit) => units >= 1 && units <= limit
 
 export function imageUrlAllowed(value) {

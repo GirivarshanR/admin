@@ -1,7 +1,9 @@
 {
   "storeName": "The Dripp Store",
-  "email": "support@example.com",
+  "email": "support@dripp-demo.example",
   "phone": "9000000000",
-  "address": "Sample address",
-  "lowStockLimit": 3
+  "address": "Demo studio, Sample Lane, Bengaluru",
+  "lowStockLimit": 3,
+  "shippingFee": 79,
+  "freeShippingThreshold": 999
 }
