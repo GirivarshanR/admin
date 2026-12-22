@@ -50,5 +50,14 @@ export async function apiUpload(path, file) {
 // storefront assets the admin mirrors under its own /demo/ folder for preview.
 export function resolveAssetUrl(url) {
   if (!url) return url
-  return url.startsWith('/uploads/') ? API_URL + url : cataloguePreviewUrl(url)
+  return (url.startsWith('/uploads/') || url.startsWith('/api/')) ? API_URL + url : cataloguePreviewUrl(url)
+}
+
+// A plain <a download> is ignored by the browser for a cross-origin resource
+// (admin and API are different origins) unless the response itself sets
+// Content-Disposition — only our own /uploads/<id> route supports that
+// (?download=1), so only append it there; an external/typed URL is left as-is.
+export function downloadableAssetUrl(url) {
+  const resolved = resolveAssetUrl(url)
+  return resolved && url?.startsWith('/uploads/') ? resolved + '?download=1' : resolved
 }

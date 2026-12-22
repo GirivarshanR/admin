@@ -77,7 +77,18 @@ function ContentEditor({ contentKey, label, value, mediaKind, records, onToggleS
   const publishing = useMutation()
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline)
   const guard = useUnsaved(dirty)
-  const props = { value: draft, onChange: setDraft, errors: mutation.errors, disabled: mutation.busy }
+
+  // An uploaded/removed collection image is already persisted server-side by
+  // its own dedicated endpoint (CollectionImageField) — this only keeps the
+  // on-screen draft/baseline in sync so the unrelated "Save Collections"
+  // button never goes dirty from an image change and re-sends stale media
+  // over the generic saveCatalogueMedia RPC, which doesn't know about the
+  // uploaded image id and would clobber it. Same immediate-mutation pattern
+  // as toggleStatus above.
+  function syncMedia(slug, patch) {
+    setDraft(previous => ({ ...previous, [slug]: { ...previous[slug], ...patch } }))
+    setBaseline(previous => ({ ...previous, [slug]: { ...previous[slug], ...patch } }))
+  }
 
   function save() {
     if (mediaKind) {
@@ -108,7 +119,7 @@ function ContentEditor({ contentKey, label, value, mediaKind, records, onToggleS
       )
     }}>
       <FormSection title={label}>
-        {mediaKind && <CatalogueImages records={records} {...props}
+        {mediaKind && <CatalogueImages records={records} value={draft} onImageSynced={syncMedia} disabled={mutation.busy}
           onToggleStatus={onToggleStatus} togglingStatus={togglingStatus} />}
         <div className="form-actions"><button className="button primary" type="submit" disabled={mutation.busy}>{mutation.busy ? 'Saving…' : 'Save ' + (label === 'FAQ' ? label : label.toLowerCase())}</button></div>
       </FormSection>

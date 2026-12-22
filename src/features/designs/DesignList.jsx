@@ -10,6 +10,7 @@ import { PageAction } from '../../layouts/AdminLayout.jsx'
 import { designs, products } from '../../services/index.js'
 import { displayDesignId, loadDesignNumbers } from '../../services/adminDetails.js'
 import { readArtwork } from '../../services/browserArtwork.js'
+import { resolveAssetUrl } from '../../services/api.js'
 import DesignForm from './DesignForm.jsx'
 
 const sortOptions = [
@@ -22,12 +23,12 @@ const sortOptions = [
 ]
 
 const columns = [
-  { key: 'image', label: 'Image', render: row => !row.imageUrl && row.imageFileName
-    ? <LocalThumbnail id={row.id} name={row.name} /> : <ImagePreview src={row.imageUrl} alt={row.imageUrl ? row.name : ''} /> },
-  { key: 'name', label: 'Name', sort: row => row.name, render: row => <div>
-    <Link className="table-link" to={'/designs/' + encodeURIComponent(row.id)}>{row.name}</Link>
-    {row.imageFileName && <small className="block muted">{row.imageFileName}</small>}
-  </div> },
+  { key: 'image', label: 'Image', render: row => {
+    const preview = row.imageUrl || row.images?.[0]?.url
+    if (preview) return <ImagePreview src={resolveAssetUrl(preview)} alt={row.name} />
+    return <LocalThumbnail id={row.id} name={row.name} />
+  } },
+  { key: 'name', label: 'Name', sort: row => row.name, render: row => <Link className="table-link" to={'/designs/' + encodeURIComponent(row.id)}>{row.name}</Link> },
   { key: 'id', label: 'Design ID', sort: row => row.number, render: row => <Link className="table-link" to={'/designs/' + encodeURIComponent(row.id)}>{row.number}</Link> },
   { key: 'linkedProducts', label: 'Linked products', sort: row => row.linkedProducts, render: row => <Link
     className="text-link" to={'/products?design=' + encodeURIComponent(row.id)}
@@ -61,7 +62,7 @@ export default function DesignList() {
       <ContinuousTable label="Designs" rows={rows} columns={columns} getId={row => row.id}
         onRowClick={row => navigate('/designs/' + encodeURIComponent(row.id))}
         sortOptions={sortOptions} resultLabel="design"
-        searchBy={row => [row.number, row.id, row.name, row.imageFileName].join(' ')}
+        searchBy={row => [row.number, row.id, row.name].join(' ')}
         emptyTitle={rows.length ? 'No matching designs' : 'No designs yet'}
         emptyText={rows.length ? 'Try a different search.' : 'Add artwork for your catalogue.'} />
       {adding && <DesignForm onClose={() => setAdding(false)} onSaved={() => {

@@ -1,10 +1,9 @@
-import ImageField from '../../components/ImageField.jsx'
+import CollectionImageField from '../../components/CollectionImageField.jsx'
 import { EmptyState } from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import Toggle from '../../components/Toggle.jsx'
-import { cataloguePreviewUrl } from '../../utils/catalogueImages.js'
 
-export default function CatalogueImages({ records, value, onChange, errors, disabled, onToggleStatus, togglingStatus }) {
+export default function CatalogueImages({ records, value, onImageSynced, disabled, onToggleStatus, togglingStatus }) {
   if (!records.length) return <EmptyState title="No catalogue records">Create an entry in the catalogue to add its storefront image.</EmptyState>
 
   return <fieldset className="grid gap-3" disabled={disabled}>
@@ -20,10 +19,8 @@ export default function CatalogueImages({ records, value, onChange, errors, disa
                 onChange={checked => onToggleStatus(record.slug, checked ? 'active' : 'inactive')} />
             : <StatusBadge status={record.status} />}
         </div>
-        <ImageField label={record.name + ' image'} value={{ url: image?.imageUrl ?? '', fileName: image?.imageFileName ?? '' }}
-          error={errors[record.slug]} resolvePreviewUrl={cataloguePreviewUrl} keepUrlOnUpload
-          urlHint="Use an HTTPS URL or a path bundled with the storefront. Local uploads preview here."
-          onChange={({ url, fileName }) => onChange(previous => ({ ...previous, [record.slug]: { imageUrl: url, imageFileName: fileName } }))} />
+        <CollectionImageField slug={record.slug} name={record.name} value={image?.imageUrl ?? ''} disabled={disabled}
+          onChange={url => onImageSynced(record.slug, { imageUrl: url, imageFileName: '' })} />
       </article>
     })}
   </fieldset>

@@ -10,7 +10,7 @@ import StatusBadge from '../../components/StatusBadge.jsx'
 import Timeline from '../../components/Timeline.jsx'
 import UnsavedDialog from '../../components/UnsavedDialog.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
-import { cancelOrder, categories, products, recordOrderPayment, returns, settings } from '../../services/index.js'
+import { cancelOrder, categories, designs, products, recordOrderPayment, returns, settings } from '../../services/index.js'
 import { loadDesignNumbers } from '../../services/adminDetails.js'
 import { money } from '../../utils/money.js'
 import OrderPrint from './OrderPrint.jsx'
@@ -28,16 +28,16 @@ import { paymentMethods } from './orderOptions.js'
 
 export default function OrderDetail() {
   const { id } = useParams()
-  const load = useCallback(() => Promise.all([returns.options(id), products.list(), settings.get(), categories.list(), loadDesignNumbers()]), [id])
+  const load = useCallback(() => Promise.all([returns.options(id), products.list(), settings.get(), categories.list(), loadDesignNumbers(), designs.list()]), [id])
   const query = useQuery(load)
-  return <DataState query={query}>{([details, catalogue, store, groups, numbers]) => details
+  return <DataState query={query}>{([details, catalogue, store, groups, numbers, designCatalogue]) => details
     ? <OrderView key={id} initial={details.order} catalogue={catalogue} store={store} orderReturns={details.cases} groups={groups} numbers={numbers}
-      hasReturnableItems={details.availableItems.some(item => item.availableQty > 0)} />
+      designCatalogue={designCatalogue} hasReturnableItems={details.availableItems.some(item => item.availableQty > 0)} />
     : <NotFound title="Order not found" back="/orders" label="Back to orders" />
   }</DataState>
 }
 
-export function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems, groups, numbers }) {
+export function OrderView({ initial, catalogue, store, orderReturns, hasReturnableItems, groups, numbers, designCatalogue }) {
   const [order, setOrder] = useState(initial)
   const [cancel, setCancel] = useState(false)
   const [reason, setReason] = useState('')
@@ -49,6 +49,7 @@ export function OrderView({ initial, catalogue, store, orderReturns, hasReturnab
   const pickup = order.fulfilment === 'pickup'
   const guard = useUnsaved(cancel && Boolean(reason))
   const productsById = Object.fromEntries(catalogue.map(product => [product.id, product]))
+  const designsById = Object.fromEntries((designCatalogue || []).map(design => [design.id, design]))
   const categoryNames = Object.fromEntries(groups.map(group => [group.slug, group.name]))
 
   function print(mode) {
@@ -68,7 +69,7 @@ export function OrderView({ initial, catalogue, store, orderReturns, hasReturnab
         <section className="card"><div className="card-heading"><h2>Items</h2></div>
           <OrderItems order={order} productsById={productsById} categoryNames={categoryNames} numbers={numbers} />
         </section>
-        <OrderArtworkSection order={order} />
+        <OrderArtworkSection order={order} productsById={productsById} designsById={designsById} />
         <FormSection title="Order Timeline"><Timeline entries={order.timeline} /></FormSection>
         <OrderNotesCard order={order} onUpdated={setOrder} />
       </div>

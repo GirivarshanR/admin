@@ -10,6 +10,7 @@ import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import { useMutation, useQuery, useUnsaved } from '../../components/useScreen.js'
 import { products, categories, collections, designs, sections } from '../../services/index.js'
+import { resolveAssetUrl } from '../../services/api.js'
 import { SIZES } from '../../utils/validate.js'
 import { slugify, uniqueValue } from '../../utils/slug.js'
 import { nextProductSku } from '../../utils/sku.js'
@@ -121,15 +122,14 @@ function Editor({ product, groups, all, artwork, allCollections, allSections }) 
     }} />
   </FormField>
 
+  const selectedDesignPreview = selectedDesign?.imageUrl || selectedDesign?.images?.[0]?.url
   const printDesignField = <div className="grid content-start gap-2">
     <FormField label="Print design" error={errors.designId}>
       <Select options={[{ value: '', label: 'No design' }, ...designOptions]} value={draft.designId ?? ''}
         onChange={event => update('designId', event.target.value || null)} />
     </FormField>
     {!artwork.length && <p className="muted">No print designs yet. <Link className="text-link" to="/designs">Open Designs</Link></p>}
-    {selectedDesign?.imageUrl && <ImagePreview className="editor-thumb" src={selectedDesign.imageUrl}
-      alt={selectedDesign.name + ' print artwork'} />}
-    {selectedDesign?.imageFileName && <small className="muted">{selectedDesign.imageFileName}</small>}
+    {selectedDesignPreview && <ImagePreview className="editor-thumb" src={resolveAssetUrl(selectedDesignPreview)} alt={selectedDesign.name + ' print artwork'} />}
   </div>
 
   return <>
