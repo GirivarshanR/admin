@@ -1,7 +1,7 @@
 import { Archive, Bookmark, ClipboardList, Contact, Files, Images, Inbox, LayoutDashboard, Layers, RotateCcw, Settings, Shirt, Tag, TicketPercent, Users } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import storeLogo from '../assets/tds-logo.svg'
-import { currentPath } from '../features/auth/AdminSession.jsx'
+import { currentPath, hasAdminAccess, roleLabel } from '../features/auth/AdminSession.jsx'
 
 const groups = [
   { name: 'Overview', items: [['Dashboard', '/', LayoutDashboard]] },
@@ -29,7 +29,7 @@ export default function Sidebar({ onNavigate, user, onSignOut, signingOut }) {
           className={({ isActive }) => 'nav-item' + (isActive ? ' nav-active' : '')}
         ><Icon size={17} aria-hidden="true" />{label}</NavLink>)}
       </div>)}
-      {user.role === 'owner' && <div className="nav-group">
+      {hasAdminAccess(user) && <div className="nav-group">
         <div className="nav-label">Access</div>
         <NavLink to="/users" onClick={onNavigate} className={({ isActive }) => 'nav-item' + (isActive ? ' nav-active' : '')}>
           <Users size={17} aria-hidden="true" /> Users
@@ -44,7 +44,7 @@ export default function Sidebar({ onNavigate, user, onSignOut, signingOut }) {
           {signingOut ? 'Signing out…' : 'Sign out'}
         </button>
       </div>
-      <span>Admin workspace</span>
+      <span>{roleLabel(user.role)} · Admin workspace</span>
     </div>
   </aside>
 }

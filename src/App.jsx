@@ -28,7 +28,7 @@ import Dashboard from './features/dashboard/Dashboard.jsx'
 import AdminUsers from './features/auth/AdminUsers.jsx'
 import { LoginPage, PasswordPage, SignOutPage, signOutAdmin } from './features/auth/AuthPages.jsx'
 import {
-  AdminSession, RequireAdmin, RequireOwner, SessionLoading, loadAdminSession, sessionRouteId
+  AdminSession, RequireAdmin, RequireFullAdmin, SessionLoading, loadAdminSession, sessionRouteId
 } from './features/auth/AdminSession.jsx'
 
 const productParent = { label: 'Products', path: '/products' }
@@ -58,7 +58,7 @@ const cmsRoutes = [
     { path: 'messages', handle: { title: 'Messages' }, element: <ContactMessages /> },
     { path: 'coupons', handle: { title: 'Coupons' }, element: <CouponList /> },
     { path: 'settings', handle: { title: 'Settings' }, element: <Settings /> },
-    { path: 'users', handle: { title: 'Users' }, element: <RequireOwner><AdminUsers /></RequireOwner> },
+    { path: 'users', handle: { title: 'Users' }, element: <RequireFullAdmin><AdminUsers /></RequireFullAdmin> },
     { path: '*', handle: { title: 'Page not found' }, element: <NotFound /> }
 ]
 
