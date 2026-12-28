@@ -74,10 +74,13 @@ export function AuthRedirect({ to, from }) {
   return <Navigate to={to} state={state} replace />
 }
 
-export function RequireOwner({ children }) {
+export const hasAdminAccess = user => user?.role === 'owner' || user?.role === 'admin'
+export const roleLabel = role => role === 'owner' ? 'Owner' : role === 'admin' ? 'Admin' : 'Staff'
+
+export function RequireFullAdmin({ children }) {
   const session = useAdminSession()
-  if (session?.user.role !== 'owner') return <div className="card state-card">
-    <h2>Owner access required</h2><p>Only the owner can manage admin users.</p>
+  if (!hasAdminAccess(session?.user)) return <div className="card state-card">
+    <h2>Admin access required</h2><p>Only the store owner or an admin can manage admin users.</p>
   </div>
   return children
 }

@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiRequest } from './api.js'
+import { apiDelete, apiGet, apiPost, apiRequest } from './api.js'
 
 const authPath = '/api/admin/auth'
 const usersPath = '/api/admin/users'
@@ -13,6 +13,9 @@ export const adminAuth = {
 export const adminUsers = {
   list: () => apiGet(usersPath),
   create: input => apiPost(usersPath, input),
+  update: (id, patch) => apiRequest(usersPath + '/' + id, { method: 'PATCH', body: JSON.stringify(patch) }),
   setActive: (id, active) => apiRequest(usersPath + '/' + id, { method: 'PATCH', body: JSON.stringify({ active }) }),
-  resetPassword: id => apiRequest(usersPath + '/' + id + '/reset-password', { method: 'POST' })
+  resetPassword: id => apiRequest(usersPath + '/' + id + '/reset-password', { method: 'POST' }),
+  transferOwner: (id, currentPassword) => apiPost(usersPath + '/' + id + '/transfer-owner', { currentPassword }),
+  remove: id => apiDelete(usersPath + '/' + id)
 }
