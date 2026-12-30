@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
+import CustomizationImageField from '../../components/CustomizationImageField.jsx'
 import FormSection from '../../components/FormSection.jsx'
 import ScreenState, { EmptyState } from '../../components/ScreenState.jsx'
 import Select from '../../components/Select.jsx'
@@ -159,6 +160,19 @@ function CategoryOptionCard({ row, onSaved, onDelete }) {
         </div>
       </div>
       <div className="grid gap-4 p-3">
+        <CustomizationImageField
+          value={row.imageUrl}
+          fileName={row.imageFileName}
+          disabled={mutation.busy}
+          onUpload={async (file, replace) => {
+            const saved = await customOptions.uploadImage(row.categorySlug, file, replace)
+            onSaved({ ...row, ...saved })
+          }}
+          onRemove={async () => {
+            await customOptions.removeImage(row.categorySlug)
+            onSaved({ ...row, imageUrl: '', imageFileName: '' })
+          }}
+        />
         <ChipGroup label="Colours" values={row.colors} error={mutation.errors.colors} disabled={mutation.busy}
           onRemove={(v) => removeValue('colors', v)} />
         <div className="flex flex-wrap items-end gap-2">
