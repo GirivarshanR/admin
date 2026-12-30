@@ -1,6 +1,9 @@
 import * as catalogue from './catalog.js'
 import * as workflows from './workflows.js'
 import { content as localContent, settings as localSettings } from './marketing.js'
+import { settingsApi } from './settingsApi.js'
+import { coupons as localCoupons, couponStatus } from './marketing.js'
+import { couponApi } from './couponApi.js'
 import { saveCatalogueMedia as localSaveMedia, exportStorefrontCatalogue as localCatalogueExport } from './storefrontCatalogue.js'
 import { designs as localDesigns } from './designs.js'
 import { returns as localReturns } from './returns.js'
@@ -27,7 +30,7 @@ export const recordOrderPayment = remoteMethod('recordOrderPayment')
 export const recordSelfDelivery = remoteMethod('recordSelfDelivery')
 export const addOrderNote = remoteMethod('addOrderNote')
 export const setEstimatedDelivery = remoteMethod('setEstimatedDelivery')
-export const settings = service('settings', localSettings, ['get', 'update'])
+export const settings = shared ? settingsApi : localSettings
 export const designs = service('designs', localDesigns)
 export const returns = service('returns', localReturns)
 export const exportStorefrontCatalogue = remote('exportStorefrontCatalogue', localCatalogueExport)
@@ -52,7 +55,8 @@ export async function exportAll() {
 
 export { localExportAll as exportBrowserData }
 export { canCancel, nextOrderStatus } from './workflows.js'
-export { coupons, couponStatus } from './marketing.js'
+export const coupons = shared ? couponApi : localCoupons
+export { couponStatus }
 export { products } from './products.js'
 export { heroBanners } from './heroBanners.js'
 export { topBar } from './topBar.js'
