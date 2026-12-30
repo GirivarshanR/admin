@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPut } from './api.js'
+import { apiDelete, apiGet, apiPut, apiRequest } from './api.js'
 
 const path = '/api/custom-options'
 
@@ -6,4 +6,13 @@ export const customOptions = {
   list: () => apiGet(path),
   save: (categorySlug, data) => apiPut(`${path}/${encodeURIComponent(categorySlug)}`, data),
   remove: (categorySlug) => apiDelete(`${path}/${encodeURIComponent(categorySlug)}`),
+  uploadImage: (categorySlug, file, replace = false) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiRequest(`${path}/${encodeURIComponent(categorySlug)}/image`, {
+      method: replace ? 'PUT' : 'POST',
+      body: formData,
+    })
+  },
+  removeImage: (categorySlug) => apiDelete(`${path}/${encodeURIComponent(categorySlug)}/image`),
 }
