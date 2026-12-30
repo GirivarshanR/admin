@@ -129,6 +129,7 @@ function CategoryOptionCard({ row, onSaved, onDelete }) {
   const [extraColor, setExtraColor] = useState('')
   const [addSize, setAddSize] = useState('')
   const [extraSize, setExtraSize] = useState('')
+  const [priceDraft, setPriceDraft] = useState(row.price ?? '')
   const mutation = useMutation()
   const remainingColors = COLORS.filter((value) => !row.colors.includes(value))
   const remainingSizes = SIZES.filter((value) => !row.sizes.includes(value))
@@ -173,6 +174,23 @@ function CategoryOptionCard({ row, onSaved, onDelete }) {
             onSaved({ ...row, imageUrl: '', imageFileName: '' })
           }}
         />
+        <label className="grid gap-1 max-w-xs">
+          <span className="font-bold">Custom order price (Rs)</span>
+          <input
+            type="number"
+            min="0.01"
+            step="0.01"
+            value={priceDraft}
+            disabled={mutation.busy}
+            placeholder="Uses category price if blank"
+            onChange={(event) => setPriceDraft(event.target.value)}
+            onBlur={() => {
+              const nextPrice = priceDraft === '' ? null : priceDraft
+              if (String(row.price ?? '') !== String(nextPrice ?? '')) persist({ ...row, price: nextPrice })
+            }}
+          />
+          <small className="muted">This price is used for custom orders in the cart and checkout.</small>
+        </label>
         <ChipGroup label="Colours" values={row.colors} error={mutation.errors.colors} disabled={mutation.busy}
           onRemove={(v) => removeValue('colors', v)} />
         <div className="flex flex-wrap items-end gap-2">
