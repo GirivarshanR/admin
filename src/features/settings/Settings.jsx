@@ -12,6 +12,7 @@ import { downloadJson } from '../../utils/downloadJson.js'
 import { workspaceStatus } from '../../services/operations.js'
 import WorkspaceImport from './WorkspaceImport.jsx'
 import AppearanceSettings from './AppearanceSettings.jsx'
+import UploadImageField from '../../components/UploadImageField.jsx'
 
 export default function Settings() {
   const workspace = useQuery(workspaceStatus)
@@ -28,7 +29,13 @@ export default function Settings() {
 // default to the values the checkout calculation used to hardcode, so the
 // form always shows a valid number and saving any other field doesn't fail.
 function withDefaults(config) {
-  return { shippingFee: 79, freeShippingThreshold: 999, ...config }
+  return {
+    shippingFee: 79,
+    freeShippingThreshold: 999,
+    comingSoon: { enabled: false, desktopImageUrl: '', mobileImageUrl: '', ...(config.comingSoon ?? {}) },
+    ...config,
+    comingSoon: { enabled: false, desktopImageUrl: '', mobileImageUrl: '', ...(config.comingSoon ?? {}) }
+  }
 }
 
 function SharedSettings() {
@@ -45,6 +52,9 @@ function SettingsForm({ initial }) {
   const guard = useUnsaved(JSON.stringify(draft) !== JSON.stringify(baseline))
   const busy = write.busy || demo.busy
   const set = (key, value) => setDraft(previous => ({ ...previous, [key]: value }))
+  const setComingSoon = (key, value) => setDraft(previous => ({
+    ...previous, comingSoon: { ...previous.comingSoon, [key]: value }
+  }))
   const field = (key, label, type = 'text') => <FormField label={label} required error={write.errors[key]}>
     <input type={type} value={draft[key]} onChange={event => set(key, event.target.value)} />
   </FormField>
@@ -85,6 +95,36 @@ function SettingsForm({ initial }) {
           </FormField>
         </div>
         <div className="form-actions"><button className="button primary" type="submit" disabled={busy}>{write.busy ? 'Saving…' : 'Save settings'}</button></div>
+      </FormSection>
+      <FormSection title="Coming Soon Settings">
+        <div className="grid gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <strong>Coming Soon Mode</strong>
+              <p className="muted">Replace the public storefront with the selected banner while keeping this admin panel available.</p>
+            </div>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={Boolean(draft.comingSoon.enabled)} onChange={event => setComingSoon('enabled', event.target.checked)} />
+              <span>{draft.comingSoon.enabled ? 'Coming Soon' : 'Live'}</span>
+            </label>
+          </div>
+          <UploadImageField
+            label="Desktop banner"
+            value={draft.comingSoon.desktopImageUrl}
+            onChange={value => setComingSoon('desktopImageUrl', value)}
+            error={write.errors['comingSoon.desktopImageUrl']}
+          />
+          {draft.comingSoon.desktopImageUrl && <button className="button" type="button" onClick={() => setComingSoon('desktopImageUrl', '')}>Remove desktop banner</button>}
+          <UploadImageField
+            label="Mobile banner (optional)"
+            value={draft.comingSoon.mobileImageUrl}
+            onChange={value => setComingSoon('mobileImageUrl', value)}
+            error={write.errors['comingSoon.mobileImageUrl']}
+          />
+          {draft.comingSoon.mobileImageUrl && <button className="button" type="button" onClick={() => setComingSoon('mobileImageUrl', '')}>Remove mobile banner</button>}
+          <p className="muted">The desktop banner is required when enabling Coming Soon. If no mobile banner is uploaded, the desktop banner is used on mobile devices.</p>
+          <div className="form-actions"><button className="button primary" type="submit" disabled={busy}>{write.busy ? 'Saving…' : 'Save changes'}</button></div>
+        </div>
       </FormSection>
     </form>
     <FormSection title="Workspace data">
