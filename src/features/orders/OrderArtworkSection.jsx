@@ -7,7 +7,7 @@ import { downloadableAssetUrl, resolveAssetUrl } from '../../services/api.js'
 import { orderItemDesign } from './OrderItems.jsx'
 import { useOrderItemArtwork } from './useOrderArtwork.js'
 
-function ItemArtworkFrame({ title, instructions, files, isLast }) {
+function ItemArtworkFrame({ title, instructions, files, previewFiles = [], isLast }) {
   const [lightbox, setLightbox] = useState(null)
   return <div className={isLast ? '' : 'pb-4 mb-4 border-b border-border'}>
     <h3 className="mb-2">{title}</h3>
@@ -17,15 +17,27 @@ function ItemArtworkFrame({ title, instructions, files, isLast }) {
       {files.map((file, fileIndex) => <ArtworkCard key={file.url} file={file}
         label={file.name || 'Design ' + (fileIndex + 1)} onOpen={() => setLightbox(fileIndex)} />)}
     </div> : <EmptyState title="No artwork uploaded">No design files were attached to this item.</EmptyState>}
-    {lightbox != null && <ArtworkLightbox files={files} index={lightbox} onClose={() => setLightbox(null)} onNavigate={setLightbox} />}
+    {previewFiles.length > 0 && <div className="mt-4">
+      <h4 className="mb-2">Customer placement preview</h4>
+      <p className="muted mb-3">Screenshot saved when the customer locked the artwork placement.</p>
+      <div className="artwork-grid">
+        {previewFiles.map((file) => <ArtworkCard key={file.url} file={file} onOpen={() => setLightbox(files.length + previewFiles.indexOf(file))} />)}
+      </div>
+    </div>}
+    {lightbox != null && <ArtworkLightbox files={[...files, ...previewFiles]} index={lightbox} onClose={() => setLightbox(null)} onNavigate={setLightbox} />}
   </div>
 }
 
 function CustomItemArtwork({ order, item, index, isLast }) {
   const { query, primary } = useOrderItemArtwork(order.orderId, index, item.custom)
+  const previewFiles = (item.custom?.previewImages || []).map((image, previewIndex) => ({
+    url: resolveAssetUrl(image.url),
+    name: image.label || `Placement preview ${previewIndex + 1}`,
+    downloadUrl: downloadableAssetUrl(image.url),
+  }))
   return <ScreenState query={query}>{extra =>
     <ItemArtworkFrame title={item.productName || 'Custom print'} instructions={item.custom?.instructions}
-      files={[...primary, ...extra]} isLast={isLast} />
+      files={[...primary, ...extra]} previewFiles={previewFiles} isLast={isLast} />
   }</ScreenState>
 }
 

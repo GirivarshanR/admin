@@ -15,4 +15,14 @@ export const customOptions = {
     })
   },
   removeImage: (categorySlug) => apiDelete(`${path}/${encodeURIComponent(categorySlug)}/image`),
+  uploadPreviewImage: (categorySlug, color, side, file, replace = false) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    return apiRequest(`${path}/${encodeURIComponent(categorySlug)}/preview/${encodeURIComponent(color)}/${side}`, {
+      method: replace ? 'PUT' : 'POST',
+      body: formData,
+    })
+  },
+  removePreviewImage: (categorySlug, color, side) =>
+    apiDelete(`${path}/${encodeURIComponent(categorySlug)}/preview/${encodeURIComponent(color)}/${side}`),
 }
