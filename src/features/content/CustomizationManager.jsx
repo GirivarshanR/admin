@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import CustomizationImageField from '../../components/CustomizationImageField.jsx'
+import CustomizationPreviewImagesField from '../../components/CustomizationPreviewImagesField.jsx'
 import FormSection from '../../components/FormSection.jsx'
 import ScreenState, { EmptyState } from '../../components/ScreenState.jsx'
 import Select from '../../components/Select.jsx'
@@ -173,6 +174,13 @@ function CategoryOptionCard({ row, onSaved, onDelete }) {
             await customOptions.removeImage(row.categorySlug)
             onSaved({ ...row, imageUrl: '', imageFileName: '' })
           }}
+        />
+        <CustomizationPreviewImagesField
+          categorySlug={row.categorySlug}
+          colors={row.colors}
+          value={row.colorPreviewImages}
+          disabled={mutation.busy}
+          onChange={colorPreviewImages => onSaved({ ...row, colorPreviewImages })}
         />
         <label className="grid gap-1 max-w-xs">
           <span className="font-bold">Custom order price (Rs)</span>
