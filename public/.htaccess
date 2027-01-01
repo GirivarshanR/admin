@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# /designs/ is also the folder containing design image assets. Route the
+# application page before Apache tries to list that directory.
+RewriteRule ^designs/?$ /index.html [L]
+
+# Keep real files available and send client-side routes to the SPA entrypoint.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ /index.html [L]
