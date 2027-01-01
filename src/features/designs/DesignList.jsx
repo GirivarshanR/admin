@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import ContinuousTable from '../../components/ContinuousTable.jsx'
 import { useArtworkPreview } from '../../components/ArtworkGallery.jsx'
 import ImagePreview from '../../components/ImagePreview.jsx'
 import ScreenState from '../../components/ScreenState.jsx'
-import { useQuery } from '../../components/useScreen.js'
+import ConfirmDialog from '../../components/ConfirmDialog.jsx'
+import { useMutation, useQuery } from '../../components/useScreen.js'
 import { PageAction } from '../../layouts/AdminLayout.jsx'
 import { designs, products } from '../../services/index.js'
 import { displayDesignId, loadDesignNumbers } from '../../services/adminDetails.js'
@@ -48,7 +49,10 @@ function LocalThumbnail({ id, name }) {
 export default function DesignList() {
   const navigate = useNavigate()
   const query = useQuery(load)
+  const mutation = useMutation()
   const [adding, setAdding] = useState(false)
+  const [selected, setSelected] = useState([])
+  const [remove, setRemove] = useState(null)
 
   return <ScreenState query={query}>{([artwork, catalogue, numbers]) => {
     const counts = new Map()
@@ -62,13 +66,31 @@ export default function DesignList() {
       <ContinuousTable label="Designs" rows={rows} columns={columns} getId={row => row.id}
         onRowClick={row => navigate('/designs/' + encodeURIComponent(row.id))}
         sortOptions={sortOptions} resultLabel="design"
+        selected={selected} onSelection={setSelected}
         searchBy={row => [row.number, row.id, row.name].join(' ')}
+        toolbar={selected.length > 0 && <div className="table-bulk-actions flex items-center gap-2 ml-auto">
+          <span className="muted" aria-live="polite">{selected.length} selected</span>
+          <button className="button small" type="button" disabled={mutation.busy}
+            onClick={() => setRemove({ ids: selected, name: selected.length + ' selected designs' })}>
+            <Trash2 size={15} /> Delete selected
+          </button>
+        </div>}
         emptyTitle={rows.length ? 'No matching designs' : 'No designs yet'}
         emptyText={rows.length ? 'Try a different search.' : 'Add artwork for your catalogue.'} />
       {adding && <DesignForm onClose={() => setAdding(false)} onSaved={() => {
         query.retry()
         setAdding(false)
       }} />}
+      {remove && <ConfirmDialog title="Delete designs?" label="Delete designs" onCancel={() => setRemove(null)} busy={mutation.busy}
+        onConfirm={() => mutation.run(() => remove.ids.length === 1 ? designs.remove(remove.ids[0]) : designs.bulkRemove(remove.ids),
+          remove.ids.length === 1 ? 'Design deleted.' : 'Selected designs deleted.', () => {
+            setSelected(ids => ids.filter(id => !remove.ids.includes(id)))
+            setRemove(null)
+            query.retry()
+          })}>
+        <p>Permanently delete <strong>{remove.name}</strong>? This cannot be undone.</p>
+        <p className="muted">Designs linked to products cannot be deleted until those links are removed.</p>
+      </ConfirmDialog>}
     </>
   }}</ScreenState>
 }
