@@ -25,8 +25,12 @@ export const STANDARD_COLOUR_HEX = {
   Green: '#2f6b3f', Maroon: '#6b1f2a', Orange: '#c1611a', Pink: '#d98ea8', Purple: '#5b3a74', Yellow: '#d9b02a',
 }
 
+const ADD_COLOUR = '__add_new_colour__'
+
 export default function ProductVariants({ draft, colours, reservedSkus, errors, onChange }) {
   const [removing, setRemoving] = useState(null)
+  const [newColorVariant, setNewColorVariant] = useState(null)
+  const [newColorValue, setNewColorValue] = useState('')
   const { variants } = draft
   const reserved = new Set([...reservedSkus, ...variants.map(variant => variant.sku.trim().toUpperCase()).filter(Boolean)])
   const baseSku = draft.sku.trim().toUpperCase()
@@ -56,6 +60,7 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
         const suggestion = variant.sku ? '' : suggestVariantSku(baseSku, variant.color, index === 0, reserved)
         if (suggestion) reserved.add(suggestion)
         const image = variantImage(draft, variant)
+        const colourOptions = [...new Set([variant.color, ...colours].filter(Boolean))]
         return <fieldset className="grid min-w-0 flex-1 gap-4 border-0 p-0">
           <legend className="px-2 font-semibold">{title}</legend>
           <div className="flex flex-wrap justify-end gap-1">
@@ -64,8 +69,24 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
           </div>
           <div className="form-grid">
             <FormField label="Colour" required error={error('color')}>
-              <Select options={[{ value: '', label: 'Choose colour' }, ...colours]} value={variant.color}
-                onChange={event => chooseColor(event.target.value)} />
+              <Select options={[{ value: '', label: 'Choose colour' }, ...colourOptions.map(color => ({ value: color, label: color })),
+                { value: ADD_COLOUR, label: '+ Add new colour…' }]} value={variant.color}
+                onChange={event => {
+                  if (event.target.value === ADD_COLOUR) {
+                    setNewColorVariant(variant.id)
+                    setNewColorValue('')
+                  } else {
+                    setNewColorVariant(null)
+                    chooseColor(event.target.value)
+                  }
+                }} />
+              {newColorVariant === variant.id && <div className="flex items-center gap-2">
+                <input autoFocus value={newColorValue} placeholder="e.g. Charcoal" aria-label="New colour name"
+                  onChange={event => setNewColorValue(event.target.value)} />
+                <button className="button small" type="button" disabled={!newColorValue.trim()}
+                  onClick={() => { chooseColor(newColorValue.trim()); setNewColorVariant(null) }}>Add</button>
+                <button className="button small" type="button" onClick={() => setNewColorVariant(null)}>Cancel</button>
+              </div>}
             </FormField>
             <FormField label="Colour swatch" required error={error('hex')} hint="The exact colour shown to shoppers.">
               <input type="color" value={variant.hex || '#141414'} onChange={event => set('hex', event.target.value)} />
