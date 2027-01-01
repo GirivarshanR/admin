@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Trash2 } from 'lucide-react'
 import ArtworkCard from '../../components/ArtworkCard.jsx'
 import ArtworkLightbox from '../../components/ArtworkLightbox.jsx'
 import FormSection from '../../components/FormSection.jsx'
+import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import ScreenState, { NotFound } from '../../components/ScreenState.jsx'
 import UploadImageField from '../../components/UploadImageField.jsx'
 import { useMutation, useQuery } from '../../components/useScreen.js'
@@ -13,6 +15,7 @@ import { designs } from '../../services/index.js'
 
 export default function DesignDetail() {
   const { id } = useParams()
+  const navigate = useNavigate()
   // One-time read: picks up an image still sitting in this browser's
   // IndexedDB from before designs moved to server-side storage, so a design
   // created pre-fix isn't stranded once migrated below.
@@ -21,6 +24,7 @@ export default function DesignDetail() {
   const mutation = useMutation()
   const migratedId = useRef(null)
   const [lightbox, setLightbox] = useState(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [loadedDesign, , loadedLegacyFiles] = query.data ?? []
 
   useEffect(() => {
@@ -54,7 +58,10 @@ export default function DesignDetail() {
     }
 
     return <div className="grid gap-4">
-      <FormSection title={design.name} action={<Link className="button" to={'/products?design=' + encodeURIComponent(id)}>Linked products</Link>}>
+      <FormSection title={design.name} action={<div className="flex items-center gap-2">
+        <Link className="button" to={'/products?design=' + encodeURIComponent(id)}>Linked products</Link>
+        <button className="button" type="button" onClick={() => setConfirmDelete(true)}><Trash2 size={15} /> Delete</button>
+      </div>}>
         <p>Design ID <strong>{displayDesignId(id, numbers)}</strong></p>
       </FormSection>
       <FormSection title="Design images">
@@ -76,6 +83,11 @@ export default function DesignDetail() {
           onChange={url => updateImages([...extraImages, { url, name: '' }], 'Image added.')} />
       </FormSection>
       {lightbox != null && <ArtworkLightbox files={files} index={lightbox} onClose={() => setLightbox(null)} onNavigate={setLightbox} />}
+      {confirmDelete && <ConfirmDialog title="Delete design?" label="Delete design" busy={mutation.busy} onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => mutation.run(() => designs.remove(id), 'Design deleted.', () => navigate('/designs'))}>
+        <p>Permanently delete <strong>{design.name}</strong>? This cannot be undone.</p>
+        <p className="muted">A design linked to a product cannot be deleted.</p>
+      </ConfirmDialog>}
     </div>
   }}</ScreenState>
 }
