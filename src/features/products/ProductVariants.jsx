@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import FormField from '../../components/FormField.jsx'
 import FormSection from '../../components/FormSection.jsx'
@@ -9,6 +9,7 @@ import { makeId, SIZES } from '../../utils/validate.js'
 import { suggestVariantSku } from '../../utils/sku.js'
 import { variantImage } from '../../utils/variants.js'
 import ProductGallery from './ProductGallery.jsx'
+import ReorderList from '../../components/ReorderList.jsx'
 
 export function blankVariant(id = makeId('variant')) {
   return { id, color: '', hex: '#141414', sku: '', stock: { S: 0, M: 0, L: 0, XL: 0 }, priceOverride: null, mrpOverride: null, images: [] }
@@ -30,18 +31,14 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
   const reserved = new Set([...reservedSkus, ...variants.map(variant => variant.sku.trim().toUpperCase()).filter(Boolean)])
   const baseSku = draft.sku.trim().toUpperCase()
 
-  function move(index, direction) {
-    const next = [...variants]
-    const [variant] = next.splice(index, 1)
-    next.splice(index + direction, 0, variant)
-    onChange(next)
-  }
-
   return <FormSection title="Colour variants" action={<button className="button small" type="button"
     onClick={() => onChange([...variants, blankVariant()])}><Plus size={15} /> Add colour</button>}>
     <div className="grid gap-4">
       {errors.variants && <p className="field-error" role="alert">{errors.variants}</p>}
-      {variants.map((variant, index) => {
+      {variants.length > 1 && <p className="muted">Drag the handle to reorder colours. The first colour is used first in the storefront.</p>}
+      <ReorderList items={variants} getId={variant => variant.id} getLabel={variant => variant.color || 'colour'} onReorder={onChange}
+        render={variant => {
+        const index = variants.findIndex(item => item.id === variant.id)
         const title = variant.color || 'Colour ' + (index + 1)
         const setFields = fields => onChange(variants.map(row => row.id === variant.id ? { ...row, ...fields } : row))
         const set = (key, value) => setFields({ [key]: value })
@@ -59,13 +56,9 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
         const suggestion = variant.sku ? '' : suggestVariantSku(baseSku, variant.color, index === 0, reserved)
         if (suggestion) reserved.add(suggestion)
         const image = variantImage(draft, variant)
-        return <fieldset key={variant.id} className="grid min-w-0 gap-4 rounded-lg border border-border p-4">
+        return <fieldset className="grid min-w-0 flex-1 gap-4 border-0 p-0">
           <legend className="px-2 font-semibold">{title}</legend>
           <div className="flex flex-wrap justify-end gap-1">
-            <button className="icon-button" type="button" disabled={index === 0} aria-label={'Move ' + title + ' up'}
-              onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
-            <button className="icon-button" type="button" disabled={index === variants.length - 1} aria-label={'Move ' + title + ' down'}
-              onClick={() => move(index, 1)}><ArrowDown size={15} /></button>
             <button className="icon-button" type="button" disabled={variants.length === 1} aria-label={'Remove colour ' + title}
               onClick={() => setRemoving(variant)}><Trash2 size={15} /></button>
           </div>
@@ -100,7 +93,7 @@ export default function ProductVariants({ draft, colours, reservedSkus, errors, 
               emptyText="Uses the shared product gallery when you leave this gallery empty." onChange={images => set('images', images)} />
           </div>
         </fieldset>
-      })}
+      }} />
     </div>
     {removing && <ConfirmDialog title="Remove this colour?" label="Remove colour" onCancel={() => setRemoving(null)}
       onConfirm={() => { onChange(variants.filter(variant => variant.id !== removing.id)); setRemoving(null) }}>
